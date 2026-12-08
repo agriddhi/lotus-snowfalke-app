@@ -1,8 +1,9 @@
 # Lotus + Snowflake
 
-**Current phase:** Phase 1 — minimal app shell  
-**Approved scope:** responsive mobile-first Lotus shell; honest unimplemented routes; Pixel-kawaii + Minimalist; effects + reduced-motion; CSS-only time-of-day prototype; PWA basics; checks; reserved Snowflake boundary.  
-**Not implemented:** Lotus MVP features; accounts; private data; persistence except local appearance preferences; points; badges; pet; Snowflake; production deployment.
+**Current phase:** Phase 1 verified app shell + **Phase 2 provider-independent accounts/profile foundation**  
+**Approved scope:** responsive mobile-first Lotus shell; honest unimplemented routes; Pixel-kawaii + Minimalist; effects + reduced-motion; CSS-only time-of-day prototype; PWA basics; checks; reserved Snowflake boundary; Phase 2 username validation + private profile model + ownership checks + Supabase-ready migration + PostgreSQL RLS tests.  
+**Not implemented:** full Lotus MVP; actual Supabase auth/profile connection; account recovery; age + consent; account export/deletion; private feature data; points; badges; pet; Snowflake; production deployment.  
+**Phase 2 detail:** `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`.
 
 ## Local setup
 

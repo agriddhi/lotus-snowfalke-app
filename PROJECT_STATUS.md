@@ -4,16 +4,16 @@
 
 ## Current state
 
-- **Current phase:** Phase 1 — Repository and application foundation
-- **Current milestone:** Minimal responsive app shell + reusable states + both themes + effects/reduced-motion + time-of-day prototype + PWA basics + checks; verified checkpoint
-- **Overall status:** Product owner approved proceeding; Phase 0 + Phase 1 checkpoint in progress; no Lotus MVP feature or Snowflake implementation; no production claim
-- **Platform:** Installable, mobile-first PWA (confirmed); PWA manifest + service worker + generated original prototype icons; actual OS/browser installation + offline verification pending; no claim private-data caching
-- **AI coding tool:** OpenCode in use for this session; product-owner confirmation of long-term choice not silently inferred; kit D-005 pending product-owner record
-- **Technology stack:** Next.js `16.5.1` + React `19.3.1` + Tailwind CSS `4.3.3` + TypeScript app shell verified; kit direction Next.js + Tailwind + Supabase + Vercel provisional; **Supabase + Vercel not connected**; Supabase public Free + Vercel public Hobby pricing checked 2026-12-08; actual account + commercial + legal + provider + production verification pending
-- **MVP scope:** Confirmed high-level kit scope; Phase 0 approval received to proceed; remaining exact choices in `PHASE0_QUESTIONS_FOR_FOUNDER.md` are not silently marked answered; no scope expansion
-- **Audience:** 15+ (confirmed; legal and minor-safety review required)
-- **Project location:** `C:\Users\Gaupad\OneDrive\Desktop\lotus n snow-flake`; app + kit + Phase 0 docs in `Lotus_Snowflake\`; references in `refrences for uiux\`; logo in `finalproducts\`
-- **Repository:** Local Git repository created + verified checkpoint committed on `main`; no remote; no user references/logo/secrets/unrelated work added; original kit zip untouched
+- **Current phase:** Phase 2 — Accounts, profiles + data foundation
+- **Current milestone:** Provider-independent username + private profile + server ownership + Supabase-ready migration + actual PostgreSQL RLS verification; real Supabase connection blocked on approved project + credentials + choices; no full MVP
+- **Overall status:** Phase 1 verified checkpoint `06a56cd`; Phase 2 `move to phase 2`; minimal verified foundation added; no Supabase Auth + profile persistence + full Phase 2 + Snowflake + production; no untested completion
+- **Platform:** Installable, mobile-first PWA (confirmed); PWA actual installation + offline verification pending; no private-data caching claim
+- **AI coding tool:** OpenCode in use for this session; long-term product-owner selection not silently inferred; kit D-005 pending
+- **Technology stack:** Next.js `16.5.1` + React `19.3.1` + Tailwind CSS `4.3.3` + TypeScript verified; kit Next.js + Tailwind + Supabase + Vercel provisional; **Supabase + Vercel not connected**; Supabase-ready PostgreSQL migration + RLS tested in PGlite `[not Supabase Cloud]`; `@electric-sql/pglite` test-only added; public Supabase + Vercel pricing checked 2026-12-08; account + commercial + legal + provider + production verification pending
+- **MVP scope:** Confirmed high-level kit scope; no scope expansion; pending choices in `PHASE0_QUESTIONS_FOR_FOUNDER.md`, `docs/phase0/USERNAME_RULES.md`, Phase 2 checkpoint not silently marked approved
+- **Audience:** 15+ (confirmed; legal and minor-safety review required); no age verification invented
+- **Project location:** `C:\Users\Gaupad\OneDrive\Desktop\lotus n snow-flake`; app + kit + docs in `Lotus_Snowflake\`; references in `refrences for uiux\`; logo in `finalproducts\`
+- **Repository:** Local Git repo; Phase 1 committed `06a56cd` on `main`; Phase 2 branch `phase-2-accounts-profiles`; verified checkpoint committed; no remote; no secrets/user references/logo/unrelated work; original kit zip untouched; run `git log -1`
 
 ## Confirmed decisions
 
@@ -44,7 +44,8 @@
 - [ ] Define username rules and age/consent onboarding requirements. *(Username-rule proposal drafted; age/consent details drafted; product-owner + legal approval pending.)*
 - [ ] Define pet mood states and exact non-guilt-based behaviours. *(Non-punitive proposal + triggers drafted; pet type + art + sprite + final triggers pending; kit no-guilt constraints unchanged.)*
 - [ ] Create initial theme tokens and asset pipeline. *(Requirements + reference checklist drafted; no token code + no verified assets; Phase 1 after approval.)*
-- [ ] Create repository and deployment plan. *(Draft checklist; no repo; Phase 1 after approval; recovery point = original zip + existing project; no secrets.)*
+- [x] Create repository. *(Local Git repo; Phase 1 + Phase 2 checkpoints; no remote; no secrets/user references committed.)*
+- [ ] Create + verify production deployment plan. *(Draft checklist; no repo remote + no deployment; verify Vercel + provider + backup + restore + legal + secrets + costs + monitoring; Phase 1 after approval; recovery point = original zip + existing project + local Git; no secrets.)*
 
 **Other Phase 0 drafts added/updated in this session:** target users + scope; navigation + Lotus/Snowflake relationship; privacy + safety + age; references + pet + design; local reference inventory; feature inventory; acceptance criteria; Phase 0 questions; no Confirmed decisions changed.
 
@@ -62,6 +63,38 @@
 ## Next single task
 
 Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing local references + `REFERENCE_INVENTORY.md`; answers essential questions; maps references; supplies image-capable review or key image descriptions + licensing + pet/sprite + design + acceptance details; approves/rejects/changes proposed drafts. Verify corrections against kit conflicts; then approve **Phase 0 exit** or revise. **No Phase 1 scaffold or full implementation until approval.** Confirm Phase 0 exit conditions: MVP scope + platform + provisional stack + visual references + navigation + Lotus/Snowflake relationship + acceptance + safety + privacy + costs + repository/deployment plan + known limitations.
+
+## Phase 2 session checkpoint — 2026-12-08
+
+- **Date/session:** 2026-12-08 — Product owner `move to phase 2`; provider-independent minimal accounts/profile foundation on `phase-2-accounts-profiles`.
+- **Phase/milestone:** Phase 1 verified app shell `06a56cd`; Phase 2 repository + data foundation; smallest verified accounts/profile + two-user privacy increment **partial**; actual Supabase + full Phase 2 + Snowflake not started; no production.
+- **Approval scope:** Proceed to Phase 2; not invented approval of pending Phase 0 + Phase 1 human acceptance + legal + minor + provider + commercial + username + age + auth + privacy + account + Supabase + production + Snowflake + full MVP; no Confirmed changes silently.
+- **Completed + files changed:**
+  - `src/lib/accounts/username.ts` + tests `[conservative proposed username baseline; 3–24; ASCII letters + numbers + single internal underscore; no leading/trailing/repeated `_`; no surrounding whitespace; reserved; lowercase canonical; safe error; no account-exists reveal; no invented inappropriate-name lexicon + impersonation + Unicode + rename + recovery + legal/moderation]`.
+  - `src/lib/accounts/profile.ts` + tests `[one username profile; no invented separate display name/id/timestamps; private + opt-in-off defaults; database insert mapper; no sensitive data]`.
+  - `src/lib/accounts/profile-policy.ts` + tests `[server-side ownership + valid action; authenticated id must equal owner; no anonymous; no client trust; no admin; database RLS independently enforces; no hidden UI reliance]`.
+  - `supabase/migrations/20261208000000_phase2_profiles.sql` `[actual Supabase/PostgreSQL migration; `public.profiles`; `auth.users` FK; no custom `auth.users` + no custom password; no seed; username + reserved + safe format + no repeated + leading/trailing + trim + case-insensitive unique + length; `username_lower`; timestamps + trigger; private `profile_visibility`; journal + check-in private; health + sensitive + reminders opt-in-off; RLS + anonymous revoked; grants + own-only select/insert/update/delete policies + `auth.uid()` + `WITH CHECK`; service-role server checks still required; no account deletion/export + profile creation trigger + rename + recovery + inappropriate + impersonation + rate-limit + concurrent app checks yet]`.
+  - `src/lib/accounts/profile-rls.test.ts` `[actual in-memory PostgreSQL PGlite; actual migration; minimal auth stubs; synthetic user A/B; no mocks of RLS; no persistent real test data]`.
+  - `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`, `README`, `.env.example` `[commented safe `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; currently unused; no real secrets; no service-role in client; no invented env]`, checkpoint + changelog + proposed decisions `D-021` + `D-022`.
+  - `@electric-sql/pglite` devDependency + generated lockfile update; no runtime dependency; no framework + provider + database + architecture change `[test-only verified package]`.
+- **Tests/checks + actual results `[not invented]`:**
+  - **Before fix:** `npm.cmd test` 47/48; only test assertion wrongly expected `public.profiles` vs PostgreSQL `profiles`; corrected test; **Phase 2 `npm.cmd test`: 8 files / 48 tests passed**.
+  - **Final `npm.cmd run check`: passed** `[lint + typecheck + 48 tests + Next.js production build + 11 static routes]`. Initial lint warning `_action` restructured + rerun clean; no checks disabled; no test data + logs + artifacts + source records falsified.
+  - **Actual PostgreSQL tests passed:** defaults + generated lowercase + timestamps; case-insensitive unique; invalid + reserved; no `public`; private; **two synthetic users cannot read/update/delete/insert/takeover id + cannot change username + privacy + id + steal username**; own read/update/delete; anonymous denial; no `service-role` test `[service-role bypass would require separately verified server checks; not enabled]`.
+  - **RLS not verified:** Supabase Cloud + actual Supabase Auth JWT + `auth.uid` + provider grants + Data API + migration application + real two-account + recovery + session + rate-limit + concurrent + service-role + backup + restore + production.
+  - `npm.cmd run check` + `git diff` + status + secret scan `[staged re-run at checkpoint]`; no secrets + no real user data + no `.env` + no DB dump + no reference + logo + generated `.next` + `node_modules` + temp test + accidental artifacts; original references + logo + kit + other user work preserved; verified accidental assistant-created placeholder + empty-directory artifacts removed.
+- **Provider + product-owner blockers:**
+  - **No Supabase project + credentials + access:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `SUPABASE_DB_URL`, project ref all not set `[values not printed]`; `.env.local` absent; no real `.env`; no test project.
+  - **No provider tools:** Supabase CLI + Docker + PostgreSQL `psql` + Postgres server not installed; no Supabase local; no actual `supabase db push`, `supabase test db`, two-user Supabase test; PGlite doesn't verify Supabase-specific cloud.
+  - **No verified current provider account + terms + legal:** commercial + privacy + DPA + age + minor + consent + retention + location + backup + restore + quota + scaling + cost + incident + export + deletion + account recovery + secrets + legal + product-owner + production `[public pricing checked only]`.
+  - **Pending product decisions:** reputable auth method; username final + inappropriate + impersonation + confusable + rename + reserved + Unicode + legal + recovery + retention + deletion + separate display; profile fields + reminders + health + sensitive + profile visibility; privacy + account + age + consent + recovery + export + deletion + testing; **Phase 0 pending**; **Phase 1 human + PWA acceptance**; repo remote + backup + deployment.
+- **Known incomplete work:** No actual authentication + signup + login + logout + recovery + profile creation + profile read/update UI + server routes + Supabase client + session + RLS connected app + profile persistence + age + consent + account + export/deletion + reminders + account profile UI + username availability endpoint + profile creation trigger + rename + moderation + abuse + admin; no server-validated username uniqueness at API + DB transaction + provider concurrency + rate limits beyond schema + app validation; no server-only key; no real protected Lotus data; no tests beyond profile + ownership + RLS; no human testing; no full Lotus + Snowflake + production; no untested claims.
+- **Decisions awaiting product-owner approval:** proposed D-022 + kit pending; D-005 + D-006 + kit pending; Phase 1 acceptance; Phase 0 pending; provider + legal + privacy + age + consent + scope + security + backup + cost + deployment + repo remote; no silently changed Confirmed.
+- **Next single task:** Obtain approved **safe Supabase test project + publishable + server-only secrets external to repo + provider + legal + privacy + test-account** inputs + finalize auth + username + age + privacy choices; apply migration to test only + verify actual Supabase two-user + anonymous + `auth.uid` + `RLS` + concurrency + server checks + service-role safety + recovery + rendered signup/profile + tests; smallest verified **accounts + profile + two-user privacy** increment; no full Lotus + Snowflake + production.
+- **Exact resume instructions:** `cd "C:\Users\Gaupad\OneDrive\Desktop\lotus n snow-flake\Lotus_Snowflake"`; `git status`; `git branch`; `git log -1`; read kit + Phase 1 + Phase 2 + `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`; `npm.cmd install`; `npm.cmd run check`; verify no secrets + unrelated work; test app port `3001` `[port 3000 other app untouched]`; don't commit secrets + references + user data + `.next` + `node_modules` + temp; don't apply migration + deploy + pay + start Snowflake without approval.
+- **Git branch/commit or recovery point:** Branch `phase-2-accounts-profiles`; Phase 1 `06a56cd` `[main]`; Phase 2 verified checkpoint committed on `phase-2-accounts-profiles`; run `git log -1`; no remote; no secrets; recovery = original kit zip + existing project + Phase 1 commit + Phase 2 commit + original untouched references + logo + user work; verify backup + restore before destructive change.
+
+---
 
 ## Phase 1 session checkpoint — 2026-12-08
 

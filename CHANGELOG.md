@@ -2,6 +2,25 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 provider-independent accounts/profile foundation
+
+### Added
+- `src/lib/accounts/username.ts`, `profile.ts`, `profile-policy.ts` + tests `[conservative username; private profile + privacy defaults; server ownership; no invented provider behavior]`.
+- `supabase/migrations/20261208000000_phase2_profiles.sql` `[private profile; reputable-auth `auth.users` FK; no custom passwords; safe username + reserved + case-insensitive uniqueness; privacy defaults; timestamps; actual RLS + grants; no seed]`.
+- `src/lib/accounts/profile-rls.test.ts` `[actual PostgreSQL PGlite + real migration; synthetic two users; no RLS mocking; no real data]`.
+- `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`; README + checkpoint; `.env.example` commented safe `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; `@electric-sql/pglite` test-only; generated lockfile.
+- Proposed `D-021`, `D-022`; no Confirmed kit decisions changed; no full Supabase + accounts + profile app + Snowflake + production.
+
+### Verification `[actual results]`
+- Phase 2 `npm.cmd test`: **8 files / 48 tests passed**; full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**; initial test-only + lint issues corrected honestly + rerun; no checks weakened.
+- Actual PostgreSQL RLS tests `[not Supabase Cloud]`: private + opt-in defaults; case-insensitive + reserved + invalid username; two synthetic users cannot read + update + delete + insert + take over id + change username + privacy + reassign + steal case-insensitive username; own CRUD; anonymous denied; public visibility rejected; no persistent test records.
+- **Not verified:** actual Supabase project + migration + `auth.uid` + provider grants + Data API + real two-user + recovery + session + concurrency + rate limits + service-role + backup + restore + production + Supabase test tooling + real legal + minor + commercial + privacy + product-owner + acceptance.
+
+### Blocked / pending
+- No Supabase URL + publishable key + service-role `[not added unless required; secret value not read or printed]` + DB URL + project + account + CLI + Docker + Postgres + test accounts + credentials `[environment presence checked only; values not printed]`.
+- No approved auth method + recovery + age + consent + username + inappropriate + impersonation + rename + Unicode + retention + export + deletion + privacy + profile + Supabase + Vercel + legal + production + provider + paid + scope choices.
+- No Git remote + external backup + verified restore `[local commit; repo scan run; no secrets committed; remote + backup + restore pending]`; no accidental artifacts; original references + logo + kit + other user work untouched.
+
 ## 2026-12-08 — Phase 1 verified app shell
 
 ### Added

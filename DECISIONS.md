@@ -19,6 +19,13 @@ Record decisions here so future AI sessions do not silently reverse them.
 | D-013 | Pet | One pet at launch; mood/habits may change its animation | Confirmed | No guilt or loss copy; sad animation allowed if non-shaming |
 | D-014 | Assets | Layered backgrounds, sprite sheets and particles; track each asset's license in `ASSETS.md` | Confirmed | Use clean assets/exports only when license and provider terms permit; never remove watermarks to bypass restrictions |
 
+## Phase 2 session — provider-independent accounts/profile foundation `[2026-12-08; no Confirmed product choices silently changed]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-021 | Phase 2 scope | Smallest verified increment = conservative username + private profile model + server ownership checks + Supabase-ready PostgreSQL migration + actual PostgreSQL RLS testing `[PGlite]` + two synthetic users; verify real Supabase + app auth + profile persistence + cross-user + production separately; no full Phase 2 claim | Confirmed scope; provider verification pending | Product owner `move to phase 2`; Phase 1 `06a56cd`; kit Phase 1 + Phase 2 + privacy + safety + no custom passwords + server/database checks + RLS + unique username + private + ownership + safe test data + migration; no Snowflake; no real-money; no ads; no medical; no production; no paid; no invented provider + legal + scope; no Confirmed changes |
+| D-022 | Username + privacy baseline `[proposed only]` | Username `[3–24; ASCII letters + numbers + single internal `_`; no leading/trailing/repeated `_`; no surrounding whitespace; reserved; case-insensitive; reject not trim; no invented inappropriate + impersonation + Unicode + rename + recovery rules]`; private profile `[username only; profileVisibility private; journal + check-ins private; health + sensitive + reminders opt-in-off; no sharing; no separate display name]` | Proposed; product-owner + legal + provider + moderation review pending | `docs/phase0/USERNAME_RULES.md`, `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`; schema + app tests verify implemented proposed checks, not approval; no public profile in Phase 2; no account recovery + export/deletion + age + consent claimed; no inappropriate content lexicon invented |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
