@@ -2,6 +2,19 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 provider-independent profile creation service
+
+### Added
+- `createOwnProfile`, `ProfileRepository`, safe `ProfileAuthorizationError`, `ProfileValidationError`, `ProfileConflictError`; `ProfileRepositoryInsert`.
+- Require verified server id + ownership; `validateUsername`; private + opt-in-off; `id`, `username`, `created_at` + `updated_at`, `username_lower`, `public`, sensitive fields not trusted `[DB timestamp + lowercase + RLS + checks separate]`.
+- Atomic repository insertion + case-insensitive + id uniqueness + conflict + concurrency contract; no check-then-insert-only; safe mapping caller + server + DB; no actual provider adapter.
+- Interaction + concurrency + injection + privacy + payload + ownership + conflict + error + reserved tests; synthetic in-memory + actual PostgreSQL separately; test-only repo not persistent production.
+- Checkpoint + proposed `D-026`; no app + external + Supabase + Snowflake + production.
+
+### Verification `[actual results; no invented]`
+- `npm.cmd test` + `npm.cmd run typecheck`: **12 files / 67 tests passed**.
+- Full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**.
+- Secret + artifact + checkpoint + working-tree scan `[staged re-run]`; no accidental + unrelated + temp + secret + real data + generated output changes.
 ## 2026-12-08 — Site locally live + honest Settings status
 
 ### Added

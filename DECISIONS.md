@@ -43,6 +43,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-025 | Reusable profile form | `ProfileForm` uses actual `validateUsername`, private + opt-in-off + no-public-sharing defaults; injected async `onSave`, cancel, pending + duplicate protection, safe validation + error + success + injection-safe rendering; no fake persistence + no provider + no placeholder; responsive + accessible; test-only jsdom + RTL | Confirmed scope; verified `[11 files / 60 tests + full check]`; app + provider + legal separately pending | `phase-2-offline-profile-form`; no account + Supabase + Snowflake + production; no silently changed Confirmed kit + proposed D-022; caller must enforce server + database + uniqueness + privacy + age + consent + recovery + retention + deletion + inappropriate + impersonation + rate-limit + concurrency + replay + service-role + legal |
+## Phase 2 offline profile-service checkpoint `[2026-12-08; verified; provider-independent; not connected]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-026 | Profile creation service | `createOwnProfile` requires verified server id + ownership; safe username; private + opt-in-off + no public + no extra; `ProfileRepository` atomic insertion + DB id + case-insensitive username + conflict + concurrency + server + RLS + validation; safe errors; no check-then-insert-only + no raw provider output + no client id trust + no invented provider + no placeholder + no app connection | Confirmed scope; verified `[12 files / 67 tests + full check]`; actual Supabase separately pending | `phase-2-offline-profile-service`; kit Phase 2 + privacy + safety + no custom auth + no invented + server checks + RLS + safe test data; no Confirmed kit reversal; no production + Snowflake + full Lotus + external |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

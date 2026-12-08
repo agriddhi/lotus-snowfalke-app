@@ -77,6 +77,21 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 offline profile-service checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-offline-profile-service`; previous `site-locally-live` `469d0e6`; no external provider + no app rendered change.
+- **Added `src/lib/accounts/profile-service.ts`:** framework/provider-independent server use case `createOwnProfile(authenticatedUserId, username, repository)`.
+  - `authenticatedUserId` must come from verified server session, never untrusted client; no caller-selected owner + no empty + no whitespace; `canPerformProfileAction`; `id=authenticatedUserId`; no invented ids + no timestamps.
+  - safe `validateUsername`; **no silent trim**; no raw injection + no invented inappropriate + impersonation + Unicode; validation + conflict + authorization error classes.
+  - `PRIVATE_PROFILE_DEFAULTS`; `profileVisibility=private`; journal + check-ins private; health + sensitive + reminders opt-in-off; no public sharing + no privacy weakening + no extra fields.
+  - `ProfileRepository` contract **atomic insert**; requires provider/database `id` + case-insensitive `username` uniqueness + transaction + conflict mapping; **no check-then-insert-only**; no service-role shortcut; caller maps raw provider + conflict + validation errors safe; server + DB still independently enforce + validate; actual Supabase adapter not implemented.
+- **Tests `profile-service.test.ts`:** auth; invalid + reserved + injection + Unicode + whitespace + length + case; payload + immutable fields + private + opt-in-off; conflict + raw provider boundary honesty; concurrent case-insensitive username + id claims `[synthetic]`; in-memory repo **test only**; no real user data + no persistent mock; verified **actual PostgreSQL RLS + uniqueness + server checks** in separate tests.
+- **Final `npm.cmd run check`:** passed `[lint + typecheck + **12 files / 67 tests** + Next.js build + 11 routes]`.
+- **Checkpoint + changelog + proposed `D-026`.** No `ProfileForm` + app + Supabase + external + Snowflake + production + full Phase 2 + full Lotus + rendered app change; existing locally live server + features unaffected.
+- **Git:** verified checkpoint committed on `phase-2-offline-profile-service`; run `git log -1`; no remote; no secrets + no real data + no accidental + temp + generated output + unrelated work; previous `469d0e6`, `bb39cce`, `95d2e63`, `2666c5f`, `7f4006c`, `06a56cd`; original kit + references + logo + user work preserved.
+- **Next:** implement actual **Supabase `ProfileRepository` adapter + server action/route + `ProfileForm.onSave` wiring + auth session** after external + legal + product-owner checks; test actual two-user + concurrency + replay + server + RLS + recovery + rendered; or another explicitly offline verified increment. No placeholder + no fake persistence.
+
+---
 ## Phase 2 offline profile-form checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-offline-profile-form`; previous `phase-2-offline-hardening` `95d2e63`; no external provider + no app-rendered wiring.
