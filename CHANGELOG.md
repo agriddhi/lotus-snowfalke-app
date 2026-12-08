@@ -2,6 +2,20 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 timestamp integrity hardening
+
+### Added
+- Append-only `supabase/migrations/20261208000100_profile_timestamp_guards.sql`; original migration preserved; no user data + no seed + no external provider.
+- Server-controlled `created_at` + `updated_at` on insert + update; `created_at` immutable; `updated_at` server-advances; client cannot supply/override; `BEFORE INSERT OR UPDATE`; safe `search_path`; execute revoked from `public`.
+- Real PostgreSQL PGlite test `[original + hardening migration]`; no mocks; synthetic users only.
+- Checkpoint + proposed `D-024`.
+
+### Verification `[actual results; no invented]`
+- `npm.cmd test`: **10 files / 52 tests passed**.
+- Full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**.
+- No app-rendered + Lighthouse change in this increment; previous rendered + Lighthouse results remain scoped to prior commit; no Supabase Cloud + external + production + full Phase 2 + Snowflake claim.
+- Secret + artifact + checkpoint + working-tree scan `[staged re-run]`; no accidental + unrelated + temp + secret + user-data changes.
+
 ## 2026-12-08 — Phase 2 offline local-preference controls
 
 ### Added

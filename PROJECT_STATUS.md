@@ -64,6 +64,19 @@
 
 Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing local references + `REFERENCE_INVENTORY.md`; answers essential questions; maps references; supplies image-capable review or key image descriptions + licensing + pet/sprite + design + acceptance details; approves/rejects/changes proposed drafts. Verify corrections against kit conflicts; then approve **Phase 0 exit** or revise. **No Phase 1 scaffold or full implementation until approval.** Confirm Phase 0 exit conditions: MVP scope + platform + provisional stack + visual references + navigation + Lotus/Snowflake relationship + acceptance + safety + privacy + costs + repository/deployment plan + known limitations.
 
+## Phase 2 offline hardening checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-offline-hardening`; previous `phase-2-offline-portions` `7f4006c`; no remote; no external provider.
+- **Scope:** Continue with fully offline verified Phase 2 portions; append-only migration; no existing migration rewritten; no user data + no seed + no external app/site.
+- **Added `supabase/migrations/20261208000100_profile_timestamp_guards.sql`:** replace update-only trigger with `BEFORE INSERT OR UPDATE`; server `now()`; insert `created_at` + `updated_at` server-set; `created_at` immutable on update; `updated_at` server-advances + client cannot override; existing RLS + schema + username + private + two-user + profile checks unchanged; function `set_profile_updated_at` retained + `search_path` safe + execute revoked from `public`.
+- **Tests:** expanded real PostgreSQL PGlite test `[actual original + hardening migrations]`; verify inserted client `2000` timestamps replaced; `created_at` not client-set + unchanged on update; `updated_at` not client-set + not retained `2000` + server-set; no invented result. **Phase 2 test `npm.cmd test`: 10 files / 52 tests passed.**
+- **Final `npm.cmd run check`:** passed `[lint + typecheck + **10 test files / 52 tests** + Next.js production build + **11 routes**]`. **Rendered app + Lighthouse unaffected; no app-rendered change in this increment; prior rendered verification scoped to `7f4006c`.**
+- **Checkpoint + changelog + proposed `D-024`.** No external + Supabase + account + privacy + legal + full Phase 2 + Snowflake + production; external blockers unchanged.
+- **Git:** verified checkpoint committed on `phase-2-offline-hardening`; run `git log -1`; no accidental artifacts + secrets + temp + unrelated work; original + references + logo + kit + user data preserved.
+- **Next:** choose another explicitly offline verified portion, or connect reputable Supabase + apply + verify when external project + approvals are available; no fake completion.
+
+---
+
 ## Phase 2 offline-only checkpoint — 2026-12-08
 
 - **Scope:** User `lets just do the portions that does not require any other site or app rn`; implement only verified local/offline portions; no Supabase + external + production + invented provider.

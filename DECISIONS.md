@@ -32,6 +32,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-023 | Local preferences | Settings can **export + reset only actual local appearance preferences** `[theme + effectsEnabled]` + versioned JSON; reset = Pixel-kawaii + effects on; no account/data + private content + server persistence; confirmation; no external + network | Confirmed scope; verified app + tests + Lighthouse; separate `phase-2-offline-portions` | Product owner `lets just do portions that don't require other site/app`; kit private-by-default + no placeholder + no unrelated data + user control + reversible + verification; no account export/deletion claimed; no Supabase + Snowflake + production; no Confirmed changes |
 
+## Phase 2 offline hardening checkpoint `[2026-12-08; actual PostgreSQL verified; no external provider; no Confirmed kit change reversed]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-024 | Profile timestamps | Server controls `created_at` + `updated_at`; insert timestamps server-set; `created_at` immutable; `updated_at` server-advances; client cannot override; append-only `20261208000100_profile_timestamp_guards.sql`; actual PostgreSQL RLS + timestamp test | Confirmed scope; verified in PGlite; Supabase Cloud separately pending | `phase-2-offline-hardening`; preserve original migration + history; no user data + no seed; no external + account + legal + production; full checks passed; not silently change Confirmed product |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

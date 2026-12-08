@@ -90,6 +90,10 @@ To finish Phase 2 need product-owner + provider + legal input:
 4. **Provider verification:** current Supabase Free + paid + commercial + legal + privacy + DPA + retention + backup + restore + region + quota + scaling + cost + Vercel + production + source backup + account + incident `[public pricing checked earlier, not account]`; verify no paid add-on + no secrets + free-tier + capacity + test project + test data + cleanup; no claims.
 5. **Phase 1 acceptance + pending Phase 0** `[visual references + image inspection + licensing + pet + etc.; not silently resolved]`; product owner `move to phase 2` not claimed to approve all.
 
+### Append-only timestamp hardening `[offline verified; later migration]`
+
+`supabase/migrations/20261208000100_profile_timestamp_guards.sql` preserves original migration + replaces only trigger `profiles_set_updated_at` + function `set_profile_updated_at`. On insert, server `now()` sets `created_at` + `updated_at`; client timestamps cannot override. On update, `created_at` remains `old.created_at`; `updated_at` is server `now()`; client cannot override. `BEFORE INSERT OR UPDATE`, safe `search_path`, no user data + no seed. Real PostgreSQL test runs original + hardening + verifies inserted `2000` values replaced + `created_at` unchanged + `updated_at` server-set. Full `npm.cmd run check` passed `[52 tests]`. No Supabase Cloud test + no production claim.
+
 ## Suggested next single task `[only when blockers resolved + approved]`
 
 **Connect reputable Supabase Auth + profile persistence to the verified shell; apply migration to a safe test project; implement approved username signup + login + logout + recovery + profile read/update + privacy defaults + server checks + age/consent; test two synthetic users cannot access each other's private data + no service-role leakage + no duplicate + concurrent username + replay + injection + unauthorized + reversal; checkpoint.** Keep it a **small verified increment**; no full Lotus MVP; no Snowflake; no production; no paid service without explicit approval + free-tier + cost + privacy explanation.

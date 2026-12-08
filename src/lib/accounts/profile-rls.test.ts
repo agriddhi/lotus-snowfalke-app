@@ -11,6 +11,14 @@ const migration = readFileSync(
   "utf8",
 );
 
+const timestampHardeningMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase/migrations/20261208000100_profile_timestamp_guards.sql",
+  ),
+  "utf8",
+);
+
 const userA = "00000000-0000-4000-8000-000000000001";
 const userB = "00000000-0000-4000-8000-000000000002";
 
@@ -51,6 +59,7 @@ describe.sequential("Supabase-compatible profile schema + actual PostgreSQL RLS"
     `);
 
     await db.exec(migration);
+    await db.exec(timestampHardeningMigration);
   });
 
   beforeEach(async () => {
@@ -64,6 +73,46 @@ describe.sequential("Supabase-compatible profile schema + actual PostgreSQL RLS"
       await db.exec("reset role");
       await db.close();
     }
+  });
+
+  it("server controls created_at + updated_at + created_at is immutable", async () => {
+    await asUser(userA);
+
+    const insertedResult = await db.query<{
+      created_at: string;
+      updated_at: string;
+    }>(
+      `insert into public.profiles (id, username, created_at, updated_at)
+       values (
+         $1,
+         $2,
+         timestamptz '2000-01-01 00:00:00+00',
+         timestamptz '2000-01-01 00:00:00+00'
+       )
+       returning created_at::text as created_at, updated_at::text as updated_at`,
+      [userA, "tester"],
+    );
+    const inserted = insertedResult.rows[0];
+
+    expect(inserted.created_at.startsWith("2000-")).toBe(false);
+    expect(inserted.updated_at.startsWith("2000-")).toBe(false);
+
+    const updatedResult = await db.query<{
+      created_at: string;
+      updated_at: string;
+    }>(
+      `update public.profiles
+       set created_at = timestamptz '2000-01-01 00:00:00+00',
+           updated_at = timestamptz '2000-01-01 00:00:00+00'
+       where id = $1
+       returning created_at::text as created_at, updated_at::text as updated_at`,
+      [userA],
+    );
+    const updated = updatedResult.rows[0];
+
+    expect(updated.created_at).toBe(inserted.created_at);
+    expect(updated.updated_at.startsWith("2000-")).toBe(false);
+    expect(updated.updated_at).not.toBe("2000-01-01 00:00:00+00");
   });
 
   it("migration initializes the profile table + generated lowercase + private + opt-in-off defaults", async () => {
