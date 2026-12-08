@@ -38,6 +38,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-024 | Profile timestamps | Server controls `created_at` + `updated_at`; insert timestamps server-set; `created_at` immutable; `updated_at` server-advances; client cannot override; append-only `20261208000100_profile_timestamp_guards.sql`; actual PostgreSQL RLS + timestamp test | Confirmed scope; verified in PGlite; Supabase Cloud separately pending | `phase-2-offline-hardening`; preserve original migration + history; no user data + no seed; no external + account + legal + production; full checks passed; not silently change Confirmed product |
 
+## Phase 2 offline profile-form checkpoint `[2026-12-08; verified component; no Confirmed kit change; not connected]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-025 | Reusable profile form | `ProfileForm` uses actual `validateUsername`, private + opt-in-off + no-public-sharing defaults; injected async `onSave`, cancel, pending + duplicate protection, safe validation + error + success + injection-safe rendering; no fake persistence + no provider + no placeholder; responsive + accessible; test-only jsdom + RTL | Confirmed scope; verified `[11 files / 60 tests + full check]`; app + provider + legal separately pending | `phase-2-offline-profile-form`; no account + Supabase + Snowflake + production; no silently changed Confirmed kit + proposed D-022; caller must enforce server + database + uniqueness + privacy + age + consent + recovery + retention + deletion + inappropriate + impersonation + rate-limit + concurrency + replay + service-role + legal |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

@@ -2,6 +2,18 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 reusable profile form `[offline verified; not connected]`
+
+### Added
+- `ProfileForm` `[accessible labels + fieldset; username validation; private + opt-in-off defaults; journal + check-ins private; health + sensitive + reminders opt-in-off; honest `[not implemented; requires approval]`; injected async `onSave`; cancel; pending + duplicate protection; safe validation + server error + success; injection-safe rendering; no shame + no clinical + no public + no real-money + no placeholder]`.
+- Responsive `.profile-form` styles; reusable.
+- Interaction + rendered test `[jsdom + React Testing Library]`; test-only `@testing-library/react` + `@testing-library/dom` + `jsdom`; generated lockfile; no real + external data + provider.
+- Checkpoint + proposed `D-025`.
+
+### Verification `[actual results; no invented]`
+- Full `npm.cmd run check`: **passed `[lint + typecheck + **11 files / 60 tests** + Next.js build + 11 routes]`**.
+- No Supabase + account + private profile persistence + rendered-app + external + Lighthouse + production + Snowflake claim for `ProfileForm` itself; prior verified app + RLS + hardening results remain scoped.
+- Secret + artifact + checkpoint + status scan `[staged re-run]`; no accidental + temp + unrelated + secret + real data changes.
 ## 2026-12-08 — Phase 2 timestamp integrity hardening
 
 ### Added
