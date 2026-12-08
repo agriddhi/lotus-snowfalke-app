@@ -64,6 +64,29 @@
 
 Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing local references + `REFERENCE_INVENTORY.md`; answers essential questions; maps references; supplies image-capable review or key image descriptions + licensing + pet/sprite + design + acceptance details; approves/rejects/changes proposed drafts. Verify corrections against kit conflicts; then approve **Phase 0 exit** or revise. **No Phase 1 scaffold or full implementation until approval.** Confirm Phase 0 exit conditions: MVP scope + platform + provisional stack + visual references + navigation + Lotus/Snowflake relationship + acceptance + safety + privacy + costs + repository/deployment plan + known limitations.
 
+## Phase 2 offline-only checkpoint — 2026-12-08
+
+- **Scope:** User `lets just do the portions that does not require any other site or app rn`; implement only verified local/offline portions; no Supabase + external + production + invented provider.
+- **Branch:** `phase-2-offline-portions`; previous `phase-2-accounts-profiles` `2666c5f`; Phase 1 `06a56cd`.
+- **Completed + files changed:**
+  - `src/lib/local-preferences.ts` + tests `[safe versioned JSON; only actual `theme` + `effectsEnabled`; `kind` + `version` + `exportedAt`; no private data; serialization; safe reset `pixel-kawaii` + effects `on`; no network; no invented fields]`.
+  - `src/components/local-data-controls.tsx` + rendered test `[Export local preferences; Reset local preferences; confirmation; Cancel; Confirm reset; success + error; honest only local appearance; no account + journal + check-in + health + other private data; no placeholder/disabled]`.
+  - `src/components/theme-provider.tsx` `[`resetAppearance`; reset `DEFAULT_THEME` + effects `true`; removes only `lotus-theme` + `lotus-effects`; applies DOM; safe storage failure; no other app/user localStorage keys touched; no server calls]`.
+  - `src/app/lotus/settings/page.tsx` `[Local preferences; Account + privacy remains unimplemented; Phase 2 local copy; clear distinction local preferences not account export/deletion]`.
+  - `src/app/globals.css` `[responsive accessible local-preference controls + confirmation + success/error; existing contrast + focus + reduced-motion]`.
+  - `vitest.config.mts` `[`@` alias; node; no checks disabled]`.
+  - checkpoint + changelog + proposed `D-023`.
+- **Verification `[actual results]`:**
+  - Full `npm.cmd run check` **passed** `[lint + typecheck + **10 test files / 51 tests** + production Next.js build + 11 routes]`; no checks disabled + no invented results + no test records altered.
+  - **Rendered actual app checks passed:** existing Minimalist + effects off; Export local preferences; **download `lotus-local-preferences.json`**; retrieved + inspected **valid JSON** containing only `kind`, `version`, `exportedAt`, `theme=minimalist`, `effectsEnabled=false`; no private data. Reset + **Cancel leaves state unchanged**; **Confirm reset** restores `pixel-kawaii` + `effectsEnabled=on` + `aria-pressed`; status; reload persistence; **no console errors**. **No `fetch`, XMLHttpRequest, or `sendBeacon`** triggered by export + reset `[instrumented rendered checks]`.
+  - **Lighthouse Settings:** accessibility + best-practices + SEO **1.0**; no failures.
+  - **Final `git diff` + secret + artifact + status scan** `[staged re-run at checkpoint]`; no secrets + no external + no real data + no temp + accidental `litus*` + generated output + unrelated work.
+- **Not applicable / still blocked:** No external site + app + Supabase + account + provider + network + test account + legal + production; **not** account export/deletion; **not** private account/data deletion; **not** journal + check-in + health + habit + profile + points + badge + pet export/reset; **not** reminders + sharing + theme + effects server persistence; local appearance only; Supabase Phase 2 partial foundation remains; no Snowflake; no full Lotus.
+- **Next single task:** When external provider + approvals are available, implement actual **Supabase two-user + reputable auth + private profile + migration + RLS + recovery + server + rendered** verified increment; meanwhile choose another explicitly offline-only verified portion. No placeholder + no invented backend.
+- **Git branch/commit or recovery point:** `phase-2-offline-portions`; verified checkpoint committed; run `git log -1`; no remote; previous `phase-2-accounts-profiles` `2666c5f` + `main` `06a56cd`; no secrets + no user data + no external references; original kit zip + user work preserved; recovery verified before destructive change.
+
+---
+
 ## Phase 2 session checkpoint — 2026-12-08
 
 - **Date/session:** 2026-12-08 — Product owner `move to phase 2`; provider-independent minimal accounts/profile foundation on `phase-2-accounts-profiles`.

@@ -22,6 +22,7 @@ type ThemeContextValue = {
   setTheme: (theme: Theme) => void;
   effectsEnabled: boolean;
   setEffectsEnabled: (enabled: boolean) => void;
+  resetAppearance: () => void;
   systemReducedMotion: boolean;
 };
 
@@ -109,15 +110,38 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setEffectsEnabledState(enabled);
   }, []);
 
+  const resetAppearance = useCallback(() => {
+    setThemeState(DEFAULT_THEME);
+    setEffectsEnabledState(true);
+
+    document.documentElement.dataset.theme = DEFAULT_THEME;
+    document.documentElement.dataset.effects = "on";
+
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+      window.localStorage.removeItem(EFFECTS_STORAGE_KEY);
+    } catch {
+      // Reset remains effective for this session if storage is unavailable.
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       theme,
       setTheme,
       effectsEnabled,
       setEffectsEnabled,
+      resetAppearance,
       systemReducedMotion,
     }),
-    [effectsEnabled, setEffectsEnabled, setTheme, systemReducedMotion, theme],
+    [
+      effectsEnabled,
+      resetAppearance,
+      setEffectsEnabled,
+      setTheme,
+      systemReducedMotion,
+      theme,
+    ],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

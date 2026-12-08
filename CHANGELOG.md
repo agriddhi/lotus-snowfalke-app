@@ -2,6 +2,19 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 offline local-preference controls
+
+### Added
+- Settings **Local preferences**: real export + reset for only `theme` + `effectsEnabled`; versioned JSON `[kind + version + exportedAt]`; Pixel-kawaii + Minimalist; animation effects; safe Pixel-kawaii + effects-on reset; reset confirmation + cancel + success + error; honest no-private-data copy; no account + journal + check-in + health + other sensitive content.
+- `createLocalPreferencesExport`, serialization + reset helper + tests; `LocalDataControls` + rendered test; `resetAppearance`; `vitest.config.mts` alias; styles; proposed `D-023`; checkpoint.
+- **No network + no external app/site**; no Supabase + account + private data + other app localStorage changes; no placeholder; no generated lockfile change; no app feature beyond currently stored local appearance.
+
+### Verification `[actual results; no app test invented]`
+- Full `npm.cmd run check` **passed** `[lint + typecheck + **10 files / 51 tests** + build + 11 routes]`.
+- Rendered app `[port 3001; restarted only my test server]`: export + inspect downloaded JSON; only intended fields; no private data; reset + cancel + confirm; safe defaults; persistence; no console; no `fetch` + XHR + `sendBeacon`; Lighthouse accessibility + best-practices + SEO **1.0**; no failures.
+- **Not account export/deletion** + not server persistence + not Supabase + not other local data + not Snowflake + not production.
+- Checkpoint + secret + artifact + accidental-path + status scan `[staged re-run]`; original + unrelated + references + logo + kit untouched.
+
 ## 2026-12-08 — Phase 2 provider-independent accounts/profile foundation
 
 ### Added

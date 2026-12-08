@@ -497,6 +497,59 @@ html[data-theme="minimalist"] .time-of-day {
   display: none;
 }
 
+.local-data-actions,
+.inline-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.local-data-actions button,
+.inline-actions button {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.local-data-actions button:hover,
+.inline-actions button:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+
+.confirm-reset {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.confirm-reset p,
+.success-message,
+.error-message {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.success-message {
+  color: var(--color-success);
+}
+
+.error-message {
+  color: var(--color-error);
+}
+
+@media (min-width: 30rem) {
+  .inline-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .state-panel {
   max-width: 48rem;
 }
