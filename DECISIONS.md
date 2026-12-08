@@ -1,0 +1,51 @@
+# LOTUS + SNOWFLAKE — DECISION LOG
+
+Record decisions here so future AI sessions do not silently reverse them.
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-001 | Product identity | Lotus is the personal development space; Snowflake is the social/creative space | Confirmed | Shared ecosystem, distinct experiences |
+| D-002 | Development method | Primarily AI-assisted / prompt-driven coding | Confirmed | AI generates code; product owner reviews and tests |
+| D-003 | Cost | Prefer free tiers and low-cost/self-hostable options | Confirmed | Document quotas and future scaling costs |
+| D-004 | Platform | Installable, mobile-first PWA | Confirmed | Native/Expo later only if needed; free, instant updates, AI tools strongest on web |
+| D-005 | AI builder | Not selected | Pending | Compare free limits, code export, repo integration and editing workflow |
+| D-006 | Stack | Next.js + Tailwind + Supabase (auth, PostgreSQL, storage) + Vercel | Provisional | Verify free-tier limits and terms in Phase 1 |
+| D-007 | MVP | Username signup, daily check-in, journal, habits, basic points ledger and badges, one pet, two themes | Confirmed | Snowflake starts only after Lotus works |
+| D-008 | Points | Initial concept is an internal reward currency, not real money | Provisional | Ledger and abuse prevention required before transfers |
+| D-009 | Privacy | Journals, health-related data and budgets private by default | Product principle | Enforce access on backend/database |
+| D-010 | Release strategy | Build and test in phases | Confirmed | Do not attempt the entire app in one prompt |
+| D-011 | Audience | Ages 15+ | Confirmed | Requires minor-safety rules and legal review before launch |
+| D-012 | Visual | Pixel-kawaii default, dark lilac/peach, time-of-day animated background; Minimalist second free theme; other themes unlockable with points | Confirmed | Effects toggle and reduced-motion support required |
+| D-013 | Pet | One pet at launch; mood/habits may change its animation | Confirmed | No guilt or loss copy; sad animation allowed if non-shaming |
+| D-014 | Assets | Layered backgrounds, sprite sheets and particles; track each asset's license in `ASSETS.md` | Confirmed | Use clean assets/exports only when license and provider terms permit; never remove watermarks to bypass restrictions |
+
+## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-020 | Phase gates | Product owner `approved` proceeding from Phase 0 to Phase 1 repository + application foundation; first milestone = minimal verified app shell; Phase 1 verification complete `[not product-owner human acceptance]`; next = product-owner Phase 1 acceptance + Phase 2 approval if pending Phase 0 choices resolved | Confirmed scope; acceptance pending | Does **not** silently mark all Phase 0 pending questions answered; does **not** change kit Confirmed + Provisional + Pending entries; no full Lotus MVP; no Snowflake; no production; no paid service; no architecture change beyond already provisional Next.js + Tailwind + Supabase + Vercel direction; app scaffold uses verified Next.js + Tailwind + TypeScript `[Supabase + Vercel not connected]`; no secrets; no unlicensed references |
+
+## Phase 0 session — Proposed drafts only `[2026-12-08; no Confirmed product decisions changed; items not separately approved remain pending]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-015 | MVP acceptance | Detailed Lotus MVP acceptance criteria + feature inventory + user flows drafted; maps kit exit gate; exact pending choices marked | Proposed | `docs/phase0/MVP_ACCEPTANCE_CRITERIA.md`, `MVP_FEATURE_INVENTORY.md`, `USER_FLOWS.md`; drafts not tested; Confirmed MVP unchanged; don't mark complete |
+| D-016 | Navigation + scope | Mobile-first nav Options A/B + route sketch + Lotus/Snowflake shared/private boundary + target users + first-release scope drafted; no placeholder Snowflake; no auto-share | Proposed | `docs/phase0/NAVIGATION_AND_INFORMATION_ARCHITECTURE.md`, `TARGET_USERS_AND_SCOPE.md`; no new Confirmed scope; product-owner choices pending; kit scope control |
+| D-017 | Username + onboarding | Baseline username-format + uniqueness + reserved-name + rename + recovery + deletion + validation proposal; age/consent + privacy + safety checklist drafted | Proposed | `docs/phase0/USERNAME_RULES.md`, `PRIVACY_SAFETY_AND_AGE_REQUIREMENTS.md`; kit pending; no real-name/PII requirement invented; legal + moderation + technical review; D-011 unchanged |
+| D-018 | Pet + visual + assets | Non-guilt pet mood-state proposal + triggers + Pixel-kawaii/Minimalist + local reference inventory + asset checklist drafted; no pet type + art + shipping assets confirmed | Proposed | `docs/phase0/PET_MOOD_AND_BEHAVIOUR.md`, `DESIGN_DIRECTION_AND_REFERENCES.md`, `REFERENCE_INVENTORY.md`, `ASSETS.md`; kit D-012 + D-013 + D-014 unchanged; sad only if separately approved + non-shaming per kit; no invented assets/licenses; image contents not read |
+| D-019 | Stack + AI builder verification | Provisional stack evaluation + current public pricing + portability + security + PWA + cost checklists; current OpenCode evaluation + D-005/D-006 verification checklists drafted; verified public pricing checked 2026-12-08; no provider account test | Proposed | `docs/phase0/STACK_EVALUATION.md`, `AI_BUILDER_EVALUATION.md`; kit D-005 Pending + D-006 Provisional unchanged; no framework/provider/architecture change; verify commercial + legal + free + scaling + privacy + backup + selected builder + tested scaffold; no paid add-on |
+
+## Decision record template
+
+### D-XXX — Decision title
+- **Date:**
+- **Status:** Proposed / Confirmed / Superseded
+- **Context:**
+- **Options considered:**
+- **Decision:**
+- **Reason:**
+- **Trade-offs / risks:**
+- **Affected phases or files:**
+- **Revisit when:**
+
+When a decision changes, do not erase history. Mark the old decision as superseded and add a new entry.

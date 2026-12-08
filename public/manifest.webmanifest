@@ -1,0 +1,33 @@
+{
+  "name": "Lotus + Snowflake",
+  "short_name": "Lotus",
+  "description": "Calm private self-development; connected sharing comes later.",
+  "id": "/lotus",
+  "start_url": "/lotus",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1b1525",
+  "theme_color": "#1b1525",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

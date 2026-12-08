@@ -1,0 +1,70 @@
+# LOTUS + SNOWFLAKE — CHANGELOG
+
+Record meaningful project changes. Keep newest entries at the top.
+
+## 2026-12-08 — Phase 1 verified app shell
+
+### Added
+- Minimal Next.js `16.5.1` + React `19.3.1` + Tailwind `4.3.3` + TypeScript PWA app shell; `.gitignore`; safe `.env.example`; generated lockfile; `README`; responsive mobile-first Lotus layout + nav + skip link + real section routes; honest unimplemented + loading + empty + success + error + retry-if-real-handler states; separate reserved Snowflake route + module boundary `[no Snowflake implementation or placeholder buttons]`.
+- Pixel-kawaii + Minimalist reusable theme tokens + local persisted switching; effects + reduced-motion; CSS-only time-of-day prototype; accessible checked contrast; original generated prototype app/favicon/PWA icons; PWA manifest + network-only service worker; no offline + no private cache claim; no external references + no invented licensed assets.
+- Unit tests `[26]`; generated icon asset registration A-001…A-005; `ASSETS.md`; proposed `DECISIONS.md` D-020; checkpoint + this changelog.
+- Phase 0 product-owner `approved` received to proceed; no pending Phase 0 choices silently resolved; Phase 1 scope limited to approved minimal shell + no Lotus feature additions.
+
+### Changed
+- Project phase `PROJECT_STATUS.md`: Phase 0 → Phase 1 verified app-shell checkpoint; no Confirmed product decision reversed; no unrelated work changed; no accidental scaffolding `[including accidental PET artifact]` in project; no secrets; original references + logo + finalproducts + docs + other project work preserved; original kit zip untouched.
+
+### Fixed
+- Initial React preference-loading pattern restructured to satisfy React hooks lint; no checks disabled; no tests weakened; no test data/logs/records altered; no application feature bug claimed because no feature exists.
+- Generated app icon + favicon placement corrected + serving verified; no reference image or logo overwritten.
+- Transient Next.js build lock conflict checked + retried only after verified processes released it; no unrelated server on port 3000 touched; app tested on port 3001; no claim another process killed.
+
+### Tests + verification `[actual results; run 2026-12-08]`
+- `npm.cmd run check` **passed** `[lint + typecheck + 4/4 test files + 26/26 tests + next build + 11 static pages]`.
+- `npm.cmd run lint` **passed**; `npm.cmd run typecheck` **passed**; `npm.cmd test` **passed**; `npm.cmd run build` **passed**.
+- Custom contrast checks **passed** listed token pairs `[4.5:1 text / 3:1 focus]` in Pixel-kawaii + Minimalist; not full certification.
+- Independent temporary Playwright + Edge `[not project dependency]` **62/62 passed** mobile `[390×844]` + desktop `[1280×800]`, keyboard, both themes, persistence, effects + reduced motion, honest routes, no console + page errors, PWA files + manifest, no Snowflake nav; Snowflake explicitly unimplemented + gated; screenshot capture succeeded but screenshot contents not inspected `[model has no image input]`.
+- Lighthouse accessibility + best-practices + SEO `[1.0 each; no failures]`; not performance + not real-device + not human testing.
+- PWA actual installation + offline + OS testing `[not run]`; no offline + no private caching; source + human + product-owner acceptance + real-device + screenshot verification pending; no production + deployment test.
+- Git local checkpoint committed on `main`; no remote; selected app + kit + Phase 0 docs + verified generated icons only; no references + logo + secrets + user data + generated output + temp test files committed. `git -c core.whitespace=-blank-at-eol diff --cached --check` **passed**; raw `git diff --check` reports intentional Markdown two-space hard-breaks, not applied corruption; staged scan **62 files / no secret + forbidden-file + accidental-artifact findings**; staged diff + status reviewed; no checks disabled in project.
+- No application feature + protected data + permission + integration test run because none implemented; no legal + medical + financial + accessibility + security certification; no untested work marked complete.
+
+## 2026-12-08 — Phase 0 drafts + verification
+
+### Added
+- **Phase 0 docs** in `docs/phase0/`: feature inventory; user flows; detailed MVP acceptance criteria; navigation + information architecture; target users + scope; design direction + reference checklist; pet mood + behaviour; privacy + safety + age; username rules; provisional stack evaluation; AI-builder evaluation; local reference inventory; founder questions + Phase 0 approval checklist.
+- **Local reference inventory:** existing `refrences for uiux/` + `finalproducts/lotusapp-logo.png`; file list; dimensions; format; size; extracted dominant colors; source + license + actual visual content + permitted use **not verified**. No reference image + logo + `finalproducts` + `docs` + other project work modified; no shipping asset selected; no asset register row added for inspiration-only references.
+- **Proposed** `DECISIONS.md` entries D-015 … D-019; no Confirmed decision changed; kit D-005 + D-006 remain pending + provisional; kit scope + privacy + safety + pet + visual + points + acceptance constraints preserved.
+- **Checkpoint:** `PROJECT_STATUS.md` session + handoff + pending review; `ASSETS.md` reference-vs-shipping note; `CHANGELOG.md` this entry.
+
+### Changed
+- Corrected draft cross-references + ensured explicit draft/proposed/pending markers; clarified Lotus-first + Snowflake-later + no auto-sharing + no placeholder; clarified no shame + no guilt + no medical + no real-money + privacy + minor safeguards; corrected accidental artifacts created by assistant outside target `[verified removal]`; no existing product decision silently reversed.
+- Provisional stack evaluation corrected + clarified; no architecture/framework/provider change; no paid add-on; no invented provider capability + version + cost + license; no claim commercial + legal + account + backup + app verification.
+- Target project folder confirmed: `C:\Users\Gaupad\OneDrive\Desktop\lotus n snow-flake`, inner kit `Lotus_Snowflake`; original starter zip remains untouched.
+
+### Fixed
+- Recovered accidental placeholder + artifacts created during session `[not user work]`; valid UTF-8 content checked; no accidental artifacts in target; no accidental folder removal without verifying assistant-created.
+- No application code to fix.
+
+### Tests + verification `[actual results; no app tests]`
+- **Run:** kit read; actual project + reference listing; image read attempted + failed `[model does not support image input]`; metadata + pixel-color extraction `[succeeded]`; UTF-8 sample `[succeeded]`; Supabase pricing `[fetched 2026-12-08]`; Vercel pricing `[fetched 2026-12-08]`; Node `[v26.13.0]`; npm `[11.20.0 via npm.cmd]`; Git `[2.56.0.windows.1]`; Git repo check `[no repo]`; required-file + link + placeholder + artifact + working-tree checks `[run at session end; results in PROJECT_STATUS / session report]`.
+- **Not run:** app scaffold; app tests; lint; type check; build; PWA; Supabase; Vercel; Git commit; deployment; real screen + mobile + keyboard + screen-reader + contrast + reduced-motion + both-theme + pet + persistence + privacy + cross-user + point-integrity + asset-license verification; no test results invented.
+- **Notes:** PowerShell `npm` hit `UnauthorizedAccess` on `npm.ps1`; `npm.cmd` worked; no execution-policy change; no secrets; no paid action; no legal conclusion; no image-content claims; no marketing claims; original references + logo untouched; Phase 0 not approved; Phase 1 + Snowflake not started.
+
+## Unreleased — Planning updates
+- Confirmed installable, mobile-first PWA.
+- Set provisional stack: Next.js + Tailwind + Supabase + Vercel; free-tier verification remains required.
+- Confirmed Lotus-first MVP: username signup, daily check-in, journal, habits, basic points ledger, badges, one pet and two themes.
+- Confirmed intended audience 15+ with minor-safety and legal review required before launch.
+- Confirmed Pixel-kawaii dark lilac/peach default theme and Minimalist second free theme.
+- Added time-of-day animated background, effects toggle and reduced-motion requirements.
+- Added pet behaviour constraints: no guilt or loss messaging.
+- Added asset licensing register and watermark/licensing safeguards.
+- No application code changes yet.
+
+## Entry template
+### YYYY-MM-DD
+- Added:
+- Changed:
+- Fixed:
+- Tests:
+- Notes:

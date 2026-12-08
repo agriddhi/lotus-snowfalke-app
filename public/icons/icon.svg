@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lotus L">
+  <rect width="512" height="512" rx="96" fill="#1b1525"/>
+  <rect x="130" y="142" width="36" height="252" fill="#ffb59a"/>
+  <rect x="130" y="362" width="252" height="36" fill="#ffb59a"/>
+  <rect x="322" y="142" width="36" height="36" fill="#c9b6ff"/>
+</svg>
