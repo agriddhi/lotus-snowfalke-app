@@ -2,6 +2,21 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Site locally live + honest Settings status
+
+### Added
+- Concise local production run instructions + `http://localhost:3001/lotus` + port-3000 note + no provider + no production claim.
+- Local-live verification checkpoint + scope summary + next Supabase-after-local decision.
+
+### Changed
+- Home `Settings` link status `Not implemented` → `Appearance + local preferences`.
+- Home intro `Phase 1 · app foundation` → `Phase 2 · local + offline foundations`; copy reflects actual local preferences + remaining unimplemented; no placeholder + no fake.
+- Keep Supabase + production + full Lotus + Snowflake separate + gated.
+
+### Verification `[actual results; no invented]`
+- Full `npm.cmd run check` passed `[lint + typecheck + 11 files / 60 tests + build + 11 routes]`.
+- Local `next start` `[port 3001]`; all routes + PWA `[200]`; local export + reset; no console; Lighthouse `[1.0 accessibility + best-practices + SEO; no failures]`.
+- No external + no secrets + no real data + no unrelated changes + no accidental + temp + generated output.
 ## 2026-12-08 — Phase 2 reusable profile form `[offline verified; not connected]`
 
 ### Added

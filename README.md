@@ -1,7 +1,7 @@
 # Lotus + Snowflake
 
-**Current phase:** Phase 1 verified app shell + **Phase 2 provider-independent accounts/profile foundation**  
-**Approved scope:** responsive mobile-first Lotus shell; honest unimplemented routes; Pixel-kawaii + Minimalist; effects + reduced-motion; CSS-only time-of-day prototype; PWA basics; checks; reserved Snowflake boundary; Phase 2 username validation + private profile model + ownership checks + Supabase-ready migration + PostgreSQL RLS tests.  
+**Current phase:** Phase 1 verified app shell + **Phase 2 provider-independent + offline verified foundations** + **site locally live**  
+**Approved scope:** responsive mobile-first Lotus shell; honest unimplemented routes; Pixel-kawaii + Minimalist; effects + reduced-motion; CSS-only time-of-day prototype; PWA basics; checks; reserved Snowflake boundary; Phase 2 username validation + private profile model + reusable profile form + ownership checks + Supabase-ready migration + PostgreSQL RLS + timestamp tests + local preference export/reset.  
 **Not implemented:** full Lotus MVP; actual Supabase auth/profile connection; account recovery; age + consent; account export/deletion; private feature data; points; badges; pet; Snowflake; production deployment.  
 **Phase 2 detail:** `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`.
 
@@ -15,6 +15,15 @@ npm.cmd run dev
 ```
 
 Open `http://localhost:3000`; it redirects to `/lotus`. No environment variables are required. `.env.example` contains placeholders only. Do not create or commit `.env`, secrets, keys, private user data, or database dumps.
+
+### Make the site locally live `[production server; no external provider]`
+
+```powershell
+npm.cmd run check
+npm.cmd run start -- -p 3001
+```
+
+Open **`http://localhost:3001/lotus`**. Root `/` redirects to `/lotus`. **Port 3000 may already serve another app; don't stop it.** Stop only this app's port-3001 server when finished. No Supabase, external account, network service, paid service, or production deployment is required for the implemented local shell + local preferences. Supabase-only account/profile work is separate + gated.
 
 On this Windows machine, plain PowerShell `npm` can hit an execution-policy error for `npm.ps1`; use `npm.cmd`. No system policy change is required.
 

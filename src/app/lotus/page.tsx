@@ -5,7 +5,7 @@ export default function LotusHomePage() {
   return (
     <>
       <section className="hero-panel" aria-labelledby="page-title">
-        <p className="eyebrow">Phase 1 · app foundation</p>
+        <p className="eyebrow">Phase 2 · local + offline foundations</p>
         <h1 id="page-title">Lotus</h1>
         <p className="lede">
           A calm, mobile-first home for personal progress. This shell verifies
@@ -17,8 +17,8 @@ export default function LotusHomePage() {
       <section className="empty-state" aria-labelledby="next-heading">
         <h2 id="next-heading">Ready for approved feature work</h2>
         <p>
-          Choose a section to see its honest unimplemented state. Phase 1 does
-          not add placeholder buttons, fake progress, or production claims.
+          Choose a section; unimplemented areas say so. Local preferences are
+          available in Settings; no fake progress or production claims.
         </p>
       </section>
 
@@ -26,7 +26,11 @@ export default function LotusHomePage() {
         {LOTUS_SUPPORT_LINKS.map((section) => (
           <Link className="card-link" href={section.href} key={section.href}>
             <strong>{section.label}</strong>
-            <span>Not implemented</span>
+            <span>
+              {section.label === "Settings"
+                ? "Appearance + local preferences"
+                : "Not implemented"}
+            </span>
           </Link>
         ))}
       </nav>

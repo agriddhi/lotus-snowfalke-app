@@ -64,6 +64,19 @@
 
 Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing local references + `REFERENCE_INVENTORY.md`; answers essential questions; maps references; supplies image-capable review or key image descriptions + licensing + pet/sprite + design + acceptance details; approves/rejects/changes proposed drafts. Verify corrections against kit conflicts; then approve **Phase 0 exit** or revise. **No Phase 1 scaffold or full implementation until approval.** Confirm Phase 0 exit conditions: MVP scope + platform + provisional stack + visual references + navigation + Lotus/Snowflake relationship + acceptance + safety + privacy + costs + repository/deployment plan + known limitations.
 
+## Site locally live checkpoint — 2026-12-08
+
+- **Branch:** `site-locally-live`; previous `phase-2-offline-profile-form` `bb39cce`; no external provider + no production deployment.
+- **Local live URL:** `http://localhost:3001/lotus`; production `next start`; app `Lotus + Snowflake`; root `/` redirects `/lotus`. **Port 3000 is not used; leave any existing other app alone.** Start `npm.cmd run start -- -p 3001` after `npm.cmd run check`; or `npm.cmd run dev` `[choose free port]`.
+- **Scope correction:** Home `Settings` link no longer says `Not implemented`; says `Appearance + local preferences`; Settings itself is real; other unimplemented routes remain honest; Home `Phase 2 · local + offline foundations`; no fake progress + no placeholder + no Snowflake + no Lotus provider features.
+- **Actual verification `[not invented]`:** full `npm.cmd run check` passed `[lint + typecheck + 11 files / 60 tests + Next.js build + 11 routes]`; local server restarted `[only my port-3001 process; other apps untouched]`; all app routes + PWA manifest + SW + icons + favicon `[200]`; **Settings local preferences** + **export downloaded valid JSON `[theme + effectsEnabled + safe metadata; no private data]`** + reset + cancel + safe defaults + persistence; no console errors; Lighthouse accessibility + best-practices + SEO **1.0**; no failures.
+- **What works locally `[no external]`:** calm responsive app shell; navigation; honest unimplemented; **Pixel-kawaii + Minimalist**; effects + reduced-motion; CSS time-of-day; PWA network-only; **Settings local preference export/reset**; reusable `ProfileForm` `[not app-connected]`; verified username + private profile + server ownership + Supabase-ready migration + PGlite RLS + timestamp tests `[not connected]`.
+- **Not live in app:** Supabase Auth + profile persistence + private Lotus features + account recovery + age/consent + export/deletion + points + badges + pet + check-in + journal + habits + reminders + Snowflake; no production + external + paid + legal + product-owner + provider verification.
+- **Supabase decision:** **Do Supabase connection after making site locally live** `[user]`; separate verified increment; no invented credentials; need safe test project + external approvals + choices. Continue next **offline** portions only when explicitly requested; don't block local live.
+- **Checkpoint:** `PROJECT_STATUS`, `CHANGELOG`, `README`, source correction; no secrets + no user data + no temp + generated output + accidental + unrelated changes; Git local checkpoint committed on `site-locally-live`; run `git log -1`; no remote; original kit + references + logo + user work preserved.
+- **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
+
+---
 ## Phase 2 offline profile-form checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-offline-profile-form`; previous `phase-2-offline-hardening` `95d2e63`; no external provider + no app-rendered wiring.
