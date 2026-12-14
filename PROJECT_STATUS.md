@@ -77,6 +77,18 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 offline profile-delete checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-offline-profile-delete`; previous `visual-polish` `37c7649`; locally live site unchanged in behavior.
+- **Added `deleteOwnProfile` in `src/lib/accounts/profile-service.ts`:** owner derived only from verified server-side authenticated id; non-empty + delete ownership required; `ProfileRepository.deleteOwn(id)` atomic owner-scoped contract returns deleted row; missing -> safe `ProfileNotFoundError`; returned other-owner row -> `ProfileAuthorizationError`; raw provider errors propagate to server caller for safe mapping (not converted to validation/auth errors here).
+- **Explicit non-claim:** deleting a profile row is NOT account deletion. Auth identity, sessions, backups, retained ledger/audit records, and account export/deletion require separate approved flows.
+- **Tests:** expanded `profile-service.test.ts` `[synthetic repository; no real data]`: auth required, deletes only own profile, frees username/id for reuse, other user untouched, missing safe not-found, other-owner result rejection, concurrent delete one-winner, raw-error boundary honesty. Targeted profile-service file: **23 tests passed**.
+- **Final `npm.cmd run check`:** (lint + typecheck + **12 files / 83 tests** + Next.js build + 11 routes).
+- **Checkpoint + changelog + proposed `D-029`.** No app wiring, Supabase adapter, external service, Snowflake, production, or fake account deletion; Profile CRUD service now covers create/read/update/delete provider-independently.
+- **Git:** verified checkpoint committed on `phase-2-offline-profile-delete`; run `git log -1`; no remote; no secrets + no accidental + generated output; original kit + references + logo + user work preserved.
+- **Next:** actual Supabase `ProfileRepository` adapter + server session + `ProfileForm.onSave` wiring + two-user/concurrency/recovery/rendered tests after external/legal/product-owner checks; or another explicitly offline verified increment.
+
+---
 ## Visual polish checkpoint — 2026-12-08
 
 - **Branch:** `visual-polish`; previous `phase-2-offline-profile-read-update` `643d89e`; locally live at `http://localhost:3001/lotus`.

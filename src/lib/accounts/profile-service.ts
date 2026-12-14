@@ -42,6 +42,13 @@ export type ProfileRepository = {
     id: string,
     changes: ProfileRepositoryUpdate,
   ): Promise<Profile>;
+  /**
+   * Atomically delete profile `id` only and return the deleted row. The
+   * provider/database must scope to the authenticated owner (RLS) and
+   * translate missing rows to ProfileNotFoundError. Deleting a profile row
+   * is NOT account deletion: the auth identity is managed separately.
+   */
+  deleteOwn(id: string): Promise<Profile>;
 };
 
 export class ProfileAuthorizationError extends Error {
@@ -259,4 +266,28 @@ export async function updateOwnProfile(
   }
 
   return updated;
+}
+
+/**
+ * Delete the authenticated user's own profile row. This does not delete the
+ * auth account, sessions, backups, or retained ledger/audit records — those
+ * require separate approved account-deletion flows. Ownership is re-checked
+ * on the returned row; provider/RLS scoping remains authoritative.
+ */
+export async function deleteOwnProfile(
+  authenticatedUserId: string | null | undefined,
+  repository: Pick<ProfileRepository, "deleteOwn">,
+): Promise<Profile> {
+  const ownerId = requireAuthenticatedUserId(authenticatedUserId, "delete");
+  const deleted = await repository.deleteOwn(ownerId);
+
+  if (!deleted) {
+    throw new ProfileNotFoundError();
+  }
+
+  if (!canPerformProfileAction(ownerId, deleted.id, "delete")) {
+    throw new ProfileAuthorizationError();
+  }
+
+  return deleted;
 }

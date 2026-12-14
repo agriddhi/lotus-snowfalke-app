@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 provider-independent profile delete service
+
+### Added
+- `deleteOwnProfile` + repository `deleteOwn` atomic owner-scoped contract; safe auth/not-found/other-owner rejection; profile-row deletion only (not account deletion).
+- Tests for auth, ownership isolation, username/id reuse after delete, concurrent one-winner delete, safe not-found, raw-error boundary.
+- Checkpoint + proposed `D-029`; no app wiring, Supabase adapter, external service, Snowflake, or production.
+
+### Verification `[actual results]`
+- Targeted `profile-service.test.ts`: **23 tests passed**.
+- Full `npm.cmd run check`: (lint + typecheck + **12 files / 83 tests** + Next.js build + 11 routes).
+- Secret + artifact + checkpoint scan `[staged re-run]`; no accidentally scoped changes.
 ## 2026-12-08 — Visual polish `[CSS-only]`
 
 ### Changed

@@ -58,6 +58,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-028 | Visual polish | Pixel-kawaii gets richer CSS-only sky/stars/glows, gradient title, pill eyebrow, accent-bar cards, floating pill nav; Minimalist stays flat; reduced-motion/effects/contrast/focus preserved; no external assets or functionality change | Confirmed scope; verified `[77 tests + build + rendered + Lighthouse 1.0]` | `visual-polish`; preserves D-012/D-020; no Confirmed reversal; no provider + Snowflake + production |
+## Phase 2 offline profile-delete checkpoint `[2026-12-08; verified; provider-independent; not account deletion]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-029 | Profile-row deletion | `deleteOwnProfile` deletes only authenticated owner's profile row via atomic owner-scoped repository; safe not-found/auth/conflict handling; does NOT delete auth account/sessions/backups/ledger; separate account-deletion approval required | Confirmed scope; verified `[targeted 23; full 12 files / 83 tests]`; actual provider separately pending | `phase-2-offline-profile-delete`; completes provider-independent CRUD (create/read/update/delete); preserves D-021..D-028; no app wiring + Supabase + Snowflake + production |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

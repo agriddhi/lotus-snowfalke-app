@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Profile } from "./profile";
 import {
   createOwnProfile,
+  deleteOwnProfile,
   getOwnProfile,
   ProfileAuthorizationError,
   ProfileConflictError,
@@ -21,6 +22,9 @@ function makeRepository(insert = vi.fn<ProfileRepository["insert"]>()) {
     insert,
     getById: vi.fn(async () => null),
     updateOwn: vi.fn(async () => {
+      throw new ProfileNotFoundError();
+    }),
+    deleteOwn: vi.fn(async () => {
       throw new ProfileNotFoundError();
     }),
   };
@@ -194,6 +198,19 @@ class MemoryProfileRepository implements ProfileRepository {
     this.byId.set(id, updated);
     this.byUsername.set(nextKey, updated);
     return updated;
+  }
+
+  async deleteOwn(id: string): Promise<Profile> {
+    // No await before checks + mutation: atomic in this test repository.
+    const existing = this.byId.get(id);
+
+    if (!existing) {
+      throw new ProfileNotFoundError();
+    }
+
+    this.byId.delete(id);
+    this.byUsername.delete(existing.username.toLowerCase());
+    return existing;
   }
 }
 
@@ -424,5 +441,97 @@ describe("updateOwnProfile — validated + ownership-safe update", () => {
     expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
     const rejection = results.find((result) => result.status === "rejected");
     expect(rejection?.reason).toBeInstanceOf(ProfileConflictError);
+  });
+});
+
+describe("deleteOwnProfile — owner-scoped profile-row deletion", () => {
+  it("requires authenticated id and never calls repository otherwise", async () => {
+    const deleteOwn = vi.fn(async () => {
+      throw new ProfileNotFoundError();
+    });
+
+    for (const id of [null, undefined, "", "   "]) {
+      await expect(
+        deleteOwnProfile(id, { deleteOwn }),
+      ).rejects.toBeInstanceOf(ProfileAuthorizationError);
+    }
+
+    expect(deleteOwn).not.toHaveBeenCalled();
+  });
+
+  it("deletes only the authenticated user's profile and frees username + id", async () => {
+    const repository = new MemoryProfileRepository();
+    const createdA = await createOwnProfile(userA, "tester_a", repository);
+    await createOwnProfile(userB, "tester_b", repository);
+
+    const deleted = await deleteOwnProfile(userA, repository);
+
+    expect(deleted).toEqual(createdA);
+    expect(repository.byId.has(userA)).toBe(false);
+    expect(repository.byUsername.has("tester_a")).toBe(false);
+    await expect(getOwnProfile(userA, repository)).rejects.toBeInstanceOf(
+      ProfileNotFoundError,
+    );
+    // The other user's profile is untouched.
+    await expect(getOwnProfile(userB, repository)).resolves.toMatchObject({
+      id: userB,
+      username: "tester_b",
+    });
+    // Username can be claimed again by a different user after deletion.
+    await expect(
+      createOwnProfile(userA, "tester_a", repository),
+    ).resolves.toMatchObject({ id: userA, username: "tester_a" });
+  });
+
+  it("propagates safe not-found for missing profiles", async () => {
+    const repository = new MemoryProfileRepository();
+    await expect(deleteOwnProfile(userA, repository)).rejects.toBeInstanceOf(
+      ProfileNotFoundError,
+    );
+  });
+
+  it("rejects a repository result owned by another user", async () => {
+    const otherProfile = profileFromInsert({
+      id: userB,
+      username: "tester_b",
+      profileVisibility: "private",
+      journalPrivate: true,
+      checkInsPrivate: true,
+      healthDataOptIn: false,
+      sensitiveModulesEnabled: false,
+      remindersEnabled: false,
+    });
+    const repository = { deleteOwn: vi.fn(async () => otherProfile) };
+
+    await expect(deleteOwnProfile(userA, repository)).rejects.toBeInstanceOf(
+      ProfileAuthorizationError,
+    );
+  });
+
+  it("only one concurrent delete succeeds; the loser gets safe not-found", async () => {
+    const repository = new MemoryProfileRepository();
+    await createOwnProfile(userA, "tester_a", repository);
+
+    const results = await Promise.allSettled([
+      deleteOwnProfile(userA, repository),
+      deleteOwnProfile(userA, repository),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+    const rejection = results.find((result) => result.status === "rejected");
+    expect(rejection?.reason).toBeInstanceOf(ProfileNotFoundError);
+    expect(repository.byId.size).toBe(0);
+  });
+
+  it("does not expose raw provider errors as validation or auth errors", async () => {
+    const raw = new Error("SECRET database password + private journal");
+    const repository = {
+      deleteOwn: vi.fn(async () => {
+        throw raw;
+      }),
+    };
+
+    await expect(deleteOwnProfile(userA, repository)).rejects.toBe(raw);
   });
 });
