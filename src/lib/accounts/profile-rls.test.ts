@@ -60,7 +60,9 @@ describe.sequential("Supabase-compatible profile schema + actual PostgreSQL RLS"
 
     await db.exec(migration);
     await db.exec(timestampHardeningMigration);
-  });
+    // PGlite WASM initialization can exceed Vitest's default 10s hook limit
+    // on this machine; assertions below are unchanged.
+  }, 120_000);
 
   beforeEach(async () => {
     await db.exec("reset role");

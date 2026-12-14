@@ -77,6 +77,22 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 Supabase Settings wiring checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-supabase-settings-wiring`; previous `phase-2-supabase-adapter` `f48e212`.
+- **Implemented `src/app/lotus/settings/page.tsx` wiring:** env-gated server load + server action `saveProfile`.
+  - Not configured (current machine: no `.env.local`): honest section says Supabase profile storage not configured; local preferences still work; no placeholder form/button.
+  - Configured + no session: honest sign-in-required section; sign-in flow is separate next increment.
+  - Configured + session: loads own profile via `getOwnProfile`; renders real `ProfileForm` with existing values or create mode; save action re-verifies user server-side, uses `updateOwnProfile` for existing, `createOwnProfile` + privacy update for new, safe validation/conflict messages, generic other errors; revalidates settings + home.
+  - Load failure (non-not-found): safe `ErrorState`, no fake create form.
+- **Test-infra fix:** `profile-rls.test.ts` `beforeAll` timeout raised to 120s only (PGlite WASM init exceeded default 10s hook on this machine twice); assertions unchanged.
+- **Verification `[actual results]`:** lint + typecheck clean; full `npm.cmd run check` passed `[lint + typecheck + 13 files / 89 tests + Next.js build + 11 routes]` after one Turbopack build hang resolved by stopping only port-3001 server + removing generated `.next` + clean rebuild; restarted local server; Settings rendered unconfigured state correctly; no console errors.
+- **Still not live:** no `.env.local` (existence checked only), no CLI login, no signed-in session, no sign-in page yet, no real two-user test. Build was made without env, so Settings prerendered unconfigured; rebuild after adding keys.
+- **Checkpoint + changelog + proposed `D-031`.** No secrets; no accidental artifacts; original kit/references/logo/user work preserved.
+- **Git:** verified checkpoint committed on `phase-2-supabase-settings-wiring`; run `git log -1`; no remote.
+- **Next:** user adds `.env.local` keys locally (never in chat) + confirms file-2/policy check; rebuild + verify signed-out state; then add sign-in/sign-up flow increment and live two-user test.
+
+---
 ## Phase 2 Supabase adapter checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-supabase-adapter`; previous `phase-2-offline-profile-delete` `21ed960`; user applied first migration in Supabase SQL Editor after correcting a path-paste mistake (`profiles already exists` on re-run); file-2 + policy-count confirmation requested.

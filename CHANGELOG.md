@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 Supabase Settings wiring `[env-gated; not live-confirmed]`
+
+### Added
+- Settings server wiring: unconfigured/signed-out/error states honest; signed-in mode loads own profile and renders real `ProfileForm`; server action saves via verified session + profile service + Supabase adapter + revalidation.
+- PGlite hook timeout 120s for suite initialization only; assertions unchanged.
+
+### Verification `[actual results]`
+- Full `npm.cmd run check` passed `[lint + typecheck + 13 files / 89 tests + build + 11 routes]`; one Turbopack hang resolved by stopping only local server + clearing generated `.next` + clean rebuild (no checks disabled).
+- Rendered Settings (unconfigured, current machine): correct honest text, no console errors.
+- Still pending: `.env.local` keys, CLI login, rebuild with env, sign-in flow, real two-user test.
 ## 2026-12-08 — Phase 2 Supabase profile repository adapter `[not live-confirmed]`
 
 ### Added

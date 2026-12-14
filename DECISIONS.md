@@ -68,6 +68,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-030 | Supabase adapter | Public env helper + cookie server client + browser client + `createSupabaseProfileRepository`; RLS-scoped session client only; safe error mapping; no service-role in client; service ownership checks remain | Confirmed scope; verified `[adapter 6 tests + full check]`; live Supabase test pending user `.env.local` + login | `phase-2-supabase-adapter`; preserves D-021..D-029; no page wiring/auth UI/production/Snowflake claim; never request secrets in chat |
+## Phase 2 Supabase Settings wiring `[2026-12-08; env-gated; live pending keys/session]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-031 | Settings profile wiring | Settings loads/saves profile only with configured Supabase + verified session; unconfigured/signed-out/error states honest, no placeholder form; server action re-verifies user and uses profile service + adapter | Confirmed scope; verified `[build + rendered unconfigured + 89 tests]`; live pending `.env.local` + sign-in flow | `phase-2-supabase-settings-wiring`; preserves D-021..D-030; no secrets in chat; rebuild with env before live test |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
