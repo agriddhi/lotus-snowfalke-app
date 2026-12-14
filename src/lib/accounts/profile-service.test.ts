@@ -2,18 +2,28 @@ import { describe, expect, it, vi } from "vitest";
 import type { Profile } from "./profile";
 import {
   createOwnProfile,
+  getOwnProfile,
   ProfileAuthorizationError,
   ProfileConflictError,
+  ProfileNotFoundError,
   ProfileValidationError,
+  updateOwnProfile,
   type ProfileRepository,
   type ProfileRepositoryInsert,
+  type ProfileRepositoryUpdate,
 } from "./profile-service";
 
 const userA = "00000000-0000-4000-8000-000000000001";
 const userB = "00000000-0000-4000-8000-000000000002";
 
 function makeRepository(insert = vi.fn<ProfileRepository["insert"]>()) {
-  const repository: ProfileRepository = { insert };
+  const repository: ProfileRepository = {
+    insert,
+    getById: vi.fn(async () => null),
+    updateOwn: vi.fn(async () => {
+      throw new ProfileNotFoundError();
+    }),
+  };
   return { repository, insert };
 }
 
@@ -142,6 +152,49 @@ class MemoryProfileRepository implements ProfileRepository {
     this.byUsername.set(usernameKey, saved);
     return saved;
   }
+
+  async getById(id: string): Promise<Profile | null> {
+    return this.byId.get(id) ?? null;
+  }
+
+  async updateOwn(
+    id: string,
+    changes: ProfileRepositoryUpdate,
+  ): Promise<Profile> {
+    // No await before checks + mutation: atomic in this test repository.
+    const existing = this.byId.get(id);
+
+    if (!existing) {
+      throw new ProfileNotFoundError();
+    }
+
+    if (changes.username !== undefined) {
+      const nextKey = changes.username.toLowerCase();
+      const owner = this.byUsername.get(nextKey);
+
+      if (owner && owner.id !== id) {
+        throw new ProfileConflictError("Username already exists.");
+      }
+    }
+
+    const updated: Profile = {
+      ...existing,
+      ...changes,
+      id: existing.id,
+      createdAt: existing.createdAt,
+      updatedAt: new Date().toISOString(),
+    };
+    const oldKey = existing.username.toLowerCase();
+    const nextKey = updated.username.toLowerCase();
+
+    if (oldKey !== nextKey) {
+      this.byUsername.delete(oldKey);
+    }
+
+    this.byId.set(id, updated);
+    this.byUsername.set(nextKey, updated);
+    return updated;
+  }
 }
 
 describe("concurrency + case-insensitive uniqueness + no duplicate rewards analogue", () => {
@@ -169,5 +222,207 @@ describe("concurrency + case-insensitive uniqueness + no duplicate rewards analo
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
     expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
     expect(repository.byId.size).toBe(1);
+  });
+});
+
+describe("getOwnProfile — ownership-safe read", () => {
+  it("requires authenticated id and never calls repository otherwise", async () => {
+    const getById = vi.fn(async () => null);
+    const repository = { getById };
+
+    for (const id of [null, undefined, "", "   "]) {
+      await expect(getOwnProfile(id, repository)).rejects.toBeInstanceOf(
+        ProfileAuthorizationError,
+      );
+    }
+
+    expect(getById).not.toHaveBeenCalled();
+  });
+
+  it("returns only the authenticated user's own profile", async () => {
+    const repository = new MemoryProfileRepository();
+    const created = await createOwnProfile(userA, "tester_a", repository);
+
+    await expect(getOwnProfile(userA, repository)).resolves.toEqual(created);
+    await expect(getOwnProfile(userB, repository)).rejects.toBeInstanceOf(
+      ProfileNotFoundError,
+    );
+  });
+
+  it("rejects a repository result owned by another user", async () => {
+    const otherProfile = profileFromInsert({
+      id: userB,
+      username: "tester_b",
+      profileVisibility: "private",
+      journalPrivate: true,
+      checkInsPrivate: true,
+      healthDataOptIn: false,
+      sensitiveModulesEnabled: false,
+      remindersEnabled: false,
+    });
+    const repository = { getById: vi.fn(async () => otherProfile) };
+
+    await expect(getOwnProfile(userA, repository)).rejects.toBeInstanceOf(
+      ProfileAuthorizationError,
+    );
+  });
+});
+
+describe("updateOwnProfile — validated + ownership-safe update", () => {
+  it("requires authenticated id and never calls repository otherwise", async () => {
+    const updateOwn = vi.fn(async () => {
+      throw new ProfileNotFoundError();
+    });
+
+    for (const id of [null, undefined, "", "   "]) {
+      await expect(
+        updateOwnProfile(id, { journalPrivate: false }, { updateOwn }),
+      ).rejects.toBeInstanceOf(ProfileAuthorizationError);
+    }
+
+    expect(updateOwn).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid usernames, non-boolean fields, empty updates, and immutable fields", async () => {
+    const updateOwn = vi.fn<ProfileRepository["updateOwn"]>();
+    const repository = { updateOwn };
+
+    const invalidInputs: unknown[] = [
+      { username: "admin" },
+      { username: "test er" },
+      { username: '<img src=x onerror="alert(1)">' },
+      { username: "ab" },
+      { journalPrivate: "no" },
+      { remindersEnabled: 1 },
+      {},
+      { id: userB },
+      { createdAt: "2000-01-01T00:00:00.000Z" },
+      { updatedAt: "2000-01-01T00:00:00.000Z" },
+      { profileVisibility: "public" },
+      { usernameLower: "stolen" },
+      null,
+      [],
+    ];
+
+    for (const input of invalidInputs) {
+      await expect(
+        updateOwnProfile(userA, input as never, repository),
+      ).rejects.toBeInstanceOf(ProfileValidationError);
+    }
+
+    expect(updateOwn).not.toHaveBeenCalled();
+  });
+
+  it("updates only whitelisted fields while preserving id, created_at, and private visibility", async () => {
+    const repository = new MemoryProfileRepository();
+    const created = await createOwnProfile(userA, "tester_a", repository);
+
+    const updated = await updateOwnProfile(
+      userA,
+      {
+        username: "Tester_New",
+        journalPrivate: false,
+        remindersEnabled: true,
+      },
+      repository,
+    );
+
+    expect(updated).toMatchObject({
+      id: userA,
+      username: "Tester_New",
+      profileVisibility: "private",
+      journalPrivate: false,
+      checkInsPrivate: true,
+      healthDataOptIn: false,
+      sensitiveModulesEnabled: false,
+      remindersEnabled: true,
+    });
+    expect(updated.createdAt).toBe(created.createdAt);
+    expect(repository.byUsername.has("tester_a")).toBe(false);
+    expect(repository.byUsername.has("tester_new")).toBe(true);
+  });
+
+  it("sends only whitelisted changes to the repository", async () => {
+    const updateOwn = vi.fn<ProfileRepository["updateOwn"]>(
+      async (id, changes) =>
+        profileFromInsert({
+          id,
+          username: changes.username ?? "tester",
+          profileVisibility: "private",
+          journalPrivate: changes.journalPrivate ?? true,
+          checkInsPrivate: true,
+          healthDataOptIn: false,
+          sensitiveModulesEnabled: false,
+          remindersEnabled: changes.remindersEnabled ?? false,
+        }),
+    );
+
+    await updateOwnProfile(
+      userA,
+      { username: "Tester_9", journalPrivate: false, remindersEnabled: true },
+      { updateOwn },
+    );
+
+    expect(updateOwn).toHaveBeenCalledTimes(1);
+    expect(updateOwn).toHaveBeenCalledWith(userA, {
+      username: "Tester_9",
+      journalPrivate: false,
+      remindersEnabled: true,
+    });
+    const sent = updateOwn.mock.calls[0]?.[1];
+    expect(sent).not.toHaveProperty("id");
+    expect(sent).not.toHaveProperty("createdAt");
+    expect(sent).not.toHaveProperty("updatedAt");
+    expect(sent).not.toHaveProperty("profileVisibility");
+  });
+
+  it("propagates not-found and case-insensitive username conflicts without mutating the loser", async () => {
+    const repository = new MemoryProfileRepository();
+    await createOwnProfile(userA, "tester_a", repository);
+    await createOwnProfile(userB, "tester_b", repository);
+
+    await expect(
+      updateOwnProfile(userA, { username: "TESTER_B" }, repository),
+    ).rejects.toBeInstanceOf(ProfileConflictError);
+    expect((await getOwnProfile(userA, repository)).username).toBe("tester_a");
+
+    const missing = "00000000-0000-4000-8000-000000000003";
+    await expect(
+      updateOwnProfile(missing, { journalPrivate: false }, repository),
+    ).rejects.toBeInstanceOf(ProfileNotFoundError);
+  });
+
+  it("rejects a repository result owned by another user", async () => {
+    const otherProfile = profileFromInsert({
+      id: userB,
+      username: "tester_b",
+      profileVisibility: "private",
+      journalPrivate: true,
+      checkInsPrivate: true,
+      healthDataOptIn: false,
+      sensitiveModulesEnabled: false,
+      remindersEnabled: false,
+    });
+    const repository = { updateOwn: vi.fn(async () => otherProfile) };
+
+    await expect(
+      updateOwnProfile(userA, { journalPrivate: false }, repository),
+    ).rejects.toBeInstanceOf(ProfileAuthorizationError);
+  });
+
+  it("only one concurrent claimant wins a case-insensitive username update", async () => {
+    const repository = new MemoryProfileRepository();
+    await createOwnProfile(userA, "tester_a", repository);
+    await createOwnProfile(userB, "tester_b", repository);
+
+    const results = await Promise.allSettled([
+      updateOwnProfile(userA, { username: "shared_name" }, repository),
+      updateOwnProfile(userB, { username: "SHARED_NAME" }, repository),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+    const rejection = results.find((result) => result.status === "rejected");
+    expect(rejection?.reason).toBeInstanceOf(ProfileConflictError);
   });
 });

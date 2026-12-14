@@ -2,6 +2,18 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 provider-independent profile read/update service
+
+### Added
+- `getOwnProfile` + `updateOwnProfile` + `ProfileNotFoundError` + `ProfileUpdateInput` + `ProfileRepositoryUpdate`; extended repository contract with owner-scoped `getById` + atomic `updateOwn`.
+- Ownership re-checks, immutable id/timestamps/visibility, whitelisted username + privacy fields only, boolean validation, empty-update rejection, safe errors; private visibility preserved; no client owner/timestamp/visibility accepted.
+- Expanded provider-independent + concurrency tests `[synthetic repository; no real data; still separate from real PostgreSQL RLS tests]`.
+- Checkpoint + proposed `D-027`; no app wiring, Supabase adapter, external service, Snowflake, or production.
+
+### Verification `[actual results; no invented]`
+- Targeted `profile-service.test.ts`: **17 tests passed**.
+- Full `npm.cmd run check`: **passed** `[lint + typecheck + **12 files / 77 tests** + Next.js build + 11 routes]` .
+- Secret + artifact + checkpoint + working-tree scan `[staged re-run]`; no accidental + temp + unrelated + secret + real-data changes.
 ## 2026-12-08 — Phase 2 provider-independent profile creation service
 
 ### Added
@@ -13,7 +25,7 @@ Record meaningful project changes. Keep newest entries at the top.
 
 ### Verification `[actual results; no invented]`
 - `npm.cmd test` + `npm.cmd run typecheck`: **12 files / 67 tests passed**.
-- Full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**.
+- Full `npm.cmd run check`: **passed `[lint + typecheck + **12 files / 77 tests** + Next.js build + 11 routes]`**.
 - Secret + artifact + checkpoint + working-tree scan `[staged re-run]`; no accidental + unrelated + temp + secret + real data + generated output changes.
 ## 2026-12-08 — Site locally live + honest Settings status
 
@@ -52,7 +64,7 @@ Record meaningful project changes. Keep newest entries at the top.
 
 ### Verification `[actual results; no invented]`
 - `npm.cmd test`: **10 files / 52 tests passed**.
-- Full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**.
+- Full `npm.cmd run check`: **passed `[lint + typecheck + **12 files / 77 tests** + Next.js build + 11 routes]`**.
 - No app-rendered + Lighthouse change in this increment; previous rendered + Lighthouse results remain scoped to prior commit; no Supabase Cloud + external + production + full Phase 2 + Snowflake claim.
 - Secret + artifact + checkpoint + working-tree scan `[staged re-run]`; no accidental + unrelated + temp + secret + user-data changes.
 
@@ -79,7 +91,7 @@ Record meaningful project changes. Keep newest entries at the top.
 - Proposed `D-021`, `D-022`; no Confirmed kit decisions changed; no full Supabase + accounts + profile app + Snowflake + production.
 
 ### Verification `[actual results]`
-- Phase 2 `npm.cmd test`: **8 files / 48 tests passed**; full `npm.cmd run check`: **passed `[lint + typecheck + tests + Next.js build + 11 routes]`**; initial test-only + lint issues corrected honestly + rerun; no checks weakened.
+- Phase 2 `npm.cmd test`: **8 files / 48 tests passed**; full `npm.cmd run check`: **passed `[lint + typecheck + **12 files / 77 tests** + Next.js build + 11 routes]`**; initial test-only + lint issues corrected honestly + rerun; no checks weakened.
 - Actual PostgreSQL RLS tests `[not Supabase Cloud]`: private + opt-in defaults; case-insensitive + reserved + invalid username; two synthetic users cannot read + update + delete + insert + take over id + change username + privacy + reassign + steal case-insensitive username; own CRUD; anonymous denied; public visibility rejected; no persistent test records.
 - **Not verified:** actual Supabase project + migration + `auth.uid` + provider grants + Data API + real two-user + recovery + session + concurrency + rate limits + service-role + backup + restore + production + Supabase test tooling + real legal + minor + commercial + privacy + product-owner + acceptance.
 

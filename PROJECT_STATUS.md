@@ -77,6 +77,22 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 offline profile read/update checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-offline-profile-read-update`; previous `phase-2-offline-profile-service` `f17ce03`; site locally live checkpoint `469d0e6`; no external provider + no app-rendered change.
+- **Added `getOwnProfile` + `updateOwnProfile` in `src/lib/accounts/profile-service.ts`:**
+  - Id derived only from verified server-side authenticated id; non-empty + ownership required; never client-supplied owner/id.
+  - `getOwnProfile`: repository `getById(ownerId)`; missing -> safe `ProfileNotFoundError`; returned other-owner row -> `ProfileAuthorizationError`.
+  - `updateOwnProfile`: whitelist only `username`, `journalPrivate`, `checkInsPrivate`, `healthDataOptIn`, `sensitiveModulesEnabled`, `remindersEnabled`; username revalidated with existing `validateUsername`; booleans must be boolean; rejects empty updates; rejects immutable/visibility fields (`id`, timestamps, `usernameLower`, `profileVisibility`); `profileVisibility` stays `private`; no public sharing; no timestamps/identity accepted from caller.
+  - Repository contract extended: `getById(id)` scoped to authenticated owner; `updateOwn(id, changes)` atomic, RLS/owner-scoped, preserves `id` + `created_at`, server sets `updated_at`, enforces case-insensitive username uniqueness, keeps visibility private, maps conflicts/not-found safely. Raw provider errors remain caller responsibility to map safely; service does not leak raw details itself beyond propagation to server caller.
+  - `createOwnProfile` now uses shared auth helper + `Pick<ProfileRepository, "insert">`; existing behavior + tests preserved.
+- **Tests:** expanded `src/lib/accounts/profile-service.test.ts` `[actual use-case + synthetic repository implementations; no RLS mocking substitute; separate real PostgreSQL RLS tests unchanged]`: auth for read/update, own-only read, other-owner result rejection, invalid/reserved/injection/Unicode/whitespace/length usernames, non-boolean fields, empty updates, immutable-field rejection, whitelisted payload, not-found, case-insensitive conflict without mutation, concurrent username update one winner. **Targeted: 17 passed. Full check recorded below.**
+- **Final `npm.cmd run check`:** passed `[lint + typecheck + **12 files / 77 tests** + Next.js build + 11 routes]` .
+- **Checkpoint + changelog + proposed `D-027`.** No app wiring + Supabase adapter + external + Snowflake + production + full Phase 2 + full Lotus; locally live site unaffected except source; prior rendered/verifications scoped to earlier commits.
+- **Git:** verified checkpoint committed on `phase-2-offline-profile-read-update`; run `git log -1`; no remote; no secrets + no real data + no accidental + temp + generated output + unrelated work; original kit + references + logo + user work preserved.
+- **Next:** implement actual Supabase `ProfileRepository` adapter + server session + `ProfileForm.onSave` wiring + two-user/concurrency/recovery/rendered tests after external + legal + product-owner checks; or choose another explicitly offline verified increment. No placeholder + no fake persistence.
+
+---
 ## Phase 2 offline profile-service checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-offline-profile-service`; previous `site-locally-live` `469d0e6`; no external provider + no app rendered change.
