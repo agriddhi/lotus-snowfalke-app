@@ -2,6 +2,18 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Visual polish `[CSS-only]`
+
+### Changed
+- Pixel-kawaii: starry time-of-day sky, glowing hero, gradient title, pill eyebrow, accent-bar cards + hover lift, floating pill nav with peach active state, gradient header, glowing brand mark, selection color.
+- Minimalist stays flat/calm: no gradient title/pill glow/card bars/time-of-day.
+- Fixed tablet bottom padding under floating nav; desktop sidebar resets pill styles.
+- No functionality, routes, copy meaning, data, assets, or providers changed.
+
+### Verification `[actual results]`
+- `npm.cmd run check` passed `[lint + typecheck + 12 files / 77 tests + build + 11 routes]`; build lock from running server resolved by stopping only port-3001 server + removing generated `.next`.
+- Rendered home/settings/minimalist screenshots inspected; no console errors; Lighthouse accessibility + best-practices + SEO **1.0**.
+- Checkpoint + proposed `D-028`.
 ## 2026-12-08 — Phase 2 provider-independent profile read/update service
 
 ### Added

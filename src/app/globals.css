@@ -93,6 +93,11 @@ a:hover {
   text-decoration-thickness: 0.12em;
 }
 
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
@@ -180,6 +185,22 @@ p {
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+html[data-theme="pixel-kawaii"] .app-header {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-lilac) 10%, var(--color-surface)),
+      var(--color-surface) 45%,
+      color-mix(in srgb, var(--color-accent) 10%, var(--color-surface))
+    );
+  border-bottom-color: color-mix(
+    in srgb,
+    var(--color-accent) 35%,
+    var(--color-border)
+  );
 }
 
 .brand {
@@ -202,6 +223,16 @@ p {
   background: var(--color-surface-raised);
   color: var(--color-accent);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+html[data-theme="pixel-kawaii"] .brand-mark {
+  border-radius: 0.3rem;
+  background:
+    linear-gradient(135deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-lilac) 18%, transparent),
+    0 0.35rem 0.75rem var(--color-shadow);
+  text-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-accent) 65%, transparent);
 }
 
 .appearance-menu {
@@ -303,13 +334,15 @@ p {
 
 .lotus-nav {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
   z-index: 40;
   padding: var(--space-2);
-  border-top: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   background: var(--color-surface);
+  box-shadow: 0 1rem 2.5rem var(--color-shadow);
 }
 
 .lotus-nav ul {
@@ -326,7 +359,7 @@ p {
   min-height: 3rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-small);
+  border-radius: 999px;
   padding: var(--space-2) var(--space-1);
   color: var(--color-muted);
   font-size: 0.875rem;
@@ -341,9 +374,9 @@ p {
 }
 
 .lotus-nav a[aria-current="page"] {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  box-shadow: inset 0 -2px 0 var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 0.35rem 0.9rem var(--color-shadow);
 }
 
 .app-main {
@@ -351,7 +384,7 @@ p {
   max-width: var(--content-width);
   min-width: 0;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) calc(var(--space-8) + 4.5rem);
+  padding: var(--space-6) var(--space-4) calc(var(--space-8) + 5.5rem);
 }
 
 .app-main:focus {
@@ -371,6 +404,26 @@ p {
   text-transform: uppercase;
 }
 
+html[data-theme="pixel-kawaii"] .eyebrow {
+  display: inline-block;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+h1 {
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="pixel-kawaii"] h1 {
+  background: linear-gradient(92deg, var(--color-accent), var(--color-lilac));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .lede {
   max-width: 65ch;
   color: var(--color-muted);
@@ -384,12 +437,37 @@ p {
   border-radius: var(--radius-large);
   padding: clamp(var(--space-4), 4vw, var(--space-8));
   background: var(--color-surface);
+  box-shadow: 0 0.75rem 2rem var(--color-shadow);
 }
 
 .hero-panel {
   background:
     radial-gradient(circle at top right, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 16rem),
     var(--color-surface);
+}
+
+html[data-theme="pixel-kawaii"] .hero-panel {
+  border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 15rem),
+    radial-gradient(circle at 70% 88%, color-mix(in srgb, var(--color-lilac) 20%, transparent), transparent 16rem),
+    radial-gradient(circle at 8% 90%, rgb(255 247 242 / 0.07) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94% 62%, rgb(255 247 242 / 0.06) 1.5px, transparent 2.5px),
+    linear-gradient(135deg, var(--color-surface-raised), var(--color-surface) 58%);
+  box-shadow:
+    0 1.25rem 3rem var(--color-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+html[data-theme="pixel-kawaii"] .empty-state {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--color-lilac) 7%, var(--color-surface-raised)), var(--color-surface-raised) 60%);
+}
+
+html[data-theme="minimalist"] .hero-panel,
+html[data-theme="minimalist"] .empty-state,
+html[data-theme="minimalist"] .panel {
+  box-shadow: 0 0.5rem 1.25rem var(--color-shadow);
 }
 
 .hero-panel.compact h1 {
@@ -428,11 +506,32 @@ p {
   background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
+  box-shadow: 0 0.5rem 1.25rem var(--color-shadow);
 }
 
 .card-link:hover {
   border-color: var(--color-accent);
   background: var(--color-surface-raised);
+}
+
+html[data-theme="pixel-kawaii"] .card-link {
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--space-4) + 0.25rem);
+}
+
+html[data-theme="pixel-kawaii"] .card-link::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.3rem;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-lilac));
+  content: "";
+}
+
+html[data-theme="pixel-kawaii"] .card-link:hover {
+  box-shadow:
+    0 1rem 2rem var(--color-shadow),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .card-link strong {
@@ -471,26 +570,36 @@ p {
 
 .time-of-day[data-time="morning"] {
   background-image:
-    radial-gradient(circle at 18% 22%, rgb(255 181 154 / 0.18), transparent 30%),
-    linear-gradient(135deg, rgb(255 181 154 / 0.12), var(--color-background) 55%, rgb(201 182 255 / 0.1));
+    radial-gradient(circle at 18% 22%, rgb(255 181 154 / 0.22), transparent 30%),
+    radial-gradient(circle at 74% 30%, rgb(255 247 242 / 0.16) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 64%, rgb(255 181 154 / 0.14) 1.5px, transparent 2.5px),
+    linear-gradient(135deg, rgb(255 181 154 / 0.14), var(--color-background) 55%, rgb(201 182 255 / 0.12));
 }
 
 .time-of-day[data-time="day"] {
   background-image:
-    radial-gradient(circle at 78% 18%, rgb(201 182 255 / 0.12), transparent 30%),
-    linear-gradient(145deg, rgb(52 42 67 / 0.45), var(--color-background) 55%, rgb(255 181 154 / 0.08));
+    radial-gradient(circle at 78% 18%, rgb(201 182 255 / 0.16), transparent 30%),
+    radial-gradient(circle at 12% 44%, rgb(255 247 242 / 0.12) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 72%, rgb(255 181 154 / 0.1) 1.5px, transparent 2.5px),
+    linear-gradient(145deg, rgb(52 42 67 / 0.5), var(--color-background) 55%, rgb(255 181 154 / 0.1));
 }
 
 .time-of-day[data-time="dusk"] {
   background-image:
-    radial-gradient(circle at 75% 35%, rgb(255 181 154 / 0.15), transparent 32%),
-    linear-gradient(135deg, rgb(201 182 255 / 0.12), var(--color-background) 58%, rgb(255 181 154 / 0.12));
+    radial-gradient(circle at 75% 35%, rgb(255 181 154 / 0.2), transparent 32%),
+    radial-gradient(circle at 16% 28%, rgb(255 247 242 / 0.2) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 86% 78%, rgb(201 182 255 / 0.16) 1.5px, transparent 2.5px),
+    linear-gradient(135deg, rgb(201 182 255 / 0.14), var(--color-background) 58%, rgb(255 181 154 / 0.14));
 }
 
 .time-of-day[data-time="night"] {
   background-image:
-    radial-gradient(circle at 82% 20%, rgb(201 182 255 / 0.12), transparent 30%),
-    linear-gradient(145deg, rgb(27 21 37 / 0.2), var(--color-background) 58%, rgb(201 182 255 / 0.08));
+    radial-gradient(circle at 82% 20%, rgb(201 182 255 / 0.16), transparent 30%),
+    radial-gradient(circle at 10% 24%, rgb(255 247 242 / 0.34) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 28% 62%, rgb(255 247 242 / 0.22) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 58% 16%, rgb(255 181 154 / 0.22) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 90% 74%, rgb(201 182 255 / 0.24) 1.5px, transparent 2.5px),
+    linear-gradient(145deg, rgb(27 21 37 / 0.24), var(--color-background) 58%, rgb(201 182 255 / 0.1));
 }
 
 html[data-theme="minimalist"] .time-of-day {
@@ -654,7 +763,11 @@ html[data-theme="minimalist"] .time-of-day {
   .lotus-nav a,
   .theme-options button,
   .effects-toggle {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  html[data-theme="pixel-kawaii"] .card-link:hover {
+    transform: translateY(-2px);
   }
 }
 
@@ -702,7 +815,8 @@ html[data-effects="off"] .time-of-day {
 @media (min-width: 48rem) {
   .app-main {
     padding: var(--space-8);
-    padding-bottom: var(--space-8);
+    /* Bottom nav stays floating until the desktop sidebar breakpoint. */
+    padding-bottom: calc(var(--space-8) + 5.5rem);
   }
 }
 
@@ -720,8 +834,10 @@ html[data-effects="off"] .time-of-day {
     align-self: start;
     height: calc(100vh - var(--nav-height));
     padding: var(--space-6) var(--space-3);
-    border-top: 0;
+    border: 0;
     border-right: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .lotus-nav ul {

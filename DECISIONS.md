@@ -53,6 +53,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-027 | Profile read/update service | `getOwnProfile` + `updateOwnProfile` derive owner only from verified server id; whitelisted username + privacy fields; immutable id/timestamps/visibility; `profileVisibility=private`; atomic owner-scoped repository get/update; safe not-found/conflict/auth errors; DB + RLS + server checks remain authoritative | Confirmed scope; verified `[targeted 17; full 12 files / 77 tests]`; actual Supabase separately pending | `phase-2-offline-profile-read-update`; preserves D-021/D-022/D-024/D-025/D-026 history; no app wiring + provider adapter + external + Snowflake + production + full Lotus; no Confirmed kit reversal |
+## Visual polish checkpoint `[2026-12-08; CSS-only; verified rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-028 | Visual polish | Pixel-kawaii gets richer CSS-only sky/stars/glows, gradient title, pill eyebrow, accent-bar cards, floating pill nav; Minimalist stays flat; reduced-motion/effects/contrast/focus preserved; no external assets or functionality change | Confirmed scope; verified `[77 tests + build + rendered + Lighthouse 1.0]` | `visual-polish`; preserves D-012/D-020; no Confirmed reversal; no provider + Snowflake + production |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

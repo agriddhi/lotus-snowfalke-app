@@ -77,6 +77,18 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Visual polish checkpoint — 2026-12-08
+
+- **Branch:** `visual-polish`; previous `phase-2-offline-profile-read-update` `643d89e`; locally live at `http://localhost:3001/lotus`.
+- **Scope:** User asked to make it look better. CSS-only polish in `src/app/globals.css`; no functionality, copy meaning, routes, data, provider, or scope changes; no external assets/images/fonts; no unlicensed references copied; no emoji/asset additions.
+- **Pixel-kawaii improvements:** richer time-of-day sky with original CSS pixel-star dots + peach/lilac glows; gradient header tint + border; glowing pixel brand mark; pill eyebrow; peach-to-lilac gradient `h1` (both stops previously contrast-verified >=4.5:1 on surface); layered hero glow/stars + soft shadows; accent-bar cards with hover lift only under `prefers-reduced-motion: no-preference`; floating pill mobile nav with peach active pill (accent-ink on accent verified); selection color.
+- **Minimalist preserved:** flat light surfaces, no gradient title, no eyebrow pill glow, no time-of-day layer, no card accent bars/lift; soft shadows only.
+- **Bug fixed:** tablet widths (48-63rem) kept floating-nav bottom padding; desktop sidebar (>=64rem) resets pill radius/border/shadow.
+- **Verification `[actual results]`:** `npm.cmd run check` passed `[lint + typecheck + 12 files / 77 tests + Next.js build + 11 routes]` after stopping only my port-3001 server for build (EPERM from locked `.next` resolved by removing generated `.next` while stopped; no other app touched); restarted local server; rendered home + settings screenshots inspected; Minimalist screenshot inspected and stayed clean; Pixel-kawaii restored after test; no console errors; Lighthouse accessibility + best-practices + SEO **1.0**, no failures.
+- **Checkpoint + changelog + proposed `D-028`.** No Supabase + account + Snowflake + production + full Lotus; locally live features unchanged.
+- **Git:** verified checkpoint committed on `visual-polish`; run `git log -1`; no remote; no secrets + no accidental + generated output committed; original kit + references + logo + user work preserved.
+
+---
 ## Phase 2 offline profile read/update checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-offline-profile-read-update`; previous `phase-2-offline-profile-service` `f17ce03`; site locally live checkpoint `469d0e6`; no external provider + no app-rendered change.
