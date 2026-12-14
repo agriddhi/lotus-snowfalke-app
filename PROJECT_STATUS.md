@@ -77,6 +77,20 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 Supabase auth flow checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-supabase-auth-flow`; previous `phase-2-supabase-settings-wiring` `a703701`.
+- **Added `/auth/login` + `/auth/signup`** (server pages in `AppShell` + client `AuthForm`): email/password via Supabase Browser client; generic safe errors (no account enumeration detail); duplicate-submit guard; signup handles session vs email-confirmation status; success navigates to Settings + refresh; unconfigured (no `.env.local`) renders honest unavailable panel and collects nothing.
+- **Added `SignOutButton`** in signed-in Settings profile section; signed-out Settings now links to `/auth/login`.
+- **Fixed `src/lib/supabase/env.ts`:** direct `process.env.NEXT_PUBLIC_*` access so Next inlines public values into browser bundles; injected-source testing preserved.
+- **Tests:** `auth-form.test.tsx` `[jsdom + RTL + mocked Supabase client/navigation; no network]`: unconfigured state, login success + generic error sanitization, signup confirmation status + password clear, signup session navigation, sign-out. Targeted auth+adapter: **12 passed**.
+- **Verification `[actual]`:** lint + typecheck clean; full check tests **14 files / 95 passed**; first build hit locked generated file (EPERM) resolved by stopping only local server + removing generated `.next`; clean rebuild passed `[13 routes incl. /auth/login + /auth/signup]`; restarted local server; rendered login + signup unconfigured states correctly; no console errors.
+- **Still not live:** no `.env.local` keys on this machine, no real sign-in/session, no live two-user test, no email-confirmation/SMTP/recovery verification. Rebuild with env present before live use (build without env prerenders unconfigured auth forms).
+- **Checkpoint + changelog + proposed `D-032`.** No secrets; no accidental artifacts; original kit/references/logo/user work preserved.
+- **Git:** verified checkpoint committed on `phase-2-supabase-auth-flow`; run `git log -1`; no remote.
+- **Next:** user adds `.env.local` keys locally; rebuild; verify signed-out live state; create two test accounts; full live two-user profile + RLS + recovery test.
+
+---
 ## Phase 2 Supabase Settings wiring checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-supabase-settings-wiring`; previous `phase-2-supabase-adapter` `f48e212`.

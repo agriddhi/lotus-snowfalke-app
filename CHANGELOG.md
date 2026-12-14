@@ -2,6 +2,18 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 Supabase sign-in/sign-up flow `[env-gated; not live-confirmed]`
+
+### Added
+- `/auth/login` + `/auth/signup` pages + accessible `AuthForm` `[Supabase Auth email/password; generic safe errors; duplicate-submit guard; signup session vs confirmation status; unconfigured honest state collects nothing]`.
+- `SignOutButton` in signed-in Settings; signed-out Settings links to sign-in.
+- `env.ts` direct `process.env.NEXT_PUBLIC_*` access for correct browser inlining.
+- Rendered interaction tests with mocked client/navigation `[no network]`; checkpoint + proposed `D-032`.
+
+### Verification `[actual results]`
+- Lint + typecheck clean; tests **14 files / 95 passed**; clean rebuild passed `[13 routes]` after generated-file lock resolved by stopping only local server + clearing `.next`.
+- Rendered login/signup unconfigured states; no console errors.
+- Still pending: `.env.local` keys, rebuild with env, real accounts, live two-user + recovery tests.
 ## 2026-12-08 — Phase 2 Supabase Settings wiring `[env-gated; not live-confirmed]`
 
 ### Added

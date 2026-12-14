@@ -1,7 +1,9 @@
 import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import { LocalDataControls } from "@/components/local-data-controls";
 import { ProfileForm, type ProfileFormValues } from "@/components/profile-form";
 import { ErrorState } from "@/components/states";
+import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PRIVATE_PROFILE_DEFAULTS } from "@/lib/accounts/profile";
 import {
@@ -119,9 +121,8 @@ export default async function SettingsPage() {
         <>
           <h2 id="pending-heading">Account + privacy</h2>
           <p>
-            Sign-in is required before a profile can be loaded or saved. The
-            sign-in flow is a separate next increment; do not enter profile
-            data until it is available.
+            Sign-in is required before a profile can be loaded or saved.{" "}
+            <Link href="/auth/login">Go to sign-in</Link>
           </p>
         </>
       );
@@ -168,6 +169,7 @@ export default async function SettingsPage() {
             onSave={saveProfile}
             submitLabel={existingProfile ? "Save profile" : "Create profile"}
           />
+          <SignOutButton />
         </>
       );
     }

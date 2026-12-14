@@ -73,6 +73,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-031 | Settings profile wiring | Settings loads/saves profile only with configured Supabase + verified session; unconfigured/signed-out/error states honest, no placeholder form; server action re-verifies user and uses profile service + adapter | Confirmed scope; verified `[build + rendered unconfigured + 89 tests]`; live pending `.env.local` + sign-in flow | `phase-2-supabase-settings-wiring`; preserves D-021..D-030; no secrets in chat; rebuild with env before live test |
+## Phase 2 Supabase auth flow `[2026-12-08; env-gated; live pending keys]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-032 | Auth flow | Login/signup via Supabase Auth browser client; passwords never stored by app; generic safe errors; unconfigured honest unavailable state; sign-out in Settings; env inlining fixed | Confirmed scope; verified `[95 tests + clean build + rendered unconfigured]`; live pending `.env.local` + real accounts | `phase-2-supabase-auth-flow`; preserves D-021..D-031; no custom password storage; rebuild with env before live use |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
