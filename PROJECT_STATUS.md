@@ -62,7 +62,19 @@
 
 ## Next single task
 
-Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing local references + `REFERENCE_INVENTORY.md`; answers essential questions; maps references; supplies image-capable review or key image descriptions + licensing + pet/sprite + design + acceptance details; approves/rejects/changes proposed drafts. Verify corrections against kit conflicts; then approve **Phase 0 exit** or revise. **No Phase 1 scaffold or full implementation until approval.** Confirm Phase 0 exit conditions: MVP scope + platform + provisional stack + visual references + navigation + Lotus/Snowflake relationship + acceptance + safety + privacy + costs + repository/deployment plan + known limitations.
+Product owner adds `.env.local` in this repo (Dashboard → Settings → API values; never in chat/Git), rebuilds, and verifies live Supabase sign-in/sign-up + two-user profile/RLS; then approves the first Phase 3 feature increment (daily check-in) with acceptance criteria. Historical Phase 0 review items above remain pending where not separately approved.
+
+## Visual home refresh checkpoint — 2026-12-14
+
+- **Branch:** `visual-home-refresh`; previous `phase-2-supabase-auth-flow` `cff2773`.
+- **Canonical-repo correction:** Product owner confirmed this Desktop `Lotus_Snowflake` repo is canonical ("desktop main, go ahead"). A duplicate prototype built this session in another folder (`Default Project\lotus`) is abandoned, not merged; its `profiles.sql` must NOT be run against this project's database (different schema). This repo's own `supabase/migrations/` remain authoritative.
+- **Scope:** Reference-board look pass only; no new data collection, provider wiring, routes added/removed, or Phase 3 feature data. Home rebuilt as board-structured cards — Daily Check-in, Journal, Habits, Pet Companion, Progress (`Planned`, honest copy, real links), Daily Affirmation panel (static gentle text), Settings (`Available now`). No invented progress numbers.
+- **Visual:** Original inline-SVG layered scenery `A-006` inside the existing time-of-day background — Pixel-kawaii sunset mountains/pagoda/lake, Minimalist sage hills; exactly one variant per theme; Pixel sway animation only under existing `data-effects="on"` + `prefers-reduced-motion: no-preference` rules; Minimalist remains flat/static. Existing contrast-verified token pairs unchanged.
+- **Verification `[actual]`:** targeted `home-scenery + navigation` tests **2 files / 6 passed**; full `npm.cmd run check` passed `[lint + typecheck clean; 15 files / 98 tests; production build 13 routes]` after stopping only the port-3001 server + removing generated `.next`; port-3001 server verified serving new `/lotus` (scenery + cards + chips in rendered HTML). No screenshot/Lighthouse/console re-check claimed in this increment.
+- **Checkpoint:** `PROJECT_STATUS` + `CHANGELOG` + `DECISIONS` proposed `D-033` + `ASSETS` `A-006`; no secrets (`.env.local` still absent in this repo by design until product owner adds it locally), no user data, original references/logo/kit preserved.
+- **Next:** Product owner adds `.env.local` **in this repo** (`NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from Dashboard → Settings → API; values never in chat/Git), rebuilds, and verifies live sign-in/sign-up + two-user profile/RLS; separately approve first Phase 3 feature build (daily check-in) with its acceptance criteria. Do not resume the abandoned duplicate folder.
+
+---
 
 ## Site locally live checkpoint — 2026-12-08
 

@@ -13,17 +13,17 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
   {
     href: "/lotus/check-in",
     label: "Check-in",
-    description: "Daily check-in will be built only after Phase 1 verification.",
+    description: "Daily check-in is planned for Phase 3; nothing is collected yet.",
   },
   {
     href: "/lotus/journal",
     label: "Journal",
-    description: "Private journaling will be built in a later approved task.",
+    description: "Private journaling is planned for Phase 3; never public by default.",
   },
   {
     href: "/lotus/habits",
     label: "Habits",
-    description: "Gentle habit tracking will be built in a later approved task.",
+    description: "Gentle habit tracking is planned for Phase 3, without streak pressure.",
   },
 ] as const;
 

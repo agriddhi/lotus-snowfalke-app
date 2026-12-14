@@ -1,39 +1,99 @@
 import Link from "next/link";
-import { LOTUS_SUPPORT_LINKS } from "@/lib/navigation";
+
+const HOME_CARDS = [
+  {
+    href: "/lotus/check-in",
+    icon: "🪷",
+    title: "Daily Check-in",
+    description:
+      "Mood, energy, and one kind next step — planned for Phase 3. Nothing is collected yet.",
+    status: "Planned",
+  },
+  {
+    href: "/lotus/journal",
+    icon: "✎",
+    title: "Journal",
+    description:
+      "A private place for reflections and small wins. Planned for Phase 3; entries are never public by default.",
+    status: "Planned",
+  },
+  {
+    href: "/lotus/habits",
+    icon: "✓",
+    title: "Habits",
+    description:
+      "Gentle habits without streak pressure. Planned for Phase 3 — missed days are never punished here.",
+    status: "Planned",
+  },
+  {
+    href: "/lotus/pet",
+    icon: "🐾",
+    title: "Pet Companion",
+    description:
+      "One gentle pet is planned. Its artwork and mood moments are not selected yet.",
+    status: "Planned",
+  },
+  {
+    href: "/lotus/progress",
+    icon: "📈",
+    title: "Progress",
+    description:
+      "Your progress view will appear once check-ins and habits exist. No invented numbers.",
+    status: "Planned",
+  },
+] as const;
 
 export default function LotusHomePage() {
   return (
     <>
       <section className="hero-panel" aria-labelledby="page-title">
         <p className="eyebrow">Phase 2 · local + offline foundations</p>
-        <h1 id="page-title">Lotus</h1>
+        <h1 id="page-title">Welcome to Lotus</h1>
         <p className="lede">
-          A calm, mobile-first home for personal progress. This shell verifies
-          navigation, themes, accessible states, and responsive layout; no
-          check-in, journal, habit, reward, or pet data is connected.
+          Heal. Grow. Connect. A calm, mobile-first home for personal progress —
+          this build verifies accounts, profiles, themes, and responsive layout.
+          Personal features arrive in the approved Phase 3 steps below.
         </p>
       </section>
 
-      <section className="empty-state" aria-labelledby="next-heading">
-        <h2 id="next-heading">Ready for approved feature work</h2>
-        <p>
-          Choose a section; unimplemented areas say so. Local preferences are
-          available in Settings; no fake progress or production claims.
-        </p>
-      </section>
+      <div className="home-columns">
+        <div className="home-column">
+          <nav className="support-grid" aria-label="Lotus sections">
+            {HOME_CARDS.map((card) => (
+              <Link className="card-link home-card" href={card.href} key={card.href}>
+                <span className="home-card-icon" aria-hidden="true">
+                  {card.icon}
+                </span>
+                <strong>{card.title}</strong>
+                <span>{card.description}</span>
+                <span className="status-chip">{card.status}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
 
-      <nav className="support-grid" aria-label="More Lotus sections">
-        {LOTUS_SUPPORT_LINKS.map((section) => (
-          <Link className="card-link" href={section.href} key={section.href}>
-            <strong>{section.label}</strong>
-            <span>
-              {section.label === "Settings"
-                ? "Appearance + local preferences"
-                : "Not implemented"}
+        <div className="home-column">
+          <section className="panel affirmation-card" aria-labelledby="affirmation-heading">
+            <h2 id="affirmation-heading" className="eyebrow">
+              Daily Affirmation
+            </h2>
+            <p className="affirmation-text">You are enough, just as you are ♡</p>
+            <p className="motion-note">
+              A gentle thought for today. A personal affirmations library comes
+              with the Phase 3 Lotus features.
+            </p>
+          </section>
+
+          <Link className="card-link home-card" href="/lotus/settings">
+            <span className="home-card-icon" aria-hidden="true">
+              ⚙
             </span>
+            <strong>Settings</strong>
+            <span>Appearance, themes, effects, and local preferences.</span>
+            <span className="status-chip status-chip--available">Available now</span>
           </Link>
-        ))}
-      </nav>
+        </div>
+      </div>
     </>
   );
 }

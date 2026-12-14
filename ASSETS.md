@@ -12,6 +12,8 @@ Do not use assets unless the applicable license and provider terms permit the in
 | A-004 | Original generated favicon; ICO `[prototype; review pending]` | `public/favicon.ico` | Assistant-generated original; no external source | No external license claimed; product-owner + legal confirmation required before shipping | Not known; verify | Generated + resized; no reference art used | 2026-12-08 | Browser favicon `[verify Next serving]` |
 | A-005 | Original generated vector app icon; SVG `[prototype; review pending]` | `public/icons/icon.svg` | Assistant-authored original SVG; no external source | No external license claimed; product-owner + legal confirmation required before shipping | Not known; verify | Source vector created; no reference art used; PNG renditions separate | 2026-12-08 | App icon + PWA vector icon `[in-app L mark is separate CSS/text, not this file]` |
 
+| A-006 | Original layered scenery SVG pair `[prototype; product-owner + legal review pending]`: Pixel-kawaii sunset mountains/pagoda/lake + Minimalist sage hills; inline SVG, viewBox 1440×420 / 1440×320 | `src/components/time-of-day-background.tsx` (inline, no image file) | Assistant-authored original SVG code; no external source or licensed reference art copied | No external license claimed; product-owner + legal confirmation required before shipping; no watermark | Not known; verify | Created in code from the approved reference boards' layout/palette only; decorative, aria-hidden, behind content | 2026-12-14 | Time-of-day background on all AppShell pages; one variant per theme via CSS |
+
 ## Asset pipeline notes
 
 For layered backgrounds:

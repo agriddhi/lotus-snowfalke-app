@@ -2,6 +2,20 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-14 — Visual home refresh `[reference-board look; honest statuses]`
+
+### Added / Changed
+- Layered original SVG scenery in the time-of-day background (asset `A-006`): Pixel-kawaii sunset mountains + pagoda + lake; Minimalist soft sage hills. Decorative only; existing effects-off + reduced-motion rules still govern animation; Minimalist stays flat with no animated sky.
+- Home rebuilt in the reference-board structure: Daily Check-in, Journal, Habits, Pet Companion, Progress cards + Daily Affirmation panel + Settings card. Unbuilt features are labeled `Planned` with real links to their honest pages; Settings is labeled `Available now`. No invented progress numbers or fake data.
+- Navigation descriptions updated to current honest Phase 3 statuses.
+- Product owner confirmed this Desktop `Lotus_Snowflake` repo is canonical; a duplicate prototype built in another folder was abandoned (not merged) to end two-copy confusion.
+
+### Verification `[actual results]`
+- Targeted tests `[home-scenery + navigation]`: **2 files / 6 passed**.
+- Full `npm.cmd run check` passed: lint + typecheck clean; **15 files / 98 tests passed**; production build **13 routes**.
+- Restarted only the port-3001 server; `GET /lotus` verified serving the new home + both scenery variants. No console-error check or screenshot/Lighthouse re-run in this increment (build + rendered HTML verified).
+- Still pending: `.env.local` in this repo + rebuild with env for live Supabase auth verification; Phase 3 features (check-in/journal/habits/pet) not yet built.
+
 ## 2026-12-08 — Phase 2 Supabase sign-in/sign-up flow `[env-gated; not live-confirmed]`
 
 ### Added

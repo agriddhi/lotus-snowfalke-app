@@ -78,6 +78,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-032 | Auth flow | Login/signup via Supabase Auth browser client; passwords never stored by app; generic safe errors; unconfigured honest unavailable state; sign-out in Settings; env inlining fixed | Confirmed scope; verified `[95 tests + clean build + rendered unconfigured]`; live pending `.env.local` + real accounts | `phase-2-supabase-auth-flow`; preserves D-021..D-031; no custom password storage; rebuild with env before live use |
+## Visual home refresh checkpoint `[2026-12-14; verified; canonical repo confirmed]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-033 | Canonical repo + visual home | Desktop `Lotus_Snowflake` is the single canonical repository (product owner: "desktop main, go ahead"); duplicate prototype elsewhere abandoned, not merged. Home follows the product owner's reference boards (Pixel-kawaii default + Minimalist, same structure) with original layered SVG scenery `A-006`; unbuilt Phase 3 features stay honestly labeled `Planned` with no fake progress/data; Settings `Available now` | Confirmed scope; verified `[98 tests + build + rendered /lotus]` | Preserves D-001..D-032, D-012 visual direction + D-028 minimalist-flat rule; no Supabase live claim (`.env.local` still to add in this repo + rebuild), no Snowflake, no production |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
