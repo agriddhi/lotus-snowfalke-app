@@ -77,6 +77,21 @@ Product owner reviews `docs/phase0/PHASE0_QUESTIONS_FOR_FOUNDER.md` + existing l
 - **Next:** User opens local URL + tests locally; then choose another offline verified increment or approved Supabase setup; no production deploy + no Snowflake + no full Lotus until gates.
 
 ---
+## Phase 2 Supabase adapter checkpoint — 2026-12-08
+
+- **Branch:** `phase-2-supabase-adapter`; previous `phase-2-offline-profile-delete` `21ed960`; user applied first migration in Supabase SQL Editor after correcting a path-paste mistake (`profiles already exists` on re-run); file-2 + policy-count confirmation requested.
+- **Added packages:** `@supabase/supabase-js` + `@supabase/ssr`; generated lockfile; no credentials.
+- **Added `src/lib/supabase/env.ts`:** reads only `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; safe not-configured error; `isSupabaseConfigured`; never logs values; no service-role key.
+- **Added `src/lib/supabase/server.ts`:** `@supabase/ssr` server client from request cookies so RLS applies as signed-in user; safe setAll catch for RSC. **Added `client.ts`:** browser client with public config only. Neither is wired into pages yet.
+- **Added `createSupabaseProfileRepository` (`src/lib/accounts/supabase-profile-repository.ts`):** implements `insert/getById/updateOwn/deleteOwn` via PostgREST `profiles`; camel<->snake mapping; `23505` -> `ProfileConflictError`; `PGRST116` -> null (get) / `ProfileNotFoundError` (update/delete); other errors -> safe generic (raw provider messages never surfaced). Service ownership + DB RLS remain authoritative.
+- **Tests:** `supabase-profile-repository.test.ts` `[fake structural client; NOT live Supabase]` env helper + insert/get/update/delete mapping + conflict/not-found/sanitized errors: **6 passed**. Existing real-PostgreSQL RLS tests unchanged.
+- **Still NOT live:** no `.env.local` on this machine (checked existence only), CLI `projects list` still requires human `supabase login`, no server session, no Settings/ProfileForm wiring, no real two-user test. Do not paste keys/passwords/tokens in chat.
+- **Final `npm.cmd run check`:** (lint + typecheck + **13 files / 89 tests** + Next.js build + 11 routes).
+- **Checkpoint + changelog + proposed `D-030`.** No app-rendered change; locally live site unaffected.
+- **Git:** verified checkpoint committed on `phase-2-supabase-adapter`; run `git log -1`; no remote; no secrets; original kit + references + logo + user work preserved.
+- **Next:** user adds `.env.local` from Dashboard Connect (values never shared) [+ optionally runs `npx supabase login` themselves]; then wire Settings server session + `ProfileForm.onSave` via service + adapter and test two real accounts on the test project only.
+
+---
 ## Phase 2 offline profile-delete checkpoint — 2026-12-08
 
 - **Branch:** `phase-2-offline-profile-delete`; previous `visual-polish` `37c7649`; locally live site unchanged in behavior.

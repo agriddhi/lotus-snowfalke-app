@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-08 — Phase 2 Supabase profile repository adapter `[not live-confirmed]`
+
+### Added
+- `@supabase/supabase-js` + `@supabase/ssr`; public env helper; cookie-based server client; browser client; `createSupabaseProfileRepository` with insert/get/update/delete, row mapping, safe conflict/not-found/error mapping.
+- Fake-client adapter + env tests `[not live Supabase]`; checkpoint + proposed `D-030`.
+- No page wiring, credentials, service-role key, external calls in tests, or production claim.
+
+### Verification `[actual results]`
+- Targeted adapter tests: **6 passed**.
+- Full `npm.cmd run check`: (lint + typecheck + **13 files / 89 tests** + Next.js build + 11 routes).
+- Still pending: `.env.local` values (existence checked only), human CLI login, file-2/policy confirmation, real two-user live test.
 ## 2026-12-08 — Phase 2 provider-independent profile delete service
 
 ### Added

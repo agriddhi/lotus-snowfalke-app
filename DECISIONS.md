@@ -63,6 +63,11 @@ Record decisions here so future AI sessions do not silently reverse them.
 | ID | Area | Decision | Status | Notes |
 |---|---|---|---|---|
 | D-029 | Profile-row deletion | `deleteOwnProfile` deletes only authenticated owner's profile row via atomic owner-scoped repository; safe not-found/auth/conflict handling; does NOT delete auth account/sessions/backups/ledger; separate account-deletion approval required | Confirmed scope; verified `[targeted 23; full 12 files / 83 tests]`; actual provider separately pending | `phase-2-offline-profile-delete`; completes provider-independent CRUD (create/read/update/delete); preserves D-021..D-028; no app wiring + Supabase + Snowflake + production |
+## Phase 2 Supabase adapter checkpoint `[2026-12-08; code verified with fake client; live connection pending]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-030 | Supabase adapter | Public env helper + cookie server client + browser client + `createSupabaseProfileRepository`; RLS-scoped session client only; safe error mapping; no service-role in client; service ownership checks remain | Confirmed scope; verified `[adapter 6 tests + full check]`; live Supabase test pending user `.env.local` + login | `phase-2-supabase-adapter`; preserves D-021..D-029; no page wiring/auth UI/production/Snowflake claim; never request secrets in chat |
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
