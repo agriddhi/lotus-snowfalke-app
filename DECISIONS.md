@@ -138,6 +138,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-042 | Auth error specificity | Password-length failures are safe to explain specifically (no account-existence leak): client-side ≥6 check on signup + visible hint + mapped provider length message. Every other auth error stays generic per D-032 anti-enumeration design | Confirmed scope; verified `[167 tests + live signup hint]` | Triggered by product-owner screenshot showing a 3-character password rejected generically; project/key pair separately probe-verified healthy (200s, confirmation on) |
 
+## Habits cloud sync checkpoint `[2026-12-16; code + PGlite verified, live pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-043 | Habits server persistence | Increment 3 of D-040 pattern: normalized `habits` + `habit_completions` (unique habit/day, cascade, parent-ownership RLS) + service (verified ownership, unknown-input validation, idempotent set-completion semantics) + adapter composing completions. Wiring local-first; device-only habits sync on next toggle via create + completion replay; no streaks/scores/points/reminders introduced | Confirmed scope; verified `[184 tests + build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-040/D-041; pet cloud follows next |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

@@ -22,7 +22,7 @@ const HOME_CARDS = [
     icon: "✓",
     title: "Habits",
     description:
-      "Gentle daily ticks without streak pressure — works now, saved only on this device. Missed days are never punished here.",
+      "Gentle daily ticks without streak pressure — works now on this device, and syncs privately to your account when signed in. Missed days are never punished here.",
     status: "On this device",
   },
   {

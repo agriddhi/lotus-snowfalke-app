@@ -15,11 +15,28 @@ import {
   type Habit,
 } from "@/lib/habits";
 
+type HabitsFormProps = {
+  /** Cloud copies (signed-in server load); merged over local by id. */
+  syncedHabits?: Habit[];
+  /** When present, saves also sync privately to the signed-in account. */
+  onSyncCreate?: (name: string) => Promise<Habit>;
+  onSyncRename?: (id: string, name: string) => Promise<Habit>;
+  onSyncSetCompletion?: (
+    id: string,
+    date: string,
+    completed: boolean,
+  ) => Promise<Habit>;
+  onSyncDelete?: (id: string) => Promise<void>;
+  syncLabel?: string;
+};
+
 /**
- * Habit tracker — local-device slice (Phase 3).
- * Habits + completions save only to this browser's localStorage.
- * No streaks, scores, reminders, sync, or points in this milestone;
- * an unchecked day is just an empty dot, never a loss or warning.
+ * Habit tracker — local-first with optional account sync.
+ * Always saves to this browser's localStorage. When signed in
+ * (props supplied by the server page), synced habits also persist
+ * to Supabase; a sync failure never loses the on-device save.
+ * No streaks, scores, reminders, or points; an unchecked day is
+ * just an empty dot, never a loss or warning.
  */
 function newHabitId(): string {
   try {
@@ -29,8 +46,18 @@ function newHabitId(): string {
   }
 }
 
-export function HabitsForm() {
+export function HabitsForm({
+  syncedHabits = [],
+  onSyncCreate,
+  onSyncRename,
+  onSyncSetCompletion,
+  onSyncDelete,
+  syncLabel,
+}: HabitsFormProps = {}) {
   const [habits, setHabits] = useState<Habit[]>([]);
+  const [syncedIds, setSyncedIds] = useState<string[]>(
+    syncedHabits.map((habit) => habit.id),
+  );
   const [loaded, setLoaded] = useState(false);
   const [todayKey, setTodayKey] = useState<string | null>(null);
   const [last7, setLast7] = useState<string[]>([]);
@@ -49,7 +76,22 @@ export function HabitsForm() {
       setTodayKey(key);
       setLast7(datesLastNDays(key, 7));
       try {
-        setHabits(parseHabits(window.localStorage.getItem(HABITS_STORAGE_KEY)));
+        const local = parseHabits(window.localStorage.getItem(HABITS_STORAGE_KEY));
+        // Cloud copies win per-id; cloud-only habits append in creation order.
+        const cloudById = new Map(syncedHabits.map((habit) => [habit.id, habit]));
+        const merged = local.map((habit) => cloudById.get(habit.id) ?? habit);
+        for (const cloud of [...syncedHabits].sort((a, b) =>
+          a.createdAt.localeCompare(b.createdAt),
+        )) {
+          if (!merged.some((habit) => habit.id === cloud.id)) merged.push(cloud);
+        }
+        setHabits(merged);
+        setSyncedIds(syncedHabits.map((habit) => habit.id));
+        try {
+          window.localStorage.setItem(HABITS_STORAGE_KEY, serializeHabits(merged));
+        } catch {
+          /* cache write is best-effort */
+        }
       } catch {
         setHabits([]);
       }
@@ -58,6 +100,7 @@ export function HabitsForm() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; syncedHabits is the initial server-passed cloud snapshot
   }, []);
 
   function persist(next: Habit[]) {
@@ -69,7 +112,7 @@ export function HabitsForm() {
     }
   }
 
-  function handleCreate(event: React.FormEvent<HTMLFormElement>) {
+  async function handleCreate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = validateHabitName(newName);
     if (problem) {
@@ -77,27 +120,74 @@ export function HabitsForm() {
       setStatus(null);
       return;
     }
-    persist([
-      ...habits,
-      buildHabit(newHabitId(), newName, new Date().toISOString()),
-    ]);
+    const localHabit = buildHabit(newHabitId(), newName, new Date().toISOString());
+    persist([...habits, localHabit]);
     setNewName("");
+    if (onSyncCreate) {
+      try {
+        const saved = await onSyncCreate(localHabit.name);
+        persist([saved, ...habits]);
+        setSyncedIds((ids) => [...ids, saved.id]);
+        setError(null);
+        setStatus("Habit added on this device and synced to your account ♡");
+      } catch {
+        setError(
+          "Saved on this device, but account sync failed. Check your connection, then mark it done to retry sync.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
     setError(null);
     setStatus("Habit added on this device ♡");
   }
 
-  function handleToggle(habit: Habit) {
+  async function handleToggle(habit: Habit) {
     if (!todayKey) return;
-    persist(
-      habits.map((entry) =>
-        entry.id === habit.id ? toggleHabitCompletion(entry, todayKey) : entry,
-      ),
-    );
-    setError(null);
+    const doneToday = isCompletedOn(habit, todayKey);
+    const toggled = toggleHabitCompletion(habit, todayKey);
+    let current = habits.map((entry) => (entry.id === habit.id ? toggled : entry));
+    persist(current);
     setStatus(null);
+    if (!onSyncCreate && !onSyncSetCompletion) {
+      setError(null);
+      return;
+    }
+    try {
+      let targetId = habit.id;
+      if (!syncedIds.includes(targetId) && onSyncCreate) {
+        // First sync for a device-only habit: create in cloud, then
+        // replay its existing local completions (except today's, below).
+        const created = await onSyncCreate(toggled.name);
+        targetId = created.id;
+        current = current.map((entry) =>
+          entry.id === habit.id
+            ? { ...created, completions: toggled.completions }
+            : entry,
+        );
+        persist(current);
+        setSyncedIds((ids) => [...ids, created.id]);
+        if (onSyncSetCompletion) {
+          for (const day of toggled.completions.filter((d) => d !== todayKey)) {
+            const saved = await onSyncSetCompletion(created.id, day, true);
+            current = current.map((entry) => (entry.id === created.id ? saved : entry));
+            persist(current);
+          }
+        }
+      }
+      if (onSyncSetCompletion && (syncedIds.includes(habit.id) || targetId !== habit.id)) {
+        const saved = await onSyncSetCompletion(targetId, todayKey, !doneToday);
+        persist(current.map((entry) => (entry.id === targetId ? saved : entry)));
+      }
+      setError(null);
+    } catch {
+      setError(
+        "Saved on this device, but account sync failed. Check your connection and tap again to retry sync.",
+      );
+    }
   }
 
-  function handleSaveEdit(id: string) {
+  async function handleSaveEdit(id: string) {
     const problem = validateHabitName(editName);
     if (problem) {
       setError(problem);
@@ -109,14 +199,44 @@ export function HabitsForm() {
       ),
     );
     setEditingId(null);
+    if (syncedIds.includes(id) && onSyncRename) {
+      try {
+        const saved = await onSyncRename(id, editName.trim());
+        persist(habits.map((entry) => (entry.id === id ? saved : entry)));
+        setError(null);
+        setStatus("Habit renamed on this device and synced ♡");
+      } catch {
+        setError(
+          "Renamed on this device, but account sync failed. Check your connection and save again to retry.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
     setError(null);
     setStatus("Habit renamed on this device ♡");
   }
 
-  function handleDelete(id: string) {
+  async function handleDelete(id: string) {
     persist(habits.filter((entry) => entry.id !== id));
     setConfirmDeleteId(null);
     if (editingId === id) setEditingId(null);
+    const wasSynced = syncedIds.includes(id);
+    setSyncedIds((ids) => ids.filter((syncedId) => syncedId !== id));
+    if (wasSynced && onSyncDelete) {
+      try {
+        await onSyncDelete(id);
+        setError(null);
+        setStatus("Habit deleted on this device and from your account.");
+      } catch {
+        setError(
+          "Deleted on this device, but account delete failed. Sign in and try deleting again.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
+    setError(null);
     setStatus("Habit deleted from this device.");
   }
 
@@ -124,6 +244,7 @@ export function HabitsForm() {
     <>
       <form className="panel profile-form" onSubmit={handleCreate} noValidate>
         <h2>New habit</h2>
+        {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
         <div className="profile-form-field">
           <label htmlFor="habit-name">Habit name</label>
           <input

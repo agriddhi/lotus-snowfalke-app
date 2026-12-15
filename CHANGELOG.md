@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Habits cloud sync increment 3 `[migration + service + adapter + wiring]`
+
+### Added
+- Migration `20261216000002_phase3_habits.sql`: private `habits` + `habit_completions` (unique habit/day, cascade), owner-only RLS (completions via parent-habit EXISTS policies), server timestamps. **Owner action pending: run in Supabase SQL Editor.**
+- Habit service + Supabase adapter (idempotent set-completion via atomic upsert, safe errors) with unit/fake-client tests and actual-PostgreSQL PGlite RLS tests.
+- Habits page wiring: signed-in sync (create/toggle/rename/delete server actions; device-only habits sync on next toggle with completion replay); signed-out keeps labeled local form. Route now Partial Prerender.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 17 passed. Full `npm.cmd run check`: lint + typecheck clean, **29 files / 184 tests**, build **13 routes**. Live signed-out habits page verified. Live signed-in sync pending owner migration + account test.
+
 ## 2026-12-16 — Signup password-length feedback `[auth UX fix]`
 
 ### Fixed
