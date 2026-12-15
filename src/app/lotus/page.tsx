@@ -14,8 +14,8 @@ const HOME_CARDS = [
     icon: "✎",
     title: "Journal",
     description:
-      "A private place for reflections and small wins. Planned for Phase 3; entries are never public by default.",
-    status: "Planned",
+      "A private place for reflections and small wins — works now, saved only on this device. Never public by default.",
+    status: "On this device",
   },
   {
     href: "/lotus/habits",

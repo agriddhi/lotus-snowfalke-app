@@ -18,7 +18,7 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
   {
     href: "/lotus/journal",
     label: "Journal",
-    description: "Private journaling is planned for Phase 3; never public by default.",
+    description: "Private journal saved on this device; never public by default.",
   },
   {
     href: "/lotus/habits",

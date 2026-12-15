@@ -62,7 +62,17 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; and Daily Check-in save + reload persistence on device. Then approve server persistence for check-ins (migration + RLS + two-user tests) or the journal local slice. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Habit Tracker local slice (Phase 3 step 4). Historical Phase 0 review items above remain pending where not separately approved.
+
+## Private journal (local) checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `bc946db`.
+- **Scope:** Phase 3 step 3 as an honest local-device slice (product owner direction: build the whole app first, refine later). Real working journal at `/lotus/journal`: create (optional title + body), edit (preserves id/createdAt), two-step delete, newest-first list, on-device search filtering. Storage: versioned safe JSON in this browser's `localStorage` (`lotus-journal-v1` via `src/lib/journal.ts`; corrupt/foreign/invalid entries dropped on parse). Not synced, shared, AI-processed, photographed, or awarded points in this milestone; page copy states device-only plainly. Server persistence (migration + RLS + two-user tests) remains a separate approved increment, as with check-ins.
+- **Home/nav:** Journal card now `On this device` (available chip) with working-state copy.
+- **Verification `[actual]`:** targeted journal/home/navigation/check-in tests **4 files / 22 passed** during development; full `npm.cmd run check` passed `[lint + typecheck clean; 17 files / 114 tests; build 13 routes]`. Detached port-3001 server verified live (200s; journal form + privacy note served; Home shows available check-in + journal cards). Browser save/reload remains product-owner test.
+- **Next:** Habit tracker local slice (Phase 3 step 4): create habits, daily completion toggles with gentle history, no streak punishment; same device-only labeling. Then pet basics, then server persistence for check-ins/journal/habits as one approved hardening increment.
+
+---
 
 ## Auth discoverability + first check-in checkpoint — 2026-12-16
 

@@ -96,6 +96,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-035 | Auth entry points + first Phase 3 slice | Account entry must be visible from the shell header + Home hero (product-owner feedback: auth pages undiscoverable). First Phase 3 feature = Daily Check-in as an honest local-device slice: mood/energy/kind-step/note with validation, edit, confirmed delete, history; versioned safe localStorage only, labeled device-only; server persistence (migration + RLS + ownership/two-user tests) is a separate approved increment; no points/streaks in this slice | Confirmed scope; verified `[106 tests + build + live rendered links/page]`; browser save/reload + live signup pending owner test | Preserves D-009 private-by-default, D-010 phased builds, D-032 auth; follows repo offline-increment pattern (cf. local preferences) |
 
+## Private journal local slice checkpoint `[2026-12-16; verified build + rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-036 | Build-complete-first sequencing | Per product-owner direction ("build this whole thing 1st and then we'll change it"), continue Phase 3 features as honest local-device slices (check-in D-035 pattern) before look refinement and before bulk server persistence; each slice labeled device-only with no sync/points claims. Journal slice: create/edit/delete/search, versioned safe localStorage, newest-first; server persistence (migration + RLS + two-user) deferred to its own approved hardening increment covering check-ins/journal/habits | Confirmed scope; verified `[114 tests + build + live page]`; browser save/reload pending owner test | Preserves D-009/D-010/D-035; no scope invention beyond Phase 3 list in AGENTS.md |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

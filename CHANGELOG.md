@@ -2,6 +2,15 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Private Journal (local-device slice) `[Phase 3 step 3]`
+
+### Added
+- Working journal at `/lotus/journal`: create/edit (id + createdAt preserved)/two-step delete, newest-first list, on-device search. Versioned safe `localStorage` via `src/lib/journal.ts` (+ tests); device-only, plainly labeled — no sync/sharing/AI/points yet.
+- Home Journal card upgraded from `Planned` to `On this device`.
+
+### Verification `[actual results]`
+- Targeted: 4 files / 22 passed. Full `npm.cmd run check`: lint + typecheck clean, **17 files / 114 tests**, build **13 routes**. Live port-3001 journal page verified. Browser save/reload = product-owner test.
+
 ## 2026-12-16 — Auth discoverability + Daily Check-in (local) `[Phase 3 first feature]`
 
 ### Added
