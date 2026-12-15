@@ -13,7 +13,7 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
   {
     href: "/lotus/check-in",
     label: "Check-in",
-    description: "Daily check-in is planned for Phase 3; nothing is collected yet.",
+    description: "Daily check-in saved privately on this device; cloud sync planned.",
   },
   {
     href: "/lotus/journal",

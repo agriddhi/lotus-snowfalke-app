@@ -62,7 +62,19 @@
 
 ## Next single task
 
-Product owner creates a real test account at `/auth/signup` (confirm email if prompted), signs in, and saves a username in Settings; report exact in-app error text if any. Then live two-account profile/RLS check, then approve the first Phase 3 feature increment (daily check-in) with acceptance criteria. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; and Daily Check-in save + reload persistence on device. Then approve server persistence for check-ins (migration + RLS + two-user tests) or the journal local slice. Historical Phase 0 review items above remain pending where not separately approved.
+
+## Auth discoverability + first check-in checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `30929d9`.
+- **Product-owner feedback:** sign-in pages existed but had no visible entry point from Home/header ("i dont see sign in page"), and unbuilt features made the app feel non-working. Both addressed in this increment.
+- **Auth discoverability:** persistent header account links (`Sign in` + primary `Create account`) on every AppShell page + hero actions on Home (`Create account` / `Sign in` / `Today's check-in →`). Verified in rendered HTML on `/lotus`, `/lotus/check-in`, `/auth/signup`.
+- **Daily check-in `[Phase 3 first feature, local-device slice]`:** real working form at `/lotus/check-in` — mood (Calm/Happy/Tired/Excited/Sad), energy 1–5, optional kind next step + note; validation with friendly errors; saved summary with Edit + confirmed Delete for today; earlier entries listed read-only. Storage: versioned safe JSON in this browser's `localStorage` only (`lotus-checkin-v1` via `src/lib/check-in.ts` parse/serialize that drops corrupt/foreign/invalid entries). Explicitly NOT synced, shared, scored, or awarded points in this milestone; server persistence (table + RLS + ownership tests) is the separate next increment. No guilt/streak copy.
+- **Build fixes en route `[Cache Components]`:** storage load deferred via `queueMicrotask` (repo ThemeProvider pattern, lint `set-state-in-effect`); calendar date read post-hydration only (no `new Date()` during prerender).
+- **Verification `[actual]`:** targeted check-in/home/navigation tests **3 files / 14 passed** during development; full `npm.cmd run check` passed `[lint + typecheck clean; 16 files / 106 tests; build 13 routes]`. Detached port-3001 server verified live (200s; auth links present; check-in page + privacy note served). Interactive save/reload in a real browser remains product-owner test — not claimed here.
+- **Next:** Product owner tests header `Create account` → confirm/sign-in → Settings username, and a check-in save + page reload (entry persists on device). Then approve server-persistence increment for check-ins (migration + RLS + two-user tests) or the journal local slice.
+
+---
 
 ## Live Supabase env verification checkpoint — 2026-12-16
 

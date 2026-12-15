@@ -6,8 +6,8 @@ const HOME_CARDS = [
     icon: "🪷",
     title: "Daily Check-in",
     description:
-      "Mood, energy, and one kind next step — planned for Phase 3. Nothing is collected yet.",
-    status: "Planned",
+      "Mood, energy, and one kind next step — works now, saved privately on this device. Cloud sync comes later.",
+    status: "On this device",
   },
   {
     href: "/lotus/journal",
@@ -54,6 +54,17 @@ export default function LotusHomePage() {
           this build verifies accounts, profiles, themes, and responsive layout.
           Personal features arrive in the approved Phase 3 steps below.
         </p>
+        <p className="home-actions">
+          <Link className="account-link account-link--primary" href="/auth/signup">
+            Create account
+          </Link>
+          <Link className="account-link" href="/auth/login">
+            Sign in
+          </Link>
+          <Link className="account-link" href="/lotus/check-in">
+            Today&apos;s check-in →
+          </Link>
+        </p>
       </section>
 
       <div className="home-columns">
@@ -66,7 +77,15 @@ export default function LotusHomePage() {
                 </span>
                 <strong>{card.title}</strong>
                 <span>{card.description}</span>
-                <span className="status-chip">{card.status}</span>
+                <span
+                  className={
+                    card.status === "Planned"
+                      ? "status-chip"
+                      : "status-chip status-chip--available"
+                  }
+                >
+                  {card.status}
+                </span>
               </Link>
             ))}
           </nav>

@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Auth discoverability + Daily Check-in (local) `[Phase 3 first feature]`
+
+### Added
+- Header `Sign in` / `Create account` links on every page + Home hero actions, fixing undiscoverable auth pages.
+- Working Daily Check-in at `/lotus/check-in`: mood + energy + optional kind step/note, validation, saved summary with edit/confirmed-delete, earlier-entry history. Versioned safe localStorage (`src/lib/check-in.ts` + tests); device-only in this milestone, plainly labeled; no sync/points/sharing yet.
+- Home check-in card now `On this device` (available) instead of `Planned`.
+
+### Verification `[actual results]`
+- Targeted tests during development: 3 files / 14 passed. Full `npm.cmd run check`: lint + typecheck clean, **16 files / 106 tests**, build **13 routes** (two Cache Components prerender issues fixed en route: deferred storage load, post-hydration date).
+- Live port-3001: auth links + check-in page verified in rendered HTML. Real-browser save/reload + live signup remain product-owner tests.
+
 ## 2026-12-16 — Live Supabase env build verification `[configured; real accounts pending]`
 
 ### Fixed

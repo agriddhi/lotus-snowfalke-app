@@ -19,12 +19,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>Lotus</span>
         </Link>
-        <details className="appearance-menu">
-          <summary>Appearance</summary>
-          <div className="appearance-popover">
-            <ThemeToggle />
-          </div>
-        </details>
+        <div className="header-actions">
+          <nav className="account-links" aria-label="Account">
+            <Link className="account-link" href="/auth/login">
+              Sign in
+            </Link>
+            <Link className="account-link account-link--primary" href="/auth/signup">
+              Create account
+            </Link>
+          </nav>
+          <details className="appearance-menu">
+            <summary>Appearance</summary>
+            <div className="appearance-popover">
+              <ThemeToggle />
+            </div>
+          </details>
+        </div>
       </header>
 
       <div className="app-frame">

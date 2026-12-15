@@ -90,6 +90,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-034 | Settings dynamic rendering + signed-out state | Per-user Settings section renders inside `<Suspense>` (session-cookie access in a leaf `AccountSection`); signed-out (no session) is distinct from service unavailable — verify with `getUser()` only when a session exists, then load profile; saves still server-verify ownership + RLS | Confirmed scope; verified `[98 tests + env-present build + live signed-out rendering]` | Fixes env-present Cache Components prerender failure + false `Profile unavailable`; preserves D-031/D-032/D-033; live account creation + two-user tests pending product owner |
 
+## Auth discoverability + local check-in checkpoint `[2026-12-16; verified build + rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-035 | Auth entry points + first Phase 3 slice | Account entry must be visible from the shell header + Home hero (product-owner feedback: auth pages undiscoverable). First Phase 3 feature = Daily Check-in as an honest local-device slice: mood/energy/kind-step/note with validation, edit, confirmed delete, history; versioned safe localStorage only, labeled device-only; server persistence (migration + RLS + ownership/two-user tests) is a separate approved increment; no points/streaks in this slice | Confirmed scope; verified `[106 tests + build + live rendered links/page]`; browser save/reload + live signup pending owner test | Preserves D-009 private-by-default, D-010 phased builds, D-032 auth; follows repo offline-increment pattern (cf. local preferences) |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
