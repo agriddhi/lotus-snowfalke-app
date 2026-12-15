@@ -2,6 +2,14 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Pet Companion basics (local-device slice) `[Phase 3 pet]`
+
+### Added
+- Working pet at `/lotus/pet`: name/create/rename/reset, Interact + Feed with heart feedback, pets/treats counters, guilt-free mood from today's local activity. Original inline-SVG cat (`A-007`); versioned safe `localStorage` via `src/lib/pet.ts` (+ tests). No points/accessories/sync yet — labeled on page.
+
+### Verification `[actual results]`
+- Targeted: 5 files / 34 passed. Full `npm.cmd run check`: lint + typecheck clean, **19 files / 129 tests**, build **13 routes**. Live port-3001 pet page verified. Browser name/interact persistence = product-owner test.
+
 ## 2026-12-16 — Habit Tracker (local-device slice) `[Phase 3 step 4]`
 
 ### Added

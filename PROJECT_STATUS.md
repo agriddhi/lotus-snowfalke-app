@@ -62,7 +62,17 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Pet basics local slice (one named pet, gentle interact/feed from local activity only, no guilt mechanics). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Progress local slice (gentle on-device summary of check-in/habits/journal/pet activity, no scores or rankings). Historical Phase 0 review items above remain pending where not separately approved.
+
+## Pet companion (local) checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `e462331`.
+- **Scope:** Pet basics local slice at `/lotus/pet`: name your pet (create/rename/reset with confirmation), Interact + Feed with heart-pop feedback, persisted pets/treats counters + last-interact date in versioned safe localStorage (`lotus-pet-v1` via `src/lib/pet.ts`). Mood wording is guilt-free by construction (`Resting peacefully` / `Happy ♡` / `Delighted ♡`, unit-tested against sad/lonely/miss/angry/hungry/guilt language) and reflects today's local check-in + habit completions + journal saves read at load. Original inline-SVG white cat (`A-007`, prototype pending owner review); gentle bob only in Pixel theme with effects on (reduced-motion/effects-off respected). No points, accessories, sync, sharing, removal, or real-money anything in this milestone — page copy says so.
+- **Home:** Pet card now `On this device` (available chip).
+- **Verification `[actual]`:** targeted pet/habits/check-in/journal/home tests **5 files / 34 passed** during development; full `npm.cmd run check` passed `[lint + typecheck clean; 19 files / 129 tests; build 13 routes]`. Detached port-3001 server verified live (200s; pet page + guilt-free copy served). Browser name/interact/feed persistence remains product-owner test.
+- **Next:** Progress local slice: gentle on-device summary (today + last-7-days check-ins, habit completions, journal count, pet counters) with no scores/levels/rankings; then server persistence + points ledger hardening increment.
+
+---
 
 ## Habit tracker (local) checkpoint — 2026-12-16
 

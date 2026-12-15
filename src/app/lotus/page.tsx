@@ -30,8 +30,8 @@ const HOME_CARDS = [
     icon: "🐾",
     title: "Pet Companion",
     description:
-      "One gentle pet is planned. Its artwork and mood moments are not selected yet.",
-    status: "Planned",
+      "Name your gentle cat companion, interact and feed — works now, saved only on this device. Never a guilt trip.",
+    status: "On this device",
   },
   {
     href: "/lotus/progress",

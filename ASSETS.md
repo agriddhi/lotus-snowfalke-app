@@ -14,6 +14,8 @@ Do not use assets unless the applicable license and provider terms permit the in
 
 | A-006 | Original layered scenery SVG pair `[prototype; product-owner + legal review pending]`: Pixel-kawaii sunset mountains/pagoda/lake + Minimalist sage hills; inline SVG, viewBox 1440×420 / 1440×320 | `src/components/time-of-day-background.tsx` (inline, no image file) | Assistant-authored original SVG code; no external source or licensed reference art copied | No external license claimed; product-owner + legal confirmation required before shipping; no watermark | Not known; verify | Created in code from the approved reference boards' layout/palette only; decorative, aria-hidden, behind content | 2026-12-14 | Time-of-day background on all AppShell pages; one variant per theme via CSS |
 
+| A-007 | Original inline-SVG pet cat `[prototype; product-owner + legal review pending]`: white sitting cat with pink ears/cheeks, stroke currentColor; no image file | `src/components/pet-companion.tsx` (`PetCat`, inline SVG) | Assistant-authored original SVG code; no external source or licensed reference art copied | No external license claimed; product-owner + legal confirmation required before shipping; no watermark | Not known; verify | Created in code in the spirit of the approved reference boards' pet; decorative + role="img" label; Pixel-only bob animation gated by effects/reduced-motion | 2026-12-16 | Pet Companion page (`/lotus/pet`) |
+
 ## Asset pipeline notes
 
 For layered backgrounds:

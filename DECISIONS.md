@@ -108,6 +108,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-037 | Habit tracker slice | Phase 3 step 4 built as honest local-device slice per D-036 sequencing: create/rename/delete habits, toggle daily completion (local date keys), last-7-days gentle view; no streak-loss, scores, reminders, sync, or points; versioned safe localStorage with invalid-data dropping; server persistence deferred with check-ins/journal to one hardening increment | Confirmed scope; verified `[122 tests + build + live page]`; browser toggle/reload pending owner test | Preserves D-009/D-010/D-035/D-036 + AGENTS no-guilt rules |
 
+## Pet companion local slice checkpoint `[2026-12-16; verified build + rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-038 | Pet basics slice | One named pet as honest local-device slice per D-036 sequencing (brought before server points/badges D-008 full ledger): create/rename/reset, interact/feed counters, guilt-free mood labels derived from today's local check-in/habits/journal activity; original inline-SVG cat prototype `A-007` pending owner art review; no points/accessories/sync/removal mechanics | Confirmed scope; verified `[129 tests + build + live page]`; browser persistence pending owner test | Preserves D-013 one-pet/no-guilt + D-014 asset register; accessories + animation richness deferred to points/server increments |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
