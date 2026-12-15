@@ -2,6 +2,14 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Habit Tracker (local-device slice) `[Phase 3 step 4]`
+
+### Added
+- Working habits at `/lotus/habits`: create/rename/two-step delete, today toggle, last-7-days dots + counts. Versioned safe `localStorage` via `src/lib/habits.ts` (+ tests); device-only, plainly labeled — no streaks/scores/sync/points/reminders.
+
+### Verification `[actual results]`
+- Targeted: 4 files / 27 passed. Full `npm.cmd run check`: lint + typecheck clean, **18 files / 122 tests**, build **13 routes**. Live port-3001 habits page verified. Browser create/toggle/reload = product-owner test.
+
 ## 2026-12-16 — Private Journal (local-device slice) `[Phase 3 step 3]`
 
 ### Added

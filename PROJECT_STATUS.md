@@ -62,7 +62,17 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Habit Tracker local slice (Phase 3 step 4). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Pet basics local slice (one named pet, gentle interact/feed from local activity only, no guilt mechanics). Historical Phase 0 review items above remain pending where not separately approved.
+
+## Habit tracker (local) checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `4b5aa63`.
+- **Scope:** Phase 3 step 4 as an honest local-device slice (build-whole-first sequencing, D-036). Real working habits at `/lotus/habits`: create (short name), rename, two-step delete (with history), toggle today's completion, last-7-days dots + completion counts. Storage: versioned safe JSON in this browser's `localStorage` (`lotus-habits-v1` via `src/lib/habits.ts`; invalid habits/dates dropped, completions deduped + sorted on parse). No streaks, scores, losses, reminders, sync, sharing, or points — an unchecked day is only an empty dot. Page copy states device-only plainly; server persistence remains the deferred hardening increment.
+- **Home/nav:** Habits card now `On this device` (available chip).
+- **Verification `[actual]`:** targeted habits/check-in/journal/home tests **4 files / 27 passed** during development; full `npm.cmd run check` passed `[lint + typecheck clean; 18 files / 122 tests; build 13 routes]`. Detached port-3001 server verified live (200s; habit form + privacy note + empty-dot copy served). Browser create/toggle/reload remains product-owner test.
+- **Next:** Pet basics local slice (Phase 3 step 7 brought forward per build-whole-first order): one named pet, gentle interact/feed responses tied only to local activity counts, no guilt/loss mechanics; points ledger + badges (steps 5–6) remain server-authoritative later work, not faked locally.
+
+---
 
 ## Private journal (local) checkpoint — 2026-12-16
 

@@ -22,8 +22,8 @@ const HOME_CARDS = [
     icon: "✓",
     title: "Habits",
     description:
-      "Gentle habits without streak pressure. Planned for Phase 3 — missed days are never punished here.",
-    status: "Planned",
+      "Gentle daily ticks without streak pressure — works now, saved only on this device. Missed days are never punished here.",
+    status: "On this device",
   },
   {
     href: "/lotus/pet",

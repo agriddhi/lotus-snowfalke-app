@@ -829,6 +829,32 @@ html[data-theme="minimalist"] .scenery-pixel {
   overflow-wrap: anywhere;
 }
 
+.habit-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.habit-dot {
+  display: inline-grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.habit-dot--done {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
 .profile-form-field input[aria-invalid="true"] {
   border-color: var(--color-error);
 }

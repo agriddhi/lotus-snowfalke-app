@@ -102,6 +102,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-036 | Build-complete-first sequencing | Per product-owner direction ("build this whole thing 1st and then we'll change it"), continue Phase 3 features as honest local-device slices (check-in D-035 pattern) before look refinement and before bulk server persistence; each slice labeled device-only with no sync/points claims. Journal slice: create/edit/delete/search, versioned safe localStorage, newest-first; server persistence (migration + RLS + two-user) deferred to its own approved hardening increment covering check-ins/journal/habits | Confirmed scope; verified `[114 tests + build + live page]`; browser save/reload pending owner test | Preserves D-009/D-010/D-035; no scope invention beyond Phase 3 list in AGENTS.md |
 
+## Habit tracker local slice checkpoint `[2026-12-16; verified build + rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-037 | Habit tracker slice | Phase 3 step 4 built as honest local-device slice per D-036 sequencing: create/rename/delete habits, toggle daily completion (local date keys), last-7-days gentle view; no streak-loss, scores, reminders, sync, or points; versioned safe localStorage with invalid-data dropping; server persistence deferred with check-ins/journal to one hardening increment | Confirmed scope; verified `[122 tests + build + live page]`; browser toggle/reload pending owner test | Preserves D-009/D-010/D-035/D-036 + AGENTS no-guilt rules |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

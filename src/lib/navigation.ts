@@ -23,7 +23,7 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
   {
     href: "/lotus/habits",
     label: "Habits",
-    description: "Gentle habit tracking is planned for Phase 3, without streak pressure.",
+    description: "Gentle habit tracking on this device, without streak pressure.",
   },
 ] as const;
 
