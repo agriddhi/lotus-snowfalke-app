@@ -14,7 +14,7 @@ const HOME_CARDS = [
     icon: "✎",
     title: "Journal",
     description:
-      "A private place for reflections and small wins — works now, saved only on this device. Never public by default.",
+      "A private place for reflections and small wins — works now on this device, and syncs privately to your account when signed in. Never public by default.",
     status: "On this device",
   },
   {

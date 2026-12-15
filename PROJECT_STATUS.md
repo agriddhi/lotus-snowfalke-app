@@ -62,7 +62,20 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs `supabase/migrations/20261216000000_phase3_check_ins.sql` in the Supabase SQL Editor, then tests signed-in check-in sync across sign-out/sign-in and a second account's isolation; then build journal server persistence increment 2. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs both Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation for check-ins and journal; then build habits cloud persistence increment 3. Historical Phase 0 review items above remain pending where not separately approved.
+
+## Journal cloud sync increment 2 checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `25d4138`.
+- **Scope:** Server persistence for journal entries, same pattern as check-ins (D-040).
+  - Migration `supabase/migrations/20261216000001_phase3_journal_entries.sql`: `public.journal_entries` (user FK cascade, title ≤120, non-empty body ≤5000 checks, server timestamps trigger), owner-only RLS, anon revoked. **Product owner still needs to run this file in Supabase SQL Editor** (alongside the check-ins migration if not yet run) — signed-in sync falls back to labeled local saving until then.
+  - Service `src/lib/journal-entries/journal-service.ts`: verified-session ownership, full unknown-input validation, safe typed errors, ownership re-checked on returned rows. Adapter: session-client CRUD, safe error sanitization (no raw messages — journal text is sensitive).
+  - Shared `getVerifiedUser()` helper extracted to `src/lib/supabase/verified-user.ts`; check-in page refactored to use it (behavior unchanged).
+  - Wiring: journal page is now Partial Prerender — signed-in users see cloud entries merged over the local cache; create/edit/delete sync via server actions with local-first semantics (device save survives sync failure with an honest message; successful sync replaces the local entry with the server row). Signed-out/unconfigured keeps the labeled local form.
+- **Verification `[actual]`:** new tests — service (auth/validation/ownership/defaults), adapter (fake client shaping + sanitization), actual PostgreSQL PGlite RLS (own CRUD, cross-user + anon denial, checks, timestamps): targeted **3 files / 16 passed**; full `npm.cmd run check` passed `[lint + typecheck clean; 26 files / 165 tests; build 13 routes, journal ◐]`. Live port-3001 signed-out journal rendering verified. Signed-in live sync + migration application remain product-owner tests.
+- **Next:** Product owner runs both Phase 3 migrations (check-ins + journal) in SQL Editor and tests signed-in sync + second-account isolation for both; then habits cloud persistence increment 3.
+
+---
 
 ## Check-in cloud sync increment 1 checkpoint — 2026-12-16
 

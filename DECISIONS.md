@@ -126,6 +126,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-040 | Check-in server persistence | First hardening increment (D-039): `check_ins` migration (unique user+day, owner-only RLS, check constraints, server timestamps) + provider-independent service (verified-session ownership, full input validation, safe errors) + Supabase adapter (atomic upsert) + PGlite RLS tests, mirroring profiles pattern. Wiring is local-first: device save always happens; signed-in also syncs via server actions; failures are honest and non-destructive. Cloud application of the migration is a product-owner dashboard step — agent never receives credentials | Confirmed scope; verified `[149 tests + env-present build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-031/D-032/D-039; journal/habits/pet cloud increments follow the same pattern next |
 
+## Journal cloud sync checkpoint `[2026-12-16; code + PGlite verified, live pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-041 | Journal server persistence | Increment 2 of D-040 pattern: `journal_entries` migration (owner-only RLS, text checks, server timestamps) + provider-independent service (verified ownership, unknown-input validation, no content in errors) + adapter (no raw provider messages). Wiring local-first with cloud merge-over-cache and server-returned row replacement on sync; signed-out/unconfigured stays labeled local. Shared verified-user helper extracted; check-in page refactored onto it without behavior change | Confirmed scope; verified `[165 tests + env-present build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-040; habits + pet cloud follow next |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

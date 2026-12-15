@@ -14,30 +14,11 @@ import {
 import { createSupabaseCheckInRepository } from "@/lib/check-ins/supabase-check-in-repository";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-/**
- * Verified server session id, or null when signed out / unavailable.
- * Session cookie gates the lookup; getUser() verifies it server-side.
- */
-async function verifiedUserId(): Promise<string | null> {
-  if (!isSupabaseConfigured()) return null;
-  const supabase = await createSupabaseServerClient().catch(() => null);
-  if (!supabase) return null;
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) return null;
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return user.id;
-}
+import { getVerifiedUserId } from "@/lib/supabase/verified-user";
 
 async function saveCheckInToAccount(entry: DailyCheckIn) {
   "use server";
-  const userId = await verifiedUserId();
+  const userId = await getVerifiedUserId();
   if (!userId) {
     throw new Error("Sign in required to sync this check-in to your account.");
   }
@@ -58,7 +39,7 @@ async function saveCheckInToAccount(entry: DailyCheckIn) {
 
 async function deleteCheckInFromAccount(date: string) {
   "use server";
-  const userId = await verifiedUserId();
+  const userId = await getVerifiedUserId();
   if (!userId) {
     throw new Error("Sign in required to delete the synced check-in.");
   }

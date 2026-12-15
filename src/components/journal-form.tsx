@@ -33,8 +33,30 @@ function formatEntryDate(iso: string): string {
     : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-export function JournalForm() {
+type JournalFormProps = {
+  /** Cloud copies (signed-in server load); merged over local by id. */
+  syncedEntries?: JournalEntry[];
+  /** When present, saves also sync privately to the signed-in account. */
+  onSyncCreate?: (draft: { title: string; body: string }) => Promise<JournalEntry>;
+  onSyncUpdate?: (
+    id: string,
+    draft: { title: string; body: string },
+  ) => Promise<JournalEntry>;
+  onSyncDelete?: (id: string) => Promise<void>;
+  syncLabel?: string;
+};
+
+export function JournalForm({
+  syncedEntries = [],
+  onSyncCreate,
+  onSyncUpdate,
+  onSyncDelete,
+  syncLabel,
+}: JournalFormProps = {}) {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [syncedIds, setSyncedIds] = useState<string[]>(
+    syncedEntries.map((entry) => entry.id),
+  );
   const [loaded, setLoaded] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -52,9 +74,25 @@ export function JournalForm() {
     queueMicrotask(() => {
       if (cancelled) return;
       try {
-        setEntries(
-          parseJournalEntries(window.localStorage.getItem(JOURNAL_STORAGE_KEY)),
+        const local = parseJournalEntries(
+          window.localStorage.getItem(JOURNAL_STORAGE_KEY),
         );
+        // Cloud copies win per-id over the local cache.
+        const byId = new Map(local.map((entry) => [entry.id, entry]));
+        for (const entry of syncedEntries) byId.set(entry.id, entry);
+        const merged = [...byId.values()].sort((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt),
+        );
+        setEntries(merged);
+        setSyncedIds(syncedEntries.map((entry) => entry.id));
+        try {
+          window.localStorage.setItem(
+            JOURNAL_STORAGE_KEY,
+            serializeJournalEntries(merged),
+          );
+        } catch {
+          /* cache write is best-effort */
+        }
       } catch {
         setEntries([]);
       }
@@ -63,6 +101,7 @@ export function JournalForm() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; syncedEntries is the initial server-passed cloud snapshot
   }, []);
 
   function persist(next: JournalEntry[]) {
@@ -81,7 +120,7 @@ export function JournalForm() {
     setEditingId(null);
   }
 
-  function handleSave(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const draft = { title, body };
     const problem = validateJournalEntry(draft);
@@ -97,14 +136,62 @@ export function JournalForm() {
         setError("That entry no longer exists on this device.");
         return;
       }
-      persist(entries.map((entry) => (entry.id === editingId ? applyJournalEdit(entry, draft, now) : entry)));
+      const localUpdated = applyJournalEdit(existing, draft, now);
+      persist(entries.map((entry) => (entry.id === editingId ? localUpdated : entry)));
+      clearDraft();
+      if (syncedIds.includes(editingId) && onSyncUpdate) {
+        try {
+          const saved = await onSyncUpdate(editingId, draft);
+          persist(entries.map((entry) => (entry.id === editingId ? saved : entry)));
+          setError(null);
+          setStatus("Entry updated on this device and synced to your account ♡");
+        } catch {
+          setError(
+            "Saved on this device, but account sync failed. Check your connection, then edit and save again to retry sync.",
+          );
+          setStatus(null);
+        }
+        return;
+      }
+      if (onSyncCreate) {
+        try {
+          const saved = await onSyncCreate(draft);
+          persist(entries.map((entry) => (entry.id === editingId ? saved : entry)));
+          setSyncedIds((ids) => [...ids.filter((id) => id !== editingId), saved.id]);
+          setError(null);
+          setStatus("Entry saved on this device and synced to your account ♡");
+        } catch {
+          setError(
+            "Saved on this device, but account sync failed. Check your connection, then edit and save again to retry sync.",
+          );
+          setStatus(null);
+        }
+        return;
+      }
+      setError(null);
       setStatus("Entry updated on this device ♡");
-    } else {
-      persist([buildJournalEntry(newEntryId(), draft, now), ...entries]);
-      setStatus("Entry saved privately on this device ♡");
+      return;
+    }
+    const localEntry = buildJournalEntry(newEntryId(), draft, now);
+    persist([localEntry, ...entries]);
+    clearDraft();
+    if (onSyncCreate) {
+      try {
+        const saved = await onSyncCreate(draft);
+        persist([saved, ...entries]);
+        setSyncedIds((ids) => [...ids, saved.id]);
+        setError(null);
+        setStatus("Entry saved privately on this device and synced to your account ♡");
+      } catch {
+        setError(
+          "Saved on this device, but account sync failed. Check your connection, then edit and save again to retry sync.",
+        );
+        setStatus(null);
+      }
+      return;
     }
     setError(null);
-    clearDraft();
+    setStatus("Entry saved privately on this device ♡");
   }
 
   function handleEdit(entry: JournalEntry) {
@@ -117,10 +204,26 @@ export function JournalForm() {
     bodyRef.current?.focus();
   }
 
-  function handleDelete(id: string) {
+  async function handleDelete(id: string) {
     persist(entries.filter((entry) => entry.id !== id));
     if (editingId === id) clearDraft();
     setConfirmDeleteId(null);
+    if (syncedIds.includes(id) && onSyncDelete) {
+      setSyncedIds((ids) => ids.filter((syncedId) => syncedId !== id));
+      try {
+        await onSyncDelete(id);
+        setError(null);
+        setStatus("Entry deleted on this device and from your account.");
+      } catch {
+        setError(
+          "Deleted on this device, but account delete failed. Sign in and try deleting again.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
+    setSyncedIds((ids) => ids.filter((syncedId) => syncedId !== id));
+    setError(null);
     setStatus("Entry deleted from this device.");
   }
 
@@ -128,6 +231,7 @@ export function JournalForm() {
     <>
       <form className="panel profile-form" onSubmit={handleSave} noValidate>
         <h2>{editingId ? "Edit entry" : "New entry"}</h2>
+        {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
         <div className="profile-form-field">
           <label htmlFor="journal-title">Title (optional)</label>
           <input

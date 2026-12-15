@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Journal cloud sync increment 2 `[migration + service + adapter + wiring]`
+
+### Added
+- Migration `20261216000001_phase3_journal_entries.sql`: private `journal_entries`, owner-only RLS, server timestamps. **Owner action pending: run in Supabase SQL Editor.**
+- Journal service + Supabase adapter (safe errors, ownership re-checked) with unit/fake-client tests and actual-PostgreSQL PGlite RLS tests; shared `getVerifiedUser()` helper (check-in page refactored onto it).
+- Journal page wiring: signed-in sync (create/update/delete server actions, cloud-over-local merge, local-first failure semantics); signed-out keeps labeled local form. Route now Partial Prerender.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 16 passed. Full `npm.cmd run check`: lint + typecheck clean, **26 files / 165 tests**, build **13 routes**. Live signed-out journal page verified. Live signed-in sync pending owner migration + account test.
+
 ## 2026-12-16 — Check-in cloud sync increment 1 `[migration + service + adapter + wiring]`
 
 ### Added
