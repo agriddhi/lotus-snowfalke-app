@@ -84,6 +84,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-033 | Canonical repo + visual home | Desktop `Lotus_Snowflake` is the single canonical repository (product owner: "desktop main, go ahead"); duplicate prototype elsewhere abandoned, not merged. Home follows the product owner's reference boards (Pixel-kawaii default + Minimalist, same structure) with original layered SVG scenery `A-006`; unbuilt Phase 3 features stay honestly labeled `Planned` with no fake progress/data; Settings `Available now` | Confirmed scope; verified `[98 tests + build + rendered /lotus]` | Preserves D-001..D-032, D-012 visual direction + D-028 minimalist-flat rule; no Supabase live claim (`.env.local` still to add in this repo + rebuild), no Snowflake, no production |
 
+## Live env verification checkpoint `[2026-12-16; env-present build verified]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-034 | Settings dynamic rendering + signed-out state | Per-user Settings section renders inside `<Suspense>` (session-cookie access in a leaf `AccountSection`); signed-out (no session) is distinct from service unavailable — verify with `getUser()` only when a session exists, then load profile; saves still server-verify ownership + RLS | Confirmed scope; verified `[98 tests + env-present build + live signed-out rendering]` | Fixes env-present Cache Components prerender failure + false `Profile unavailable`; preserves D-031/D-032/D-033; live account creation + two-user tests pending product owner |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

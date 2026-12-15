@@ -1,5 +1,7 @@
+import type { User } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
+import { Suspense } from "react";
 import { LocalDataControls } from "@/components/local-data-controls";
 import { ProfileForm, type ProfileFormValues } from "@/components/profile-form";
 import { ErrorState } from "@/components/states";
@@ -88,7 +90,14 @@ async function saveProfile(values: ProfileFormValues) {
   revalidatePath("/lotus");
 }
 
-export default async function SettingsPage() {
+/**
+ * Per-user account section. Reads the session cookie via the Supabase
+ * server client, so it must live inside a Suspense boundary: with Cache
+ * Components enabled, request-bound reads outside Suspense block
+ * prerendering when env is configured (build-time regression covered by
+ * building with `.env.local` present).
+ */
+async function AccountSection() {
   let accountSection: React.ReactNode;
 
   if (!isSupabaseConfigured()) {
@@ -104,12 +113,27 @@ export default async function SettingsPage() {
     );
   } else {
     const supabase = await createSupabaseServerClient().catch(() => null);
-    const authResult = supabase
-      ? await supabase.auth.getUser()
-      : { data: { user: null }, error: new Error("unavailable") };
-    const user = authResult.data.user;
 
-    if (!supabase || authResult.error) {
+    // getUser() errors when there is no session — that is the normal
+    // signed-out state, not a service failure. Only verify with
+    // getUser() when a session cookie exists.
+    let user: User | null = null;
+    let authUnavailable = !supabase;
+    if (supabase) {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        const authResult = await supabase.auth.getUser();
+        if (authResult.error) {
+          authUnavailable = true;
+        } else {
+          user = authResult.data.user;
+        }
+      }
+    }
+
+    if (!supabase || authUnavailable) {
       accountSection = (
         <ErrorState
           title="Profile unavailable"
@@ -175,6 +199,10 @@ export default async function SettingsPage() {
     }
   }
 
+  return <>{accountSection}</>;
+}
+
+export default function SettingsPage() {
   return (
     <>
       <section className="hero-panel compact" aria-labelledby="page-title">
@@ -194,7 +222,18 @@ export default async function SettingsPage() {
       <LocalDataControls />
 
       <section className="empty-state" aria-labelledby="pending-heading">
-        {accountSection}
+        <Suspense
+          fallback={
+            <>
+              <h2 id="pending-heading">Account + privacy</h2>
+              <p role="status" aria-live="polite">
+                Loading your account section…
+              </p>
+            </>
+          }
+        >
+          <AccountSection />
+        </Suspense>
       </section>
     </>
   );

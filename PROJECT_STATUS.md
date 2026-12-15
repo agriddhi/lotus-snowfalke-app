@@ -62,7 +62,18 @@
 
 ## Next single task
 
-Product owner adds `.env.local` in this repo (Dashboard → Settings → API values; never in chat/Git), rebuilds, and verifies live Supabase sign-in/sign-up + two-user profile/RLS; then approves the first Phase 3 feature increment (daily check-in) with acceptance criteria. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner creates a real test account at `/auth/signup` (confirm email if prompted), signs in, and saves a username in Settings; report exact in-app error text if any. Then live two-account profile/RLS check, then approve the first Phase 3 feature increment (daily check-in) with acceptance criteria. Historical Phase 0 review items above remain pending where not separately approved.
+
+## Live Supabase env verification checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `3b9b71a`.
+- **Env state `[existence/shape checked only; values never printed, logged, or committed]`:** `.env.local` now present in this repo with active `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (product owner renamed variable from the duplicate project's `ANON_KEY` naming). `.env.local` is gitignored (absent from `git status`). `.env.example` restored after it was renamed instead of copied. Stray untracked `supabase/Desktop.lnk` shortcut left uncommitted for product owner to remove.
+- **Build bug found + fixed `[env-present regression]`:** first build with env failed prerendering `/lotus/settings` — request-bound `cookies()` via the Supabase server client ran outside `<Suspense>` under Cache Components (passed before only because unconfigured short-circuit never touched cookies). Fix per bundled Next 16 docs: per-user account block extracted to async `AccountSection` leaf wrapped in `<Suspense>` with an accessible loading fallback; Settings is now `◐ Partial Prerender`.
+- **Signed-out bug found + fixed:** signed-out Settings showed `Profile unavailable` because `getUser()` errors on missing session and was mapped to service failure. Now `getSession()` gates verification: no session → honest `Sign-in is required` + link; session present → still verified via `getUser()` server-side before any profile load. Save action unchanged (`getUser()` + ownership + RLS).
+- **Verification `[actual]`:** full `npm.cmd run check` passed with env present `[lint + typecheck clean; 15 files / 98 tests; production build 13 routes; settings ◐]`. Detached port-3001 production server verified live: `/auth/signup` + `/auth/login` configured forms (200, no `Sign-in unavailable`), `/lotus/settings` signed-out correctly requires sign-in (no `Profile unavailable`), `/lotus` welcome present. No account was created by the agent; no live two-user, email-confirmation, or recovery test claimed.
+- **Next:** Product owner creates a real test account at `/auth/signup` (confirm email if prompted), signs in, saves a username in Settings; report exact in-app error text if any (safe — no secrets). Then two-user RLS live check, then approve first Phase 3 feature (daily check-in).
+
+---
 
 ## Visual home refresh checkpoint — 2026-12-14
 

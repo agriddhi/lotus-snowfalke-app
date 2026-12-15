@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Live Supabase env build verification `[configured; real accounts pending]`
+
+### Fixed
+- Settings prerender failure with env present (Cache Components): session-cookie access moved into an async `AccountSection` leaf inside `<Suspense>` per bundled Next 16 docs; route now Partial Prerender.
+- Signed-out Settings incorrectly showed `Profile unavailable`: `getUser()` no-session error is now distinguished from service failure via session-gated verification (`getSession()` → `getUser()` only when a session exists); signed-out correctly shows sign-in required.
+
+### Verification `[actual results]`
+- `.env.local` present in this repo with `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` `[existence/shape only; values never printed or committed; gitignored]`; `.env.example` restored.
+- Full `npm.cmd run check` passed with env present: lint + typecheck clean, **15 files / 98 tests**, build **13 routes**.
+- Live port-3001 checks: signup/login configured forms served; signed-out Settings requires sign-in; home OK. No agent-created account; live signup/confirm/two-user RLS still pending product-owner test.
+
 ## 2026-12-14 — Visual home refresh `[reference-board look; honest statuses]`
 
 ### Added / Changed
