@@ -2,6 +2,14 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Progress summary (local) `[Phase 3 dashboard]`
+
+### Added
+- Working Progress at `/lotus/progress`: gentle last-7-days counts across check-in/habits/journal/pet from local stores (`src/lib/progress.ts` + tests, component reads same versioned keys). No scores/levels/rankings/points. Home Progress card now `On this device`.
+
+### Verification `[actual results]`
+- Full `npm.cmd run check`: lint + typecheck clean, **20 files / 132 tests**, build **13 routes**. Live port-3001 progress page verified (summary hydrates in browser). Owner browser test pending.
+
 ## 2026-12-16 — Pet Companion basics (local-device slice) `[Phase 3 pet]`
 
 ### Added

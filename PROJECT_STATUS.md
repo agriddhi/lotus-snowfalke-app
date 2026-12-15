@@ -62,7 +62,16 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build the Progress local slice (gentle on-device summary of check-in/habits/journal/pet activity, no scores or rankings). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build server-persistence increment 1 for check-ins (migration + RLS + service/adapter + PGlite tests, then signed-in wiring with local fallback). Historical Phase 0 review items above remain pending where not separately approved.
+
+## Progress (local) checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `b3cfdfb`.
+- **Scope:** Progress local slice at `/lotus/progress`: pure aggregation (`src/lib/progress.ts`) over the existing local stores — today's check-in status, habit completions today, last-7-days check-ins/habit ticks/journal saves, journal total, pet counters — with a guilt-free headline. Counts only: no scores, levels, rankings, streaks, or points. Reads at load on this device only; page copy states so. Home Progress card now `On this device` (all Home feature cards are now built local slices; home test updated accordingly, including removing the now-impossible `Planned` chip branch).
+- **Verification `[actual]`:** progress lib tests (window boundaries, empty-store message) passed in targeted run after one expected home-status assertion update; full `npm.cmd run check` passed `[lint + typecheck clean; 20 files / 132 tests; build 13 routes]` (one TS narrowing fix: chip class now unconditional available). Detached port-3001 server verified live (200s; progress page + loading state served; summary hydrates from local stores in browser). Owner browser test still pending.
+- **Next:** Server-persistence hardening increment 1 — check-ins: migration (owner-only RLS, date-unique per user/day) following the profiles pattern, provider-independent service + Supabase adapter + PGlite RLS tests, then wiring (signed-in saves to Supabase; signed-out keeps labeled local fallback). Product owner runs the migration SQL in the Supabase dashboard when provided; no credentials in chat/Git.
+
+---
 
 ## Pet companion (local) checkpoint — 2026-12-16
 

@@ -13,7 +13,7 @@ describe("Lotus home (reference-board layout)", () => {
     expect(html).toContain("You are enough, just as you are");
     expect(html).toContain("Pet Companion");
     expect(html).toContain("Available now");
-    expect(html).toContain("Planned");
+    expect(html).toContain("On this device");
     expect(html).toContain('href="/lotus/check-in"');
     expect(html).toContain('href="/lotus/journal"');
     expect(html).toContain('href="/lotus/habits"');

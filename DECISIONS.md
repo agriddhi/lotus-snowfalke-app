@@ -114,6 +114,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-038 | Pet basics slice | One named pet as honest local-device slice per D-036 sequencing (brought before server points/badges D-008 full ledger): create/rename/reset, interact/feed counters, guilt-free mood labels derived from today's local check-in/habits/journal activity; original inline-SVG cat prototype `A-007` pending owner art review; no points/accessories/sync/removal mechanics | Confirmed scope; verified `[129 tests + build + live page]`; browser persistence pending owner test | Preserves D-013 one-pet/no-guilt + D-014 asset register; accessories + animation richness deferred to points/server increments |
 
+## Progress local slice checkpoint `[2026-12-16; verified build + rendered]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-039 | Progress slice + sequencing | Last Phase 3 local slice before server hardening: read-only aggregate of existing local stores (today + last 7 days counts, journal total, pet counters) with guilt-free headline; counts only — no scores/levels/rankings/streaks/points/sync. Next increment is server persistence for check-ins (migration + RLS + service/adapter + PGlite tests, profiles pattern), keeping labeled local fallback when signed out | Confirmed scope; verified `[132 tests + build + live page]`; browser aggregation pending owner test with seeded local data | Preserves D-009/D-010/D-035–D-038; all Home cards now built local slices |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

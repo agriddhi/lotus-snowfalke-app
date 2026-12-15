@@ -38,8 +38,8 @@ const HOME_CARDS = [
     icon: "📈",
     title: "Progress",
     description:
-      "Your progress view will appear once check-ins and habits exist. No invented numbers.",
-    status: "Planned",
+      "A gentle last-7-days summary across check-in, habits, journal, and pet — works now from this device. No scores or rankings.",
+    status: "On this device",
   },
 ] as const;
 
@@ -77,13 +77,7 @@ export default function LotusHomePage() {
                 </span>
                 <strong>{card.title}</strong>
                 <span>{card.description}</span>
-                <span
-                  className={
-                    card.status === "Planned"
-                      ? "status-chip"
-                      : "status-chip status-chip--available"
-                  }
-                >
+                <span className="status-chip status-chip--available">
                   {card.status}
                 </span>
               </Link>
