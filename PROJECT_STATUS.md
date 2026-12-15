@@ -62,7 +62,20 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Then build server-persistence increment 1 for check-ins (migration + RLS + service/adapter + PGlite tests, then signed-in wiring with local fallback). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs `supabase/migrations/20261216000000_phase3_check_ins.sql` in the Supabase SQL Editor, then tests signed-in check-in sync across sign-out/sign-in and a second account's isolation; then build journal server persistence increment 2. Historical Phase 0 review items above remain pending where not separately approved.
+
+## Check-in cloud sync increment 1 checkpoint — 2026-12-16
+
+- **Branch:** `visual-home-refresh`; previous checkpoint `58b8e0a`.
+- **Scope:** Server persistence for check-ins (first hardening increment), following the profiles pattern end-to-end except live cloud application by the product owner.
+  - Migration `supabase/migrations/20261216000000_phase3_check_ins.sql`: `public.check_ins` (user_id FK cascade, local `checkin_date`, mood enum check, energy 1–5, kind_step ≤120, note ≤1000, unique user+date, server-controlled timestamps trigger), RLS owner-only select/insert/update/delete, anon revoked. **Product owner still needs to run this one file in Supabase SQL Editor** — until then signed-in sync gracefully falls back to local saving with an honest notice.
+  - Service `src/lib/check-ins/check-in-service.ts`: verified-session owner derivation, server validation of all fields, ownership re-checked on returned rows, save/get/list/delete use cases, typed safe errors.
+  - Adapter `supabase-check-in-repository.ts`: session-client queries, atomic upsert `onConflict=user_id,checkin_date`, safe error mapping (23505→conflict, raw provider messages never surfaced).
+  - Wiring: check-in page is now a server page — signed-in users see cloud entries merged over the local cache and saves/deletes also sync via server actions (local save always happens first and survives sync failure with an honest message); signed-out/unconfigured keeps the labeled local form. Route is Partial Prerender (account section in Suspense).
+- **Verification `[actual]`:** new tests — service (auth/validation/ownership/concurrency), adapter (fake client shaping + sanitization), actual PostgreSQL PGlite RLS (own CRUD, cross-user denial, anon denial, unique+upsert, checks, timestamps): targeted run **3 files / 17 passed**; full `npm.cmd run check` passed `[lint + typecheck clean; 23 files / 149 tests; build 13 routes, check-in ◐]`. Live port-3001 signed-out rendering verified (sync notice + sign-in link). Signed-in live sync + migration application remain product-owner tests — not claimed.
+- **Next:** Product owner runs the check-ins migration in Supabase SQL Editor, then tests: sign up/in → save check-in signed-in → sign out/in same account → entry present from cloud; second account cannot see first's. Then journal server persistence increment 2 (same pattern).
+
+---
 
 ## Progress (local) checkpoint — 2026-12-16
 

@@ -120,6 +120,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-039 | Progress slice + sequencing | Last Phase 3 local slice before server hardening: read-only aggregate of existing local stores (today + last 7 days counts, journal total, pet counters) with guilt-free headline; counts only — no scores/levels/rankings/streaks/points/sync. Next increment is server persistence for check-ins (migration + RLS + service/adapter + PGlite tests, profiles pattern), keeping labeled local fallback when signed out | Confirmed scope; verified `[132 tests + build + live page]`; browser aggregation pending owner test with seeded local data | Preserves D-009/D-010/D-035–D-038; all Home cards now built local slices |
 
+## Check-in cloud sync checkpoint `[2026-12-16; code + PGlite verified, live pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-040 | Check-in server persistence | First hardening increment (D-039): `check_ins` migration (unique user+day, owner-only RLS, check constraints, server timestamps) + provider-independent service (verified-session ownership, full input validation, safe errors) + Supabase adapter (atomic upsert) + PGlite RLS tests, mirroring profiles pattern. Wiring is local-first: device save always happens; signed-in also syncs via server actions; failures are honest and non-destructive. Cloud application of the migration is a product-owner dashboard step — agent never receives credentials | Confirmed scope; verified `[149 tests + env-present build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-031/D-032/D-039; journal/habits/pet cloud increments follow the same pattern next |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

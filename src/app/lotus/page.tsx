@@ -6,7 +6,7 @@ const HOME_CARDS = [
     icon: "🪷",
     title: "Daily Check-in",
     description:
-      "Mood, energy, and one kind next step — works now, saved privately on this device. Cloud sync comes later.",
+      "Mood, energy, and one kind next step — works now on this device, and syncs privately to your account when signed in.",
     status: "On this device",
   },
   {

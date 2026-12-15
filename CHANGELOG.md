@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Check-in cloud sync increment 1 `[migration + service + adapter + wiring]`
+
+### Added
+- Migration `20261216000000_phase3_check_ins.sql`: private `check_ins` table, one per user/day, owner-only RLS, server timestamps. **Owner action pending: run this file once in Supabase SQL Editor.**
+- Provider-independent check-in service + Supabase adapter (atomic upsert, safe errors) with unit/fake-client tests and actual-PostgreSQL PGlite RLS tests.
+- Page wiring: signed-in sync (server actions, cloud entries merged over local cache, local-first with honest sync-failure message); signed-out/unconfigured keeps labeled local form.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 17 passed. Full `npm.cmd run check`: lint + typecheck clean, **23 files / 149 tests**, build **13 routes** (check-in Partial Prerender). Live signed-out check-in page verified. Live signed-in sync pending owner migration + account test.
+
 ## 2026-12-16 — Progress summary (local) `[Phase 3 dashboard]`
 
 ### Added

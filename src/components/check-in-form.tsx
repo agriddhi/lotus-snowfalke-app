@@ -16,14 +16,29 @@ import {
   type MoodId,
 } from "@/lib/check-in";
 
+type CheckInFormProps = {
+  /** Cloud copies (signed-in server load); merged over local by date. */
+  syncedEntries?: DailyCheckIn[];
+  /** When present, saves also sync to the signed-in account (server action). */
+  onSyncSave?: (entry: DailyCheckIn) => Promise<void>;
+  onSyncDelete?: (date: string) => Promise<void>;
+  syncLabel?: string;
+};
+
 /**
- * Daily check-in — local-device slice (Phase 3 first increment).
- * Saves only to this browser's localStorage under a versioned key.
- * No account, sync, sharing, points, or notifications in this milestone;
- * the page copy says so plainly. Delete removes today's entry only
- * (with confirmation); past entries remain listed on this device.
+ * Daily check-in — local-first with optional account sync.
+ * Always saves to this browser's localStorage under a versioned key.
+ * When signed in (props supplied by the server page), the same entry
+ * also syncs privately to Supabase; a sync failure never loses the
+ * on-device save and is reported honestly. No sharing or points here.
+ * Delete removes today's entry only (with confirmation).
  */
-export function CheckInForm() {
+export function CheckInForm({
+  syncedEntries = [],
+  onSyncSave,
+  onSyncDelete,
+  syncLabel,
+}: CheckInFormProps = {}) {
   const [entries, setEntries] = useState<CheckInEntries>({});
   const [loaded, setLoaded] = useState(false);
   const [mood, setMood] = useState<MoodId | null>(null);
@@ -52,8 +67,19 @@ export function CheckInForm() {
         setToday(key);
         const stored = window.localStorage.getItem(CHECK_IN_STORAGE_KEY);
         const parsed = parseCheckIns(stored);
-        setEntries(parsed);
-        const todays = parsed[key];
+        // Cloud copies win per-date over the local cache.
+        const merged: CheckInEntries = { ...parsed };
+        for (const entry of syncedEntries) merged[entry.date] = entry;
+        setEntries(merged);
+        try {
+          window.localStorage.setItem(
+            CHECK_IN_STORAGE_KEY,
+            serializeCheckIns(merged),
+          );
+        } catch {
+          /* cache write is best-effort */
+        }
+        const todays = merged[key];
         if (todays) {
           setMood(todays.mood);
           setEnergy(todays.energy);
@@ -69,6 +95,7 @@ export function CheckInForm() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; syncedEntries is the initial server-passed cloud snapshot
   }, []);
 
   function persist(next: CheckInEntries) {
@@ -80,7 +107,7 @@ export function CheckInForm() {
     }
   }
 
-  function handleSave(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!today) return;
     const draft = { mood, energy, kindStep, note };
@@ -92,14 +119,28 @@ export function CheckInForm() {
     }
     const saved = buildDailyCheckIn(today, draft);
     persist({ ...entries, [today]: saved });
-    setError(null);
     setConfirmDelete(false);
     setEditing(false);
+    if (onSyncSave) {
+      try {
+        await onSyncSave(saved);
+        setError(null);
+        setStatus("Saved on this device and synced to your account ♡");
+      } catch {
+        setError(
+          "Saved on this device, but account sync failed. Check your connection, then save again to retry sync.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
+    setError(null);
     setStatus("Saved on this device for today ♡");
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!today) return;
+    const dateToDelete = today;
     const next = { ...entries };
     delete next[today];
     persist(next);
@@ -109,6 +150,19 @@ export function CheckInForm() {
     setNote("");
     setConfirmDelete(false);
     setEditing(true);
+    if (onSyncDelete) {
+      try {
+        await onSyncDelete(dateToDelete);
+        setError(null);
+        setStatus("Today's check-in deleted on this device and from your account.");
+      } catch {
+        setError(
+          "Deleted on this device, but account delete failed. Sign in and try deleting again.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
     setError(null);
     setStatus("Today's check-in deleted from this device.");
   }
@@ -116,6 +170,7 @@ export function CheckInForm() {
   return (
     <div className="panel">
       <h2>Today&apos;s check-in</h2>
+      {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
       {!loaded ? (
         <p role="status" aria-live="polite">
           Loading your check-in…
@@ -132,6 +187,11 @@ export function CheckInForm() {
           </p>
           {todayEntry.kindStep ? <p>Kind next step: {todayEntry.kindStep}</p> : null}
           {todayEntry.note ? <p>{todayEntry.note}</p> : null}
+          {error ? (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          ) : null}
           {status ? <p className="success-message" role="status">{status}</p> : null}
           <div className="inline-actions">
             <button type="button" onClick={() => { setEditing(true); setStatus(null); }}>
