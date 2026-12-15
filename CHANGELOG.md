@@ -2,6 +2,14 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-16 — Signup password-length feedback `[auth UX fix]`
+
+### Fixed
+- Signup with a <6-character password failed with only a generic message. Form now validates length before calling Supabase, hints the requirement, and maps the provider length error specifically; other errors stay generic (no enumeration leak).
+
+### Verification `[actual results]`
+- Auth tests **8 passed** (2 new). Full `npm.cmd run check`: lint + typecheck clean, **26 files / 167 tests**, build **13 routes**. Live signup page verified with hint. Project auth probe (read-only, no values printed): settings 200 with key, email confirmation on.
+
 ## 2026-12-16 — Journal cloud sync increment 2 `[migration + service + adapter + wiring]`
 
 ### Added

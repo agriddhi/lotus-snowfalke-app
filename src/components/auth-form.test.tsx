@@ -110,6 +110,35 @@ describe("AuthForm", () => {
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
+  it("sign-up rejects a short password locally without calling Supabase", async () => {
+    configureEnv();
+    render(<AuthForm mode="signup" />);
+    fillCredentials();
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "abc" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("at least 6 characters");
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it("sign-up surfaces the provider password-length message specifically", async () => {
+    configureEnv();
+    mocks.signUp.mockResolvedValue({
+      data: { session: null },
+      error: { message: "Password should be at least 6 characters" },
+    });
+    render(<AuthForm mode="signup" />);
+    fillCredentials();
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("at least 6 characters");
+    expect(alert.textContent).not.toContain("Could not create account");
+  });
+
   it("sign-up with session navigates to settings", async () => {
     configureEnv();
     mocks.signUp.mockResolvedValue({

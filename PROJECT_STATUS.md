@@ -64,6 +64,14 @@
 
 Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs both Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation for check-ins and journal; then build habits cloud persistence increment 3. Historical Phase 0 review items above remain pending where not separately approved.
 
+## Signup password-length feedback checkpoint — 2026-12-16
+
+- **Product-owner report:** account creation failed with only the generic message. Diagnosis from screenshot + read-only auth-settings probe (no values printed): password field held 3 characters; Supabase requires ≥6 by default and the form hid that reason. Project/key pair itself verified healthy (auth health/settings 200 with key; email confirmation **on**).
+- **Fix:** signup now validates length client-side before any network call, hints "Use at least 6 characters" under the field, sets `minLength`, and maps the provider's password-length error to that specific safe message. All other provider errors remain generic (no account-enumeration leak; existing sanitization tests unchanged).
+- **Verification `[actual]`:** auth tests **8 passed** (2 new: short-password local rejection without calling Supabase; provider length-message mapping); full `npm.cmd run check` passed `[lint + typecheck clean; 26 files / 167 tests; build 13 routes]`. Live `/auth/signup` verified serving the hint. Actual account creation remains the product owner's next test (use 6+ characters; then confirm email from inbox/spam since confirmation is on).
+
+---
+
 ## Journal cloud sync increment 2 checkpoint — 2026-12-16
 
 - **Branch:** `visual-home-refresh`; previous checkpoint `25d4138`.

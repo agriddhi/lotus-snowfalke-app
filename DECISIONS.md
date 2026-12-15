@@ -132,6 +132,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-041 | Journal server persistence | Increment 2 of D-040 pattern: `journal_entries` migration (owner-only RLS, text checks, server timestamps) + provider-independent service (verified ownership, unknown-input validation, no content in errors) + adapter (no raw provider messages). Wiring local-first with cloud merge-over-cache and server-returned row replacement on sync; signed-out/unconfigured stays labeled local. Shared verified-user helper extracted; check-in page refactored onto it without behavior change | Confirmed scope; verified `[165 tests + env-present build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-040; habits + pet cloud follow next |
 
+## Signup password feedback checkpoint `[2026-12-16; verified]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-042 | Auth error specificity | Password-length failures are safe to explain specifically (no account-existence leak): client-side ≥6 check on signup + visible hint + mapped provider length message. Every other auth error stays generic per D-032 anti-enumeration design | Confirmed scope; verified `[167 tests + live signup hint]` | Triggered by product-owner screenshot showing a 3-character password rejected generically; project/key pair separately probe-verified healthy (200s, confirmation on) |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

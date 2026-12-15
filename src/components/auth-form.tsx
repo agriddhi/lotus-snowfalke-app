@@ -40,6 +40,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
     setError(null);
     setStatus(null);
+    if (mode === "signup" && password.length < 6) {
+      setError("Password needs at least 6 characters. Use a longer one and try again.");
+      return;
+    }
     setSaving(true);
 
     try {
@@ -67,7 +71,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       });
 
       if (signUpError) {
-        setError("Could not create account. Check your details or try again.");
+        setError(
+          signUpError.message.includes("Password should be at least 6")
+            ? "Password needs at least 6 characters. Use a longer one and try again."
+            : "Could not create account. Check your details or try again.",
+        );
         return;
       }
 
@@ -125,10 +133,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
+          minLength={isLogin ? undefined : 6}
           disabled={saving}
         />
         <p className="motion-note">
           Passwords are handled by Supabase Auth; this app never stores them.
+          {!isLogin ? " Use at least 6 characters." : ""}
         </p>
       </div>
 
