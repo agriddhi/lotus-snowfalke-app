@@ -62,7 +62,7 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then Milestone 3 Home dashboard widgets from real local/cloud data (M1/M2 visual tweaks folded in from owner review). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then Milestone 4 feature-page polish to the reference boards (M1/M2/M3 visual tweaks folded in from owner review). Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
@@ -80,6 +80,18 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 - **Wiring:** signed-in check-in save (+10/day), journal create (+5/entry), habit tick (+5/habit/day, untick never revokes), pet interact/treat (+2/day each) award best-effort after their cloud saves; Progress now Partial Prerender with Points & Badges panel (balance chip, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt). Feature privacy copy updated from “no points yet” to accurate signed-in earning.
 - **Verification `[actual]`:** targeted backend **3 files / 18 passed** after fixing SQL OUT-param ambiguity (qualified ledger columns), badge-list RPC returning jsonb + `array_append`, and two test/type issues (lint warning cleaned); full `npm.cmd run check` passed `[lint + typecheck clean; 36 files / 221 tests; build 13 routes, progress ◐]`. Live port-3001 signed-out Progress points panel verified. Signed-in earning + migration application remain product-owner tests.
 - **Next:** Product owner runs all five Phase 3 migrations and tests signed-in earning + badge unlock + second-account isolation; then points spending (pet accessories via atomic spend RPC) increment 6, then reminders + account export/deletion evaluation. M1 theme review still pending before Milestone 2 layout work.
+
+---
+
+## Milestone 3 (onboarding + auth) checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `e376614` (M2 shell).
+- **Welcome:** `/` is now a full welcome screen (no longer a redirect): owner logo, “Lotus”, tagline *Heal. Grow. Connect.*, Get Started → signup, Log In, honest no-account-needed path into Lotus. Layered time-of-day scenery behind (morning/day/dusk/night bands), theme-aware via M1 tokens. **No social-login buttons** — no external providers are configured.
+- **Signup:** username (validated with the canonical username rules; passed as Supabase auth metadata so Settings pre-fills profile creation on first sign-in), email, password + confirm, visibility toggle, client-side validation (email format, username rules, ≥6 password, match, terms acknowledgement linking to new draft Terms/Privacy pages), mapped password-length error, generic errors otherwise (anti-enumeration preserved), success state links into onboarding.
+- **Login:** email + password with visibility toggle, **Forgot password** flow (generic anti-enumeration confirmation; reset emails redirect to new `/auth/reset`), sign-up link retained. Reset page establishes the recovery session from the email link, validates new/confirm, updates via Supabase, and guides expired-link cases honestly.
+- **Onboarding (`/onboarding`, skippable):** 6 steps — display name (local, used in header greeting), avatar choice (emoji presets, adopted by header Avatar), theme (real provider switching), pet name (real pet store), interests (device-only chips), summary + Enter Lotus. Progress bar, Back/Skip/Continue, no sensitive questions. Preferences in versioned safe localStorage (`lotus-onboarding-v1`).
+- **Verification `[actual]`:** targeted onboarding/auth/welcome/ui/header tests **5 files / 23 passed** after fixing two test-query issues (ambiguous password label, duplicate status role — static hint role removed); full `npm.cmd run check` passed with true exit 0 `[lint clean (one setState-in-effect lint error fixed via lazy init); typecheck clean; 46 files / 262 tests; build 21 routes incl. /onboarding /terms /privacy /auth/reset]`. Live port-3001 probes verified welcome, signup fields, forgot link, reset page, onboarding shell, legal drafts. Real email sending/confirmation + reset completion remain product-owner live tests (Supabase mail settings).
+- **Next:** Milestone 4 feature-page polish to the reference boards; owner dashboard steps (Vercel envs incl. service-role, 6 migrations, 2-account live pass) still pending and independent.
 
 ---
 

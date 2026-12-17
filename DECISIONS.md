@@ -192,6 +192,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-051 | Shell + navigation (M2) | Desktop persistent sidebar (brand, route-aware Lotus/Snowflake switcher, 11 icon sections, profile + real points + collapse-to-icon-rail at bottom) and separate mobile bottom bar (Home, Journal, quick-add sheet, Habits, More sheet incl. Snowflake Explore) — sidebar never squeezed into mobile. Header gains greeting/date/breadcrumb, honest notifications menu, and a server-derived points pill (sign-in prompt signed-out; never invented). Goals/Wellness/Budget are honest Phase 6 reserved pages (real routes, no dead buttons); Rewards is a real page reusing the extracted PointsPanel; Snowflake preview lives inside the shell. This supersedes the earlier no-Snowflake-link navigation expectation/test per product-owner M2 instruction | Confirmed scope (product-owner Milestone 2 instruction); verified `[253 tests + build 17 routes + live shell probes]`; visual approval pending owner review | Preserves D-044 design system + all feature handlers/data; M1 review can still request tweaks during M3 |
 
+## Milestone 3 onboarding/auth checkpoint `[2026-12-17; verified build + live, mail delivery pending owner test]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-053 | Welcome + auth + onboarding (M3) | Root becomes themed welcome (logo/tagline/Get Started/Log In/no-account path, time-of-day scenery, no social buttons since no providers configured). Signup collects validated username into Supabase metadata (Settings profile create prefills from it after first sign-in — canonical username rules remain server truth), confirm password, visibility toggle, terms/privacy acknowledgement against new draft legal pages. Login gains anti-enumeration forgot-password + `/auth/reset` completion via recovery session. Onboarding is a skippable 6-step device-only prefs flow (display name → header greeting, avatar → header Avatar, real theme switching, real pet naming, interests) with no sensitive questions | Confirmed scope (product-owner Milestone 3 instruction); verified `[262 tests + build 21 routes + live pages]`; real signup/confirm/reset mail flow pending owner live test | Preserves D-032/D-042 auth security (generic errors except safe length guidance); display name/avatar/interests are device-local by design — cloud profile still has no display_name column |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

@@ -19,6 +19,7 @@ import {
   updateOwnProfile,
 } from "@/lib/accounts/profile-service";
 import { createSupabaseProfileRepository } from "@/lib/accounts/supabase-profile-repository";
+import { validateUsername } from "@/lib/accounts/username";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedUser } from "@/lib/supabase/verified-user";
@@ -280,6 +281,31 @@ async function AccountSection() {
         }
       }
 
+      // Prefill the create form from the username chosen at signup
+      // (auth metadata) when no profile row exists yet.
+      const metadataUsername =
+        typeof user.user_metadata?.username === "string"
+          ? user.user_metadata.username
+          : null;
+      const metadataValidation = metadataUsername
+        ? validateUsername(metadataUsername)
+        : null;
+      const initialProfileValues = existingProfile
+        ? {
+            username: existingProfile.username,
+            journalPrivate: existingProfile.journalPrivate,
+            checkInsPrivate: existingProfile.checkInsPrivate,
+            healthDataOptIn: existingProfile.healthDataOptIn,
+            sensitiveModulesEnabled: existingProfile.sensitiveModulesEnabled,
+            remindersEnabled: existingProfile.remindersEnabled,
+          }
+        : metadataValidation?.ok
+          ? {
+              username: metadataValidation.username,
+              ...PRIVATE_PROFILE_DEFAULTS,
+            }
+          : undefined;
+
       accountSection = loadFailed ? (
         <ErrorState
           title="Profile unavailable"
@@ -293,19 +319,7 @@ async function AccountSection() {
             database row-level security. No public sharing in this milestone.
           </p>
           <ProfileForm
-            initialValues={
-              existingProfile
-                ? {
-                    username: existingProfile.username,
-                    journalPrivate: existingProfile.journalPrivate,
-                    checkInsPrivate: existingProfile.checkInsPrivate,
-                    healthDataOptIn: existingProfile.healthDataOptIn,
-                    sensitiveModulesEnabled:
-                      existingProfile.sensitiveModulesEnabled,
-                    remindersEnabled: existingProfile.remindersEnabled,
-                  }
-                : undefined
-            }
+            initialValues={initialProfileValues}
             onSave={saveProfile}
             submitLabel={existingProfile ? "Save profile" : "Create profile"}
           />

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -51,9 +52,23 @@ function fillCredentials() {
   fireEvent.change(screen.getByLabelText(/email/i), {
     target: { value: "tester@example.com" },
   });
-  fireEvent.change(screen.getByLabelText(/password/i), {
+  fireEvent.change(screen.getByLabelText(/^password$/i), {
     target: { value: "correct horse battery staple" },
   });
+  const confirm = screen.queryByLabelText(/confirm password/i);
+  if (confirm) {
+    fireEvent.change(confirm, {
+      target: { value: "correct horse battery staple" },
+    });
+  }
+  const username = screen.queryByLabelText(/username/i);
+  if (username) {
+    fireEvent.change(username, { target: { value: "tester_07" } });
+  }
+  const agree = screen.queryByLabelText(/agree/i);
+  if (agree) {
+    fireEvent.click(agree);
+  }
 }
 
 describe("AuthForm", () => {
@@ -106,7 +121,7 @@ describe("AuthForm", () => {
 
     const status = await screen.findByRole("status");
     expect(status.textContent).toContain("check your inbox");
-    expect((screen.getByLabelText(/password/i) as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText(/^password$/i) as HTMLInputElement).value).toBe("");
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
@@ -114,7 +129,10 @@ describe("AuthForm", () => {
     configureEnv();
     render(<AuthForm mode="signup" />);
     fillCredentials();
-    fireEvent.change(screen.getByLabelText(/password/i), {
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "abc" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: "abc" },
     });
     fireEvent.click(screen.getByRole("button", { name: /create account/i }));
@@ -139,6 +157,65 @@ describe("AuthForm", () => {
     expect(alert.textContent).not.toContain("Could not create account");
   });
 
+  it("sign-up rejects mismatched confirmation without calling Supabase", async () => {
+    configureEnv();
+    render(<AuthForm mode="signup" />);
+    fillCredentials();
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: "something else entirely" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("do not match");
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it("sign-up validates reserved usernames locally", async () => {
+    configureEnv();
+    render(<AuthForm mode="signup" />);
+    fillCredentials();
+    fireEvent.change(screen.getByLabelText(/username/i), {
+      target: { value: "admin" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("reserved");
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it("password visibility toggle switches input type", async () => {
+    configureEnv();
+    render(<AuthForm mode="login" />);
+    const input = screen.getByLabelText(/^password$/i) as HTMLInputElement;
+    expect(input.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: /show password/i }));
+    await waitFor(() => expect(input.type).toBe("text"));
+    fireEvent.click(screen.getByRole("button", { name: /hide password/i }));
+    await waitFor(() => expect(input.type).toBe("password"));
+  });
+
+  it("forgot-password sends a generic reset email request", async () => {
+    configureEnv();
+    mocks.resetPasswordForEmail.mockResolvedValue({ error: null });
+    render(<AuthForm mode="login" />);
+    fireEvent.change(screen.getByLabelText(/email/i), {
+      target: { value: "tester@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /forgot password/i }));
+    fireEvent.click(screen.getByRole("button", { name: /send reset email/i }));
+
+    await waitFor(() =>
+      expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith(
+        "tester@example.com",
+        expect.objectContaining({
+          redirectTo: expect.stringContaining("/auth/reset"),
+        }),
+      ),
+    );
+    const status = await screen.findByRole("status");
+    expect(status.textContent).toContain("reset link is on its way");
+  });
+
   it("sign-up with session navigates to settings", async () => {
     configureEnv();
     mocks.signUp.mockResolvedValue({
@@ -150,6 +227,11 @@ describe("AuthForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /create account/i }));
 
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/lotus/settings"));
+    expect(mocks.signUp).toHaveBeenCalledWith({
+      email: "tester@example.com",
+      password: "correct horse battery staple",
+      options: { data: { username: "tester_07" } },
+    });
   });
 });
 

@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Milestone 3 onboarding + authentication experience
+
+### Added / Changed
+- Root `/` is now a themed welcome screen (owner logo, tagline, Get Started / Log In, no-account path) over the layered time-of-day scenery — no fake social-login buttons (none configured).
+- Signup: username (canonical validation, carried in auth metadata to prefill Settings profile), confirm password, visibility toggle, full client validation, terms/privacy acknowledgement (new draft `/terms` + `/privacy` pages, legal review pending), onboarding link on success.
+- Login: visibility toggle + Forgot-password flow with anti-enumeration confirmation; new `/auth/reset` page completes resets via Supabase recovery session.
+- Onboarding (`/onboarding`, skippable): display name, avatar choice (adopted by header), real theme switching, pet naming (real pet store), interests — device-only prefs, progress steps, Enter Lotus.
+
+### Verification `[actual results]`
+- Targeted: 5 files / 23 passed. Full `npm.cmd run check`: lint + typecheck clean, **46 files / 262 tests**, build **21 routes** (exit 0). Live welcome/signup/login/reset/onboarding/legal pages verified. Real mail delivery = owner live test.
+
 ## 2026-12-17 — Milestone 2 application shell + navigation
 
 ### Changed

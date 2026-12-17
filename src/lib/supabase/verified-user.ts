@@ -6,7 +6,12 @@ import { createSupabaseServerClient } from "./server";
  * unconfigured. The session cookie gates the lookup; getUser() verifies
  * it against Supabase Auth server-side.
  */
-export async function getVerifiedUser(): Promise<{ id: string; email: string | null } | null> {
+export async function getVerifiedUser(): Promise<{
+  id: string;
+  email: string | null;
+  /** Username chosen at signup (auth metadata), unvalidated raw string. */
+  metadataUsername: string | null;
+} | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSupabaseServerClient().catch(() => null);
   if (!supabase) return null;
@@ -19,7 +24,11 @@ export async function getVerifiedUser(): Promise<{ id: string; email: string | n
     error,
   } = await supabase.auth.getUser();
   if (error || !user) return null;
-  return { id: user.id, email: user.email ?? null };
+  const metadataUsername =
+    typeof user.user_metadata?.username === "string"
+      ? user.user_metadata.username
+      : null;
+  return { id: user.id, email: user.email ?? null, metadataUsername };
 }
 
 export async function getVerifiedUserId(): Promise<string | null> {

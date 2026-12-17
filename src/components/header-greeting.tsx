@@ -4,6 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LOTUS_SECTIONS } from "@/lib/navigation";
+import {
+  ONBOARDING_STORAGE_KEY,
+  parseOnboardingPrefs,
+} from "@/lib/onboarding";
 
 function titleForPath(pathname: string | null): string {
   if (!pathname) return "Home";
@@ -32,11 +36,20 @@ export function HeaderGreeting() {
     greeting: "Welcome",
     date: "",
   });
+  const [displayName, setDisplayName] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      try {
+        setDisplayName(
+          parseOnboardingPrefs(window.localStorage.getItem(ONBOARDING_STORAGE_KEY))
+            .displayName,
+        );
+      } catch {
+        setDisplayName("");
+      }
       const now = new Date();
       setNowLabel({
         greeting: greetingForHour(now.getHours()),
@@ -58,7 +71,8 @@ export function HeaderGreeting() {
   return (
     <div className="header-greeting">
       <p className="header-greeting-title">
-        {nowLabel.greeting} <span aria-hidden="true">♡</span>
+        {nowLabel.greeting}
+        {displayName ? `, ${displayName}` : ""} <span aria-hidden="true">♡</span>
       </p>
       <p className="header-crumb">
         {space}

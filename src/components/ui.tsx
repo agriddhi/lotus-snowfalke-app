@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import {
+  ONBOARDING_STORAGE_KEY,
+  parseOnboardingPrefs,
+} from "@/lib/onboarding";
 
 /**
  * Shared visual primitives (Milestone 1 design system).
@@ -51,6 +55,26 @@ export function Avatar({
   initial?: string;
   size?: number;
 }) {
+  const [storedAvatar, setStoredAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        setStoredAvatar(
+          parseOnboardingPrefs(window.localStorage.getItem(ONBOARDING_STORAGE_KEY))
+            .avatar,
+        );
+      } catch {
+        setStoredAvatar(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <Link
       href="/lotus/settings"
@@ -61,6 +85,10 @@ export function Avatar({
     >
       {initial ? (
         <span aria-hidden="true">{initial}</span>
+      ) : storedAvatar ? (
+        <span aria-hidden="true" style={{ fontSize: Math.round(size * 0.55) }}>
+          {storedAvatar}
+        </span>
       ) : (
         <LotusMark size={Math.round(size * 0.62)} />
       )}
