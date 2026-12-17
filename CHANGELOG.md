@@ -2,6 +2,15 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Account data export + deletion `[Settings]`
+
+### Added
+- “Download my data (JSON)”: device stores + (signed-in) full cloud export via verified server action; device-only fallback on cloud failure.
+- Account deletion: type-DELETE modal → verified server action → Supabase Admin deleteUser (cascades all rows), gated on server-only `SUPABASE_SERVICE_ROLE_KEY` with an honest not-configured state; local stores cleared + sign-out on success. Core deleter logic unit-tested (auth + sanitized errors).
+
+### Verification `[actual results]`
+- Delete-core tests: 3 passed. Full `npm.cmd run check`: lint + typecheck clean, **42 files / 248 tests**, build **13 routes**. Live signed-out Settings verified. Live export/delete pending owner env (incl. service-role key) + account tests.
+
 ## 2026-12-17 — Check-in reminders (local preferences + browser notifications)
 
 ### Added

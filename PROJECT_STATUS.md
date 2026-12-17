@@ -62,7 +62,7 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; account export/deletion evaluation is next (export first; auth-identity deletion needs a server-only service-role design — not faked). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; Lotus MVP gate evidence is next (owner: Vercel env incl. service-role key for deletion, 6 migrations, 2-account live pass), then M1 theme review → Milestone 2. Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
@@ -80,6 +80,16 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 - **Wiring:** signed-in check-in save (+10/day), journal create (+5/entry), habit tick (+5/habit/day, untick never revokes), pet interact/treat (+2/day each) award best-effort after their cloud saves; Progress now Partial Prerender with Points & Badges panel (balance chip, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt). Feature privacy copy updated from “no points yet” to accurate signed-in earning.
 - **Verification `[actual]`:** targeted backend **3 files / 18 passed** after fixing SQL OUT-param ambiguity (qualified ledger columns), badge-list RPC returning jsonb + `array_append`, and two test/type issues (lint warning cleaned); full `npm.cmd run check` passed `[lint + typecheck clean; 36 files / 221 tests; build 13 routes, progress ◐]`. Live port-3001 signed-out Progress points panel verified. Signed-in earning + migration application remain product-owner tests.
 - **Next:** Product owner runs all five Phase 3 migrations and tests signed-in earning + badge unlock + second-account isolation; then points spending (pet accessories via atomic spend RPC) increment 6, then reminders + account export/deletion evaluation. M1 theme review still pending before Milestone 2 layout work.
+
+---
+
+## Account export + deletion checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `97ee992` (reminders).
+- **Export (working now):** signed-in Settings → “Download my data (JSON)” downloads one file combining this device's stores (check-ins, journal, habits, pet, reminders, preferences) with the account's cloud records via a verified server action (profile, check-ins ≤366, journal ≤366, habits ≤366, pet, full points ledger ≤1000 + balance, badges, accessories). Cloud failure keeps a device-only fallback download with an honest message; nothing is deleted by exporting.
+- **Deletion (implemented, gated):** type-DELETE confirmation modal → verified-session server action → `deleteOwnAccount` core (unit-tested: auth required, sanitized errors) → server-only Supabase Admin `deleteUser` (cascades every owned row incl. ledger/badges/accessories), then local stores cleared + sign-out + redirect. **Requires `SUPABASE_SERVICE_ROLE_KEY` (server-only env, documented in `.env.example`, never `NEXT_PUBLIC_`)** — without it the UI shows an honest not-configured state and no delete button pretends to work. Signed-in live deletion remains a product-owner test once that key + migrations exist; agent created no test account.
+- **Verification `[actual]`:** delete-core tests **3 passed**; full `npm.cmd run check` passed `[lint + typecheck clean; 42 files / 248 tests; build 13 routes]` (one TS deleter-signature fix en route). Live port-3001 signed-out Settings verified (reminders + sign-in-required intact; export/delete controls live in the signed-in profile section).
+- **Next:** Product-owner live pass — Vercel env (public + service-role for deletion), 6 migrations, 2-account sync/earn/spend/export/delete tests — constitutes the Lotus MVP gate evidence; then M1 theme review → Milestone 2 layout, or Snowflake planning per owner direction.
 
 ---
 

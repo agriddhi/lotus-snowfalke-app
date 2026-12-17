@@ -180,6 +180,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-049 | Reminders (local) | Phase 3 item 10 as honest local slice: device-only preferences (versioned safe storage), explicit permission request, scheduling only while app/tab is open (SW registration → Notification fallback), daily re-arm. Closed-app/server push (VAPID + subscriptions + server scheduler) is a separate future increment with cost/privacy review — never implied by this slice | Confirmed scope; verified `[245 tests + build + live settings]`; firing pending owner browser test | Preserves D-009 privacy-by-default; no reminder data leaves the device |
 
+## Account export/deletion checkpoint `[2026-12-17; verified build, live pending owner env]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-050 | Export + account deletion | Export: one JSON combining device stores + verified cloud records (profile, check-ins, journal, habits, pet, full ledger ≤1000, badges, accessories); cloud failure falls back to device-only with honest message. Deletion: true auth-identity deletion via server-only service-role Admin API (cascades all owned rows incl. append-only ledger — row-wise deletion would resurrect balance, so identity deletion is the only correct path), gated behind `SUPABASE_SERVICE_ROLE_KEY` + type-DELETE modal; unconfigured deployments show an honest unavailable state instead of a fake button. Service key is server-only env, never NEXT_PUBLIC_, never logged | Confirmed scope; verified `[248 tests + build + live settings]`; live export/delete pending owner env + account test | Preserves D-009/D-040; deletion requires explicit typed confirmation + verified session, local stores cleared client-side after success |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

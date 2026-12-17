@@ -2,6 +2,7 @@ import type { User } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AccountDataControls } from "@/components/account-data-controls";
 import { LocalDataControls } from "@/components/local-data-controls";
 import { ReminderSettings } from "@/components/reminder-settings";
 import { ProfileForm, type ProfileFormValues } from "@/components/profile-form";
@@ -20,6 +21,19 @@ import {
 import { createSupabaseProfileRepository } from "@/lib/accounts/supabase-profile-repository";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
+import { deleteOwnAccount, DeleteAccountAuthorizationError } from "@/lib/accounts/delete-account";
+import { deleteAuthUserAsAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { listOwnCheckIns } from "@/lib/check-ins/check-in-service";
+import { createSupabaseCheckInRepository } from "@/lib/check-ins/supabase-check-in-repository";
+import { listOwnJournalEntries } from "@/lib/journal-entries/journal-service";
+import { createSupabaseJournalRepository } from "@/lib/journal-entries/supabase-journal-repository";
+import { listOwnHabits } from "@/lib/habits-cloud/habit-service";
+import { createSupabaseHabitRepository } from "@/lib/habits-cloud/supabase-habit-repository";
+import { getOwnPet, PetNotFoundError } from "@/lib/pets/pet-service";
+import { createSupabasePetRepository } from "@/lib/pets/supabase-pet-repository";
+import { createSupabasePointsRepository } from "@/lib/points/supabase-points-repository";
+import { createSupabaseAccessoryRepository } from "@/lib/accessories/supabase-accessory-repository";
 
 async function saveProfile(values: ProfileFormValues) {
   "use server";
@@ -89,6 +103,107 @@ async function saveProfile(values: ProfileFormValues) {
 
   revalidatePath("/lotus/settings");
   revalidatePath("/lotus");
+}
+
+/**
+ * Export the verified caller's synced data as one JSON-ready object.
+ * Discriminated return (no throws) so production server-action error
+ * redaction cannot hide the reason; messages carry no data content.
+ */
+async function exportOwnDataAction() {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) {
+    return { ok: false as const, message: "Sign in required to export account data." };
+  }
+  const supabase = await createSupabaseServerClient().catch(() => null);
+  if (!supabase) {
+    return { ok: false as const, message: "Account export is unavailable right now." };
+  }
+  try {
+    const profileRepository = createSupabaseProfileRepository(supabase);
+    let profile = null;
+    try {
+      profile = await getOwnProfile(user.id, profileRepository);
+    } catch (error) {
+      if (!(error instanceof ProfileNotFoundError)) throw error;
+    }
+    const checkIns = await listOwnCheckIns(
+      user.id,
+      createSupabaseCheckInRepository(supabase),
+      366,
+    );
+    const journalEntries = await listOwnJournalEntries(
+      user.id,
+      createSupabaseJournalRepository(supabase),
+      366,
+    );
+    const habits = await listOwnHabits(
+      user.id,
+      createSupabaseHabitRepository(supabase),
+      366,
+    );
+    let pet = null;
+    try {
+      pet = await getOwnPet(user.id, createSupabasePetRepository(supabase));
+    } catch (error) {
+      if (!(error instanceof PetNotFoundError)) throw error;
+    }
+    const pointsRepository = createSupabasePointsRepository(supabase);
+    const [balance, ledger, badges] = await Promise.all([
+      pointsRepository.getBalanceOwn(user.id),
+      pointsRepository.listOwn(user.id, 1000),
+      pointsRepository.listBadgesOwn(user.id),
+    ]);
+    const accessories = await createSupabaseAccessoryRepository(supabase).listOwnedOwn(
+      user.id,
+    );
+    return {
+      ok: true as const,
+      exportedAt: new Date().toISOString(),
+      cloud: { profile, checkIns, journalEntries, habits, pet, points: { balance, ledger }, badges, accessories },
+    };
+  } catch {
+    return {
+      ok: false as const,
+      message: "Could not export your account data right now. Nothing was changed.",
+    };
+  }
+}
+
+/**
+ * Delete the verified caller's auth identity (cascades all rows).
+ * Requires the server-only service-role key; without it, returns an
+ * honest not-configured result. Identity comes from the verified
+ * session only — never from client input.
+ */
+async function deleteOwnAccountAction() {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) {
+    return { ok: false as const, message: "Sign in required to delete your account." };
+  }
+  if (!isSupabaseAdminConfigured()) {
+    return {
+      ok: false as const,
+      message:
+        "Account deletion isn't configured on this deployment yet (server key missing). You can export your data above; contact the app owner to delete your account.",
+    };
+  }
+  try {
+    await deleteOwnAccount(user.id, async (id) => {
+      await deleteAuthUserAsAdmin(id);
+    });
+    return { ok: true as const };
+  } catch (error) {
+    if (error instanceof DeleteAccountAuthorizationError) {
+      return { ok: false as const, message: "Sign in required to delete your account." };
+    }
+    return {
+      ok: false as const,
+      message: "Account deletion failed. Nothing was changed — try again.",
+    };
+  }
 }
 
 /**
@@ -195,6 +310,11 @@ async function AccountSection() {
             submitLabel={existingProfile ? "Save profile" : "Create profile"}
           />
           <SignOutButton />
+          <AccountDataControls
+            onExportCloud={exportOwnDataAction}
+            onDeleteAccount={deleteOwnAccountAction}
+            deleteConfigured={isSupabaseAdminConfigured()}
+          />
         </>
       );
     }
