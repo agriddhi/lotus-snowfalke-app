@@ -65,7 +65,7 @@ type PetCompanionProps = {
   onSyncCreate?: (pet: PetState) => Promise<PetState>;
   onSyncRename?: (name: string) => Promise<PetState>;
   onSyncInteract?: (date: string) => Promise<PetState>;
-  onSyncFeed?: () => Promise<PetState>;
+  onSyncFeed?: (date: string) => Promise<PetState>;
   onSyncDelete?: () => Promise<void>;
   syncLabel?: string;
 };
@@ -198,8 +198,8 @@ export function PetCompanion({
     setHeartBurst((value) => value + 1);
     setStatus(`${pet.name} enjoyed that treat ♡`);
     try {
-      if (synced && onSyncFeed) {
-        applySynced(await onSyncFeed());
+      if (synced && onSyncFeed && todayKey) {
+        applySynced(await onSyncFeed(todayKey));
       } else if (onSyncCreate) {
         applySynced(await onSyncCreate(recordFeed(pet)));
       }

@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Points ledger + badges increment 5 `[server-authoritative earning]`
+
+### Added
+- Migration `20261216000004_phase3_points_badges.sql`: append-only ledger (no client writes), 50/day cap, idempotent `award_points` RPC, derived balance RPC, badge definitions + `award_eligible_badges()` from real activity. **Owner action pending: run in Supabase SQL Editor.**
+- Points service/adapter (safe errors, duplicate-proof awards, summary with badge statuses) + PGlite RLS/RPC tests; best-effort award helper wired into signed-in check-in/journal/habit/pet saves.
+- Progress Points & Badges panel: live balance, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 18 passed. Full `npm.cmd run check`: lint + typecheck clean, **36 files / 221 tests**, build **13 routes**. Live signed-out Progress points panel verified. Live earning pending owner migration + account test.
+
 ## 2026-12-17 — Pet cloud sync increment 4 `[migration + RPC counters + wiring]`
 
 ### Added

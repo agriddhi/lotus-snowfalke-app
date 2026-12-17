@@ -40,7 +40,10 @@ type JournalFormProps = {
   /** Cloud copies (signed-in server load); merged over local by id. */
   syncedEntries?: JournalEntry[];
   /** When present, saves also sync privately to the signed-in account. */
-  onSyncCreate?: (draft: { title: string; body: string }) => Promise<JournalEntry>;
+  onSyncCreate?: (
+    draft: { title: string; body: string },
+    referenceDate: string,
+  ) => Promise<JournalEntry>;
   onSyncUpdate?: (
     id: string,
     draft: { title: string; body: string },
@@ -173,7 +176,7 @@ export function JournalForm({
       }
       if (onSyncCreate) {
         try {
-          const saved = await onSyncCreate(draft);
+          const saved = await onSyncCreate(draft, checkInDateKey());
           persist(entries.map((entry) => (entry.id === editingId ? saved : entry)));
           setSyncedIds((ids) => [...ids.filter((id) => id !== editingId), saved.id]);
           setError(null);
@@ -195,7 +198,7 @@ export function JournalForm({
     clearDraft();
     if (onSyncCreate) {
       try {
-        const saved = await onSyncCreate(draft);
+        const saved = await onSyncCreate(draft, checkInDateKey());
         persist([saved, ...entries]);
         setSyncedIds((ids) => [...ids, saved.id]);
         setError(null);

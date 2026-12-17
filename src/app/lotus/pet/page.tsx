@@ -16,6 +16,7 @@ import {
   type SavedPet,
 } from "@/lib/pets/pet-service";
 import { createSupabasePetRepository } from "@/lib/pets/supabase-pet-repository";
+import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedUser } from "@/lib/supabase/verified-user";
@@ -97,6 +98,11 @@ async function interactPetInAccount(date: string) {
   if (!repository) throw new Error("Account sync is unavailable right now.");
   try {
     const saved = await interactOwnPet(user.id, date, repository);
+    await tryAwardPoints(user.id, {
+      reason: "pet_interaction",
+      referenceDate: date,
+      idempotencyKey: `pet:${date}`,
+    });
     revalidatePet();
     return toLocalPet(saved);
   } catch (error) {
@@ -111,7 +117,7 @@ async function interactPetInAccount(date: string) {
   }
 }
 
-async function feedPetInAccount() {
+async function feedPetInAccount(date: string) {
   "use server";
   const user = await getVerifiedUser();
   if (!user) throw new Error("Sign in required to sync your pet to your account.");
@@ -119,6 +125,11 @@ async function feedPetInAccount() {
   if (!repository) throw new Error("Account sync is unavailable right now.");
   try {
     const saved = await feedOwnPet(user.id, repository);
+    await tryAwardPoints(user.id, {
+      reason: "pet_treat",
+      referenceDate: date,
+      idempotencyKey: `treat:${date}`,
+    });
     revalidatePet();
     return toLocalPet(saved);
   } catch (error) {
@@ -266,9 +277,10 @@ export default function PetPage() {
           signed in, name/pets/treats also sync privately to your Supabase
           account with owner-only row-level security (counters increment
           atomically in the database). When signed out (or sync is
-          unavailable), your pet stays only in this browser. Accessories
-          bought with earned points arrive with the later points increment —
-          nothing here can be bought with real money, ever. The cat artwork
+          unavailable), your pet stays only in this browser. You now earn
+          points for pet moments while signed in (see Progress); spending
+          them on accessories comes in the next increment — nothing here
+          can be bought with real money, ever. The cat artwork
           is an original prototype (asset A-007) pending your review.
         </p>
       </section>

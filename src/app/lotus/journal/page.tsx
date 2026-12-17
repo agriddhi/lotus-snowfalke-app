@@ -14,6 +14,7 @@ import {
   type SavedJournalEntry,
 } from "@/lib/journal-entries/journal-service";
 import { createSupabaseJournalRepository } from "@/lib/journal-entries/supabase-journal-repository";
+import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedUser } from "@/lib/supabase/verified-user";
@@ -33,16 +34,25 @@ async function journalRepositoryForUser() {
   return supabase ? createSupabaseJournalRepository(supabase) : null;
 }
 
-async function createJournalInAccount(draft: { title: string; body: string }) {
+async function createJournalInAccount(
+  draft: { title: string; body: string },
+  referenceDate: string,
+) {
   "use server";
   const user = await getVerifiedUser();
   if (!user) {
     throw new Error("Sign in required to sync this entry to your account.");
   }
-  const repository = await journalRepositoryForUser();
-  if (!repository) throw new Error("Account sync is unavailable right now.");
+  const supabase = await createSupabaseServerClient().catch(() => null);
+  if (!supabase) throw new Error("Account sync is unavailable right now.");
+  const repository = createSupabaseJournalRepository(supabase);
   try {
     const saved = await createOwnJournalEntry(user.id, draft, repository);
+    await tryAwardPoints(user.id, {
+      reason: "journal_entry",
+      referenceDate,
+      idempotencyKey: `journal:${saved.id}`,
+    });
     revalidatePath("/lotus/journal");
     revalidatePath("/lotus/progress");
     return toLocalEntry(saved);
@@ -218,8 +228,9 @@ export default function JournalPage() {
           in, they also sync privately to your Supabase account with
           owner-only row-level security — editable or deletable here. When
           signed out (or sync is unavailable), they stay only in this
-          browser. Nothing is shared publicly, analyzed by AI, or awarded
-          points in this milestone. Clearing this site&apos;s browser data
+          browser. Nothing is shared publicly or analyzed by AI.
+          Signed-in saves also earn points once per entry (see Progress) —
+          internal only, never cash. Clearing this site&apos;s browser data
           removes the on-device copies.
         </p>
       </section>

@@ -12,6 +12,7 @@ import {
   saveOwnCheckIn,
 } from "@/lib/check-ins/check-in-service";
 import { createSupabaseCheckInRepository } from "@/lib/check-ins/supabase-check-in-repository";
+import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedUserId } from "@/lib/supabase/verified-user";
@@ -26,6 +27,11 @@ async function saveCheckInToAccount(entry: DailyCheckIn) {
   const repository = createSupabaseCheckInRepository(supabase);
   try {
     await saveOwnCheckIn(userId, entry, repository);
+    await tryAwardPoints(userId, {
+      reason: "daily_checkin",
+      referenceDate: entry.date,
+      idempotencyKey: `checkin:${entry.date}`,
+    });
   } catch (error) {
     if (error instanceof CheckInValidationError) throw new Error(error.message);
     if (error instanceof CheckInAuthorizationError) {
@@ -195,8 +201,9 @@ export default function CheckInPage() {
           in, they also sync privately to your Supabase account with
           owner-only row-level security — one entry per day, editable or
           deletable here. When signed out (or sync is unavailable), they stay
-          only in this browser. Nothing is shared publicly, scored, or used
-          for points in this milestone. Clearing this site&apos;s browser
+          only in this browser. Nothing is shared publicly or scored.
+          Signed-in saves also earn points once per day (see Progress) —
+          internal only, never cash. Clearing this site&apos;s browser
           data removes the on-device copies.
         </p>
       </section>

@@ -15,6 +15,7 @@ import {
   type SavedHabit,
 } from "@/lib/habits-cloud/habit-service";
 import { createSupabaseHabitRepository } from "@/lib/habits-cloud/supabase-habit-repository";
+import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedUser } from "@/lib/supabase/verified-user";
@@ -91,6 +92,13 @@ async function setHabitCompletionInAccount(
   if (!repository) throw new Error("Account sync is unavailable right now.");
   try {
     const saved = await setOwnHabitCompletion(user.id, id, date, completed, repository);
+    if (completed) {
+      await tryAwardPoints(user.id, {
+        reason: "habit_completion",
+        referenceDate: date,
+        idempotencyKey: `habit:${id}:${date}`,
+      });
+    }
     revalidateHabits();
     return toLocalHabit(saved);
   } catch (error) {
@@ -236,8 +244,9 @@ export default function HabitsPage() {
           account with owner-only row-level security — habits you created
           offline sync the first time you tick or rename them while signed
           in. When signed out (or sync is unavailable), they stay only in
-          this browser. Nothing is shared publicly, scored, or awarded
-          points in this milestone. Clearing this site&apos;s browser data
+          this browser. Nothing is shared publicly or scored. Signed-in
+          ticks also earn points once per habit per day (see Progress) —
+          internal only, never cash. Clearing this site&apos;s browser data
           removes the on-device copies.
         </p>
       </section>
