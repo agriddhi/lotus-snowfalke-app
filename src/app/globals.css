@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --color-background: #1b1525;
-  --color-surface: #271f34;
-  --color-surface-raised: #342a43;
-  --color-text: #fff7f2;
-  --color-muted: #d8c9d5;
-  --color-accent: #ffb59a;
-  --color-accent-ink: #1b1525;
-  --color-lilac: #c9b6ff;
-  --color-border: #5a4a68;
-  --color-error: #ffb4ab;
-  --color-success: #b8e3c5;
-  --color-focus: #ffd166;
-  --color-shadow: rgb(0 0 0 / 0.28);
-  --radius-small: 0.5rem;
-  --radius-medium: 1rem;
-  --radius-large: 1.5rem;
+  /* Pixel Kawaii (default) — bright pastel environment (M1 design system).
+     Text/muted/accent pairs are contrast-checked for light surfaces. */
+  color-scheme: light;
+  --color-background: #f7eefc;
+  --color-surface: #fff8fd;
+  --color-surface-raised: #f3e8fb;
+  --color-text: #4a3670;
+  --color-muted: #6f5f92;
+  --color-accent: #7c5cd6;
+  --color-accent-ink: #ffffff;
+  --color-lilac: #6d4fc2;
+  --color-border: #dccdf2;
+  --color-error: #b23a48;
+  --color-success: #2e7d4f;
+  --color-focus: #6d28d9;
+  --color-shadow: rgb(109 79 194 / 0.16);
+  --radius-small: 0.75rem;
+  --radius-medium: 1.25rem;
+  --radius-large: 1.75rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -30,20 +32,24 @@
 }
 
 html[data-theme="minimalist"] {
+  /* Minimalist — warm cream / ivory / sage, intentionally flat (M1). */
   color-scheme: light;
-  --color-background: #f8f6f3;
+  --color-background: #faf9f6;
   --color-surface: #ffffff;
-  --color-surface-raised: #f1eef5;
-  --color-text: #1f2933;
-  --color-muted: #52616b;
-  --color-accent: #4c3a73;
+  --color-surface-raised: #f2efe9;
+  --color-text: #2d2d2d;
+  --color-muted: #6e6a63;
+  --color-accent: #5f7055;
   --color-accent-ink: #ffffff;
-  --color-lilac: #4c3a73;
-  --color-border: #d7d4dd;
+  --color-lilac: #6b5f7a;
+  --color-border: #e6e1dc;
   --color-error: #9b1c1c;
   --color-success: #176b3a;
-  --color-focus: #1d4ed8;
-  --color-shadow: rgb(31 41 51 / 0.12);
+  --color-focus: #4c3a73;
+  --color-shadow: rgb(45 45 45 / 0.08);
+  --radius-small: 0.5rem;
+  --radius-medium: 0.875rem;
+  --radius-large: 1rem;
 }
 
 *,
@@ -1177,5 +1183,550 @@ html[data-effects="off"] .time-of-day {
     padding-right: var(--space-2);
     padding-left: var(--space-2);
     font-size: 0.875rem;
+  }
+}
+
+/* =====================================================================
+   M1 DESIGN SYSTEM (complete-redesign)
+   Shared component structure; per-theme tokens + surfaces above.
+   Pixel = bright pastel, glowing, chunky borders. Minimalist = flat,
+   cream/sage, thin borders. Layout rules above are untouched.
+   ===================================================================== */
+
+/* --- Typography rhythm per theme --- */
+html[data-theme="pixel-kawaii"] h1,
+html[data-theme="pixel-kawaii"] h2 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+html[data-theme="minimalist"] h1 {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* --- Pixel time-of-day washes (light pastel, lavender sparkle dots) --- */
+.time-of-day[data-time="morning"] {
+  background-image:
+    radial-gradient(circle at 18% 22%, rgb(255 181 154 / 0.35), transparent 30%),
+    radial-gradient(circle at 74% 30%, rgb(124 92 214 / 0.22) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 64%, rgb(124 92 214 / 0.18) 1.5px, transparent 2.5px),
+    linear-gradient(135deg, rgb(255 205 230 / 0.5), var(--color-background) 55%, rgb(201 182 255 / 0.35));
+}
+
+.time-of-day[data-time="day"] {
+  background-image:
+    radial-gradient(circle at 78% 18%, rgb(255 214 165 / 0.4), transparent 30%),
+    radial-gradient(circle at 12% 44%, rgb(124 92 214 / 0.16) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 72%, rgb(255 167 195 / 0.25) 1.5px, transparent 2.5px),
+    linear-gradient(145deg, rgb(220 205 255 / 0.45), var(--color-background) 55%, rgb(255 205 230 / 0.35));
+}
+
+.time-of-day[data-time="dusk"] {
+  background-image:
+    radial-gradient(circle at 75% 35%, rgb(255 167 137 / 0.4), transparent 32%),
+    radial-gradient(circle at 16% 28%, rgb(124 92 214 / 0.22) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 86% 78%, rgb(242 167 195 / 0.3) 1.5px, transparent 2.5px),
+    linear-gradient(135deg, rgb(235 200 255 / 0.5), var(--color-background) 58%, rgb(255 196 178 / 0.4));
+}
+
+.time-of-day[data-time="night"] {
+  background-image:
+    radial-gradient(circle at 82% 20%, rgb(201 182 255 / 0.35), transparent 30%),
+    radial-gradient(circle at 10% 24%, rgb(124 92 214 / 0.3) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 28% 62%, rgb(242 167 195 / 0.3) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 58% 16%, rgb(255 205 140 / 0.35) 1.5px, transparent 2.5px),
+    linear-gradient(145deg, rgb(225 210 255 / 0.55), var(--color-background) 58%, rgb(255 214 236 / 0.4));
+}
+
+/* Taller, more present scenery anchored to the viewport bottom. */
+.time-of-day-scenery,
+.scenery {
+  height: min(48vh, 26rem);
+  min-height: 12rem;
+}
+
+/* --- Header + brand --- */
+html[data-theme="pixel-kawaii"] .app-header {
+  background:
+    linear-gradient(90deg, rgb(255 248 253 / 0.92), rgb(243 232 251 / 0.92));
+  backdrop-filter: blur(8px);
+  border-bottom-color: var(--color-border);
+}
+
+html[data-theme="minimalist"] .app-header {
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="pixel-kawaii"] .brand-mark {
+  background: rgb(255 255 255 / 0.75);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0.35rem 0.9rem var(--color-shadow);
+  text-shadow: none;
+}
+
+.brand-name {
+  font-weight: 800;
+}
+
+.brand-snow {
+  color: var(--color-lilac);
+  font-weight: 700;
+}
+
+html[data-theme="minimalist"] .brand-snow {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --- Buttons (shared structure, themed finish) --- */
+.account-link,
+.inline-actions button,
+.local-data-actions button,
+.profile-form button[type="submit"],
+.retry-button {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html[data-theme="pixel-kawaii"] .account-link--primary,
+html[data-theme="pixel-kawaii"] .profile-form button[type="submit"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7c5cd6, #9a6ee0 55%, #f2a7c3);
+  color: #ffffff;
+  box-shadow: 0 0.5rem 1.25rem rgb(124 92 214 / 0.35);
+}
+
+html[data-theme="minimalist"] .account-link--primary,
+html[data-theme="minimalist"] .profile-form button[type="submit"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-radius: var(--radius-small);
+  box-shadow: none;
+}
+
+html[data-theme="minimalist"] .account-link,
+html[data-theme="minimalist"] .inline-actions button,
+html[data-theme="minimalist"] .local-data-actions button,
+html[data-theme="minimalist"] .retry-button {
+  border-radius: var(--radius-small);
+}
+
+.inline-actions button:hover,
+.local-data-actions button:hover,
+.account-link:hover {
+  border-color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="pixel-kawaii"] .inline-actions button:hover,
+  html[data-theme="pixel-kawaii"] .profile-form button[type="submit"]:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* --- Cards & panels --- */
+html[data-theme="pixel-kawaii"] .panel,
+html[data-theme="pixel-kawaii"] .hero-panel,
+html[data-theme="pixel-kawaii"] .empty-state,
+html[data-theme="pixel-kawaii"] .state-panel {
+  border: 2px solid rgb(255 255 255 / 0.95);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.96), rgb(250 240 253 / 0.92));
+  box-shadow:
+    0 0 0 1.5px rgb(220 205 242 / 0.9),
+    0 0.75rem 2rem var(--color-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+html[data-theme="pixel-kawaii"] .card-link {
+  border: 2px solid rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 0 0 1.5px rgb(220 205 242 / 0.85),
+    0 0.6rem 1.6rem var(--color-shadow);
+}
+
+html[data-theme="minimalist"] .panel,
+html[data-theme="minimalist"] .hero-panel,
+html[data-theme="minimalist"] .empty-state,
+html[data-theme="minimalist"] .state-panel,
+html[data-theme="minimalist"] .card-link {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+html[data-theme="minimalist"] .hero-panel {
+  background: var(--color-surface-raised);
+}
+
+html[data-theme="pixel-kawaii"] h1 {
+  background: linear-gradient(92deg, #7c5cd6, #c65b9e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="minimalist"] h1 {
+  background: none;
+  color: var(--color-text);
+}
+
+/* --- Inputs, selects, textareas --- */
+.profile-form-field select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-small);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+html[data-theme="pixel-kawaii"] .profile-form-field input[type="text"],
+html[data-theme="pixel-kawaii"] .profile-form-field textarea,
+html[data-theme="pixel-kawaii"] .profile-form-field select {
+  border-radius: var(--radius-medium);
+  box-shadow: inset 0 2px 6px rgb(124 92 214 / 0.08);
+}
+
+/* --- Segmented control (theme picker today; tabs reuse it later) --- */
+.segmented-control {
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.25rem;
+  background: var(--color-surface-raised);
+}
+
+html[data-theme="pixel-kawaii"] .segmented-control button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7c5cd6, #9a6ee0);
+  color: #ffffff;
+  box-shadow: 0 0.35rem 0.9rem rgb(124 92 214 / 0.35);
+}
+
+html[data-theme="minimalist"] .segmented-control {
+  border-radius: var(--radius-small);
+}
+
+html[data-theme="minimalist"] .segmented-control button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* --- Navigation finishes (layout rules above untouched) --- */
+html[data-theme="pixel-kawaii"] .lotus-nav {
+  border: 2px solid rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow:
+    0 0 0 1.5px rgb(220 205 242 / 0.9),
+    0 1rem 2.5rem var(--color-shadow);
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme="pixel-kawaii"] .lotus-nav a[aria-current="page"] {
+  background: linear-gradient(135deg, #7c5cd6, #9a6ee0);
+  color: #ffffff;
+  box-shadow: 0 0.35rem 0.9rem rgb(124 92 214 / 0.35);
+}
+
+html[data-theme="minimalist"] .lotus-nav {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+html[data-theme="minimalist"] .lotus-nav a[aria-current="page"] {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+@media (min-width: 64rem) {
+  html[data-theme="pixel-kawaii"] .lotus-nav {
+    border: 0;
+    border-right: 1.5px solid rgb(255 255 255 / 0.35);
+    background: linear-gradient(180deg, #5b439e, #43306e 70%, #38285c);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  html[data-theme="pixel-kawaii"] .lotus-nav a {
+    color: #e6dcff;
+  }
+
+  html[data-theme="pixel-kawaii"] .lotus-nav a:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: #ffffff;
+  }
+
+  html[data-theme="pixel-kawaii"] .lotus-nav a[aria-current="page"] {
+    background: linear-gradient(135deg, #ffffff, #f3e8fb);
+    color: #4a3670;
+    box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 0.25);
+  }
+
+  html[data-theme="minimalist"] .lotus-nav {
+    border: 0;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface-raised);
+    box-shadow: none;
+  }
+}
+
+/* --- Status chips + notifications --- */
+.status-chip {
+  border-radius: 999px;
+}
+
+html[data-theme="pixel-kawaii"] .status-chip--available {
+  border-color: transparent;
+  background: linear-gradient(135deg, #f7bd9a, #f2a7c3);
+  color: #4a2c5f;
+}
+
+html[data-theme="minimalist"] .status-chip {
+  border-radius: var(--radius-small);
+}
+
+.success-message,
+.error-message {
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-medium);
+  padding: var(--space-3) var(--space-4);
+}
+
+.success-message {
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
+}
+
+.error-message {
+  border-color: color-mix(in srgb, var(--color-error) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface));
+}
+
+html[data-theme="minimalist"] .success-message,
+html[data-theme="minimalist"] .error-message {
+  border-radius: var(--radius-small);
+}
+
+/* --- Progress + charts --- */
+.progress-track {
+  height: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface-raised));
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: width 400ms ease;
+}
+
+html[data-theme="pixel-kawaii"] .progress-fill {
+  background: linear-gradient(90deg, #f2a7c3, #7c5cd6, #f7bd9a);
+}
+
+html[data-theme="minimalist"] .progress-track {
+  height: 0.5rem;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  height: 9rem;
+  padding-top: var(--space-4);
+}
+
+.chart-bar-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  height: 100%;
+}
+
+.chart-bar-value {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
+.chart-bar {
+  width: 100%;
+  max-width: 2.25rem;
+  min-height: 0.375rem;
+  border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+  background: var(--color-accent);
+}
+
+html[data-theme="pixel-kawaii"] .chart-bar {
+  background: linear-gradient(180deg, #f7bd9a, #9a6ee0);
+  box-shadow: 0 0.25rem 0.75rem rgb(124 92 214 / 0.3);
+}
+
+.chart-bar-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
+/* --- Calendar (journal month view) --- */
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.calendar-title {
+  font-weight: 800;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.calendar-weekday,
+.calendar-day {
+  display: grid;
+  min-height: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-small);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.calendar-weekday {
+  min-height: 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.calendar-day {
+  background: var(--color-surface-raised);
+}
+
+.calendar-day--has-entry {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+html[data-theme="pixel-kawaii"] .calendar-day--has-entry {
+  background: linear-gradient(135deg, #7c5cd6, #f2a7c3);
+  color: #ffffff;
+  box-shadow: 0 0.25rem 0.75rem rgb(124 92 214 / 0.35);
+}
+
+.calendar-empty {
+  background: transparent;
+}
+
+/* --- Avatar + modal --- */
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.95);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 0.25rem 0.75rem var(--color-shadow);
+}
+
+html[data-theme="minimalist"] .avatar {
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(27 21 37 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.modal-panel {
+  width: min(26rem, 100%);
+  border: 2px solid rgb(255 255 255 / 0.95);
+  border-radius: var(--radius-large);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1.5rem 3.5rem var(--color-shadow);
+}
+
+html[data-theme="minimalist"] .modal-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 1rem 2.5rem var(--color-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="pixel-kawaii"] .modal-panel {
+    animation: modal-in 220ms ease both;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

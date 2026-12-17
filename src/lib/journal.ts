@@ -119,6 +119,30 @@ export function parseJournalEntries(raw: string | null): JournalEntry[] {
   }
 }
 
+/**
+ * Monday-first month grid for the journal calendar view.
+ * Returns weeks of day-of-month numbers (null = padding outside month).
+ */
+export function buildMonthGrid(year: number, monthIndex: number): (number | null)[][] {
+  const first = new Date(year, monthIndex, 1);
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  // Monday-first offset: Mon=0 ... Sun=6
+  const offset = (first.getDay() + 6) % 7;
+  const cells: (number | null)[] = [
+    ...Array.from({ length: offset }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  const weeks: (number | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  return weeks;
+}
+
+export function monthKey(year: number, monthIndex: number): string {
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+}
+
 /** Case-insensitive local filter over title + body. Empty query = all. */
 export function filterJournalEntries(
   entries: JournalEntry[],

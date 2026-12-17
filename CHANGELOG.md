@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Milestone 1 design system `[complete-redesign branch]`
+
+### Changed
+- Pixel Kawaii default re-tokened to bright pastel (lavender/lilac/peach/pink/cream, muted-purple text), glowing chunky cards, gradient buttons, dark-lavender desktop sidebar, light time-of-day washes; Minimalist rebuilt as intentional cream/ivory/sage flat system. Same components/data/handlers in both themes.
+- Reusable layer: tokenized buttons/inputs/cards/nav/chips/notifications/progress/chart/calendar styles; `ui.tsx` primitives (`LotusMark` A-008, `Avatar`, `Modal`, `PetDisplay` A-007) adopted in header, theme picker (segmented), pet reset modal, progress bar chart, journal month calendar. Scenery taller; pet remains the only animal character.
+
+### Verification `[actual results]`
+- Targeted: 5 files / 28 passed. Full `npm.cmd run check`: lint + typecheck clean, **30 files / 190 tests**, build **13 routes**. Live port-3001 pages verified (brand/avatar/links; journal + progress served). Screenshot review = product-owner M1 exit gate.
+- Audit findings carried forward (not M1 code fixes): Vercel env vars missing in production; 3 Phase 3 migrations pending owner run; points/badges/pet-cloud/Snowflake are later milestones.
+
 ## 2026-12-16 — Habits cloud sync increment 3 `[migration + service + adapter + wiring]`
 
 ### Added

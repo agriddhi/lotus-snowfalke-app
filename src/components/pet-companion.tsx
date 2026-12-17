@@ -24,6 +24,7 @@ import {
   validatePetName,
   type PetState,
 } from "@/lib/pet";
+import { Modal, PetDisplay } from "@/components/ui";
 
 /**
  * Pet companion — local-device slice (Phase 3).
@@ -32,47 +33,6 @@ import {
  * activity counts are read from this device's check-in/habits/journal
  * storage at load time only. No points, accessories, sync, or sharing yet.
  */
-function PetCat() {
-  return (
-    <svg
-      viewBox="0 0 220 190"
-      className="pet-art"
-      role="img"
-      aria-label="Your Lotus pet, a white cat"
-      style={{ color: "var(--color-text)" }}
-    >
-      <path
-        d="M30 150c-18 3-31-7-33-23 11 5 22 3 30-4"
-        fill="#ffffff"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <ellipse cx="110" cy="140" rx="50" ry="36" fill="#ffffff" stroke="currentColor" strokeWidth="4" />
-      <ellipse cx="80" cy="170" rx="16" ry="9" fill="#ffffff" stroke="currentColor" strokeWidth="3" />
-      <ellipse cx="140" cy="170" rx="16" ry="9" fill="#ffffff" stroke="currentColor" strokeWidth="3" />
-      <path d="M58 68 49 24l37 20Z" fill="#ffffff" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-      <path d="M162 68l9-44-37 20Z" fill="#ffffff" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-      <path d="M62 60l-4-22 20 11Z" fill="#f9c5d5" />
-      <path d="M158 60l4-22-20 11Z" fill="#f9c5d5" />
-      <circle cx="110" cy="94" r="50" fill="#ffffff" stroke="currentColor" strokeWidth="4" />
-      <circle cx="90" cy="92" r="5" fill="currentColor" />
-      <circle cx="130" cy="92" r="5" fill="currentColor" />
-      <path d="M105 105h10l-5 7Z" fill="#f28bab" />
-      <path
-        d="M110 112c-3 6-10 7-13 3M110 112c3 6 10 7 13 3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <ellipse cx="70" cy="107" rx="10" ry="6" fill="#f9c5d5" opacity="0.85" />
-      <ellipse cx="150" cy="107" rx="10" ry="6" fill="#f9c5d5" opacity="0.85" />
-      <path d="M52 100l-18-4M55 113l-17 4M168 100l18-4M165 113l17 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function countTodayActivity(todayKey: string): number {
   let count = 0;
   try {
@@ -212,7 +172,7 @@ export function PetCompanion() {
       <section className="panel" aria-labelledby="pet-heading">
         <h2 id="pet-heading">Welcome your pet 🐾</h2>
         <div className="pet-bob">
-          <PetCat />
+          <PetDisplay />
         </div>
         <p>
           One gentle companion lives here. Name yours to begin — interacting
@@ -256,7 +216,7 @@ export function PetCompanion() {
       </h2>
       <div className="pet-stage">
         <div className="pet-bob">
-          <PetCat />
+          <PetDisplay />
         </div>
         {heartBurst > 0 ? (
           <span key={heartBurst} className="heart-pop" aria-hidden="true">
@@ -304,27 +264,29 @@ export function PetCompanion() {
         </div>
       </form>
 
-      {confirmReset ? (
-        <>
-          <p role="alert">
-            Reset {pet.name} on this device? Name and counts will be removed.
-          </p>
-          <div className="inline-actions">
-            <button type="button" onClick={handleReset}>
-              Yes, reset my pet
-            </button>
-            <button type="button" onClick={() => setConfirmReset(false)}>
-              Keep {pet.name}
-            </button>
-          </div>
-        </>
-      ) : (
-        <p className="motion-note">
-          <button type="button" className="text-button" onClick={() => setConfirmReset(true)}>
-            Reset pet on this device
-          </button>
+      <p className="motion-note">
+        <button type="button" className="text-button" onClick={() => setConfirmReset(true)}>
+          Reset pet on this device
+        </button>
+      </p>
+      <Modal
+        open={confirmReset}
+        title={`Reset ${pet.name}?`}
+        onClose={() => setConfirmReset(false)}
+      >
+        <p>
+          Name and counts will be removed from this device. This cannot be
+          undone, but you can welcome a new pet anytime.
         </p>
-      )}
+        <div className="inline-actions">
+          <button type="button" onClick={handleReset}>
+            Yes, reset my pet
+          </button>
+          <button type="button" onClick={() => setConfirmReset(false)}>
+            Keep {pet.name}
+          </button>
+        </div>
+      </Modal>
     </section>
   );
 }

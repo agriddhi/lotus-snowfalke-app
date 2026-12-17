@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   buildJournalEntry,
+  buildMonthGrid,
   applyJournalEdit,
   filterJournalEntries,
+  monthKey,
   parseJournalEntries,
   serializeJournalEntries,
   validateJournalEntry,
@@ -81,6 +83,16 @@ describe("journal storage", () => {
       ],
     });
     expect(parseJournalEntries(raw)).toEqual([good]);
+  });
+
+  it("builds a Monday-first month grid", () => {
+    // Dec 2026: 1st is a Tuesday -> one leading pad; 31 days -> 5 weeks.
+    const weeks = buildMonthGrid(2026, 11);
+    expect(weeks[0]).toEqual([null, 1, 2, 3, 4, 5, 6]);
+    expect(weeks.flat()).toContain(31);
+    expect(weeks).toHaveLength(5);
+    expect(monthKey(2026, 0)).toBe("2026-01");
+    expect(monthKey(2026, 11)).toBe("2026-12");
   });
 
   it("filters case-insensitively by title or body", () => {

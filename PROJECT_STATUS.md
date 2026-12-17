@@ -62,13 +62,23 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all three Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation for check-ins, journal, and habits; then build pet cloud persistence increment 4. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all three Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation for check-ins, journal, and habits; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2. Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
 - **Product-owner report:** account creation failed with only the generic message. Diagnosis from screenshot + read-only auth-settings probe (no values printed): password field held 3 characters; Supabase requires ≥6 by default and the form hid that reason. Project/key pair itself verified healthy (auth health/settings 200 with key; email confirmation **on**).
 - **Fix:** signup now validates length client-side before any network call, hints "Use at least 6 characters" under the field, sets `minLength`, and maps the provider's password-length error to that specific safe message. All other provider errors remain generic (no account-enumeration leak; existing sanitization tests unchanged).
 - **Verification `[actual]`:** auth tests **8 passed** (2 new: short-password local rejection without calling Supabase; provider length-message mapping); full `npm.cmd run check` passed `[lint + typecheck clean; 26 files / 167 tests; build 13 routes]`. Live `/auth/signup` verified serving the hint. Actual account creation remains the product owner's next test (use 6+ characters; then confirm email from inbox/spam since confirmation is on).
+
+---
+
+## Milestone 1 design system checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign` (from `visual-home-refresh` `4e50d47`); previous checkpoint `4e50d47`.
+- **Scope (design only, no business features added/removed):** Audit first (deployed-site probe: current code live but Vercel env missing → auth unavailable in production; logged in audit report to product owner). Then M1: Pixel Kawaii re-tokened to bright pastel light environment (deep lavender/sage-free lilac/peach/pink/cream, muted-purple text, glowing chunky cards, gradient primary buttons, dark-lavender desktop sidebar) replacing the dark lilac default; Minimalist re-tokened intentionally to warm cream/ivory/sage/muted-lavender/charcoal flat system (not merely de-decorated Pixel). Shared structure preserved: same routes/handlers/stores. New reusable layer in `globals.css` + `src/components/ui.tsx` (`LotusMark` A-008, `Avatar`, `Modal`, `PetDisplay` A-007 moved) adopted in real places: header brand/avatar, segmented theme picker, pet reset modal + display, progress bar-chart (daily activity lib + tests), journal month calendar (month-grid lib + tests, entry days highlighted, capped at current month). Scenery taller; Pixel washes lightened with lavender sparkle dots; only the user's pet is an animal character. Theme switching/persistence/reduced-motion machinery unchanged.
+- **Verification `[actual]`:** targeted ui/progress/journal/home/auth tests **5 files / 28 passed** during development; full `npm.cmd run check` passed `[lint + typecheck clean; 30 files / 190 tests; build 13 routes]`. Detached port-3001 server verified live (brand mark/avatar/auth links present on pages; journal + progress served). No browser screenshot/viewport capture claimed this milestone — product-owner theme review on device is the M1 exit gate per instruction (both themes reviewed before M2).
+- **Known pre-existing items unchanged by M1:** Vercel env vars still to add by owner (deployed auth unavailable until then); 3 Phase 3 migrations still to run by owner for live sync; points/badges/pet-cloud/Snowflake remain later milestones.
+- **Next:** Product-owner reviews both themes at `localhost:3001` (Pixel pastel + Minimalist cream/sage) and approves/changes direction before Milestone 2 (shell/home dashboard). Owner Vercel env + migration steps remain parallel blockers for production auth/sync.
 
 ---
 

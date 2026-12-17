@@ -20,7 +20,10 @@ import {
 import { PET_STORAGE_KEY, parsePet } from "@/lib/pet";
 import {
   buildProgressSummary,
+  dailyActivityLast7,
   progressMessage,
+  type DailyActivity,
+  type ProgressInputs,
   type ProgressSummary,
 } from "@/lib/progress";
 
@@ -30,7 +33,7 @@ import {
  * journal/pet and aggregates counts only. No scores, levels, streaks,
  * rankings, points, or sync in this milestone.
  */
-function readSummary(): ProgressSummary {
+function readInputs(): ProgressInputs {
   const todayKey = checkInDateKey();
   const safe = <T,>(read: () => T, fallback: T): T => {
     try {
@@ -39,7 +42,7 @@ function readSummary(): ProgressSummary {
       return fallback;
     }
   };
-  return buildProgressSummary({
+  return {
     todayKey,
     checkIns: safe(
       () => parseCheckIns(window.localStorage.getItem(CHECK_IN_STORAGE_KEY)),
@@ -54,17 +57,20 @@ function readSummary(): ProgressSummary {
       [],
     ),
     pet: safe(() => parsePet(window.localStorage.getItem(PET_STORAGE_KEY)), parsePet(null)),
-  });
+  };
 }
 
 export function ProgressSummary() {
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
+  const [daily, setDaily] = useState<DailyActivity[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
-      setSummary(readSummary());
+      const inputs = readInputs();
+      setSummary(buildProgressSummary(inputs));
+      setDaily(dailyActivityLast7(inputs));
     });
     return () => {
       cancelled = true;
@@ -92,6 +98,41 @@ export function ProgressSummary() {
         <p className="motion-note">
           Counts only — no scores, levels, or rankings. Numbers update when
           you reload after using check-in, habits, or journal.
+        </p>
+      </section>
+
+      <section className="panel" aria-labelledby="progress-chart-heading">
+        <h3 id="progress-chart-heading">Last 7 days</h3>
+        <div
+          className="chart-bars"
+          role="img"
+          aria-label={`Activity per day: ${daily
+            .map((day) => `${day.date} ${day.count}`)
+            .join(", ")}`}
+        >
+          {daily.map((day) => {
+            const max = Math.max(1, ...daily.map((d) => d.count));
+            return (
+              <div className="chart-bar-col" key={day.date}>
+                <span className="chart-bar-value" aria-hidden="true">
+                  {day.count > 0 ? day.count : ""}
+                </span>
+                <div
+                  className="chart-bar"
+                  style={{
+                    height: `${day.count === 0 ? 6 : 18 + (day.count / max) * 64}%`,
+                  }}
+                />
+                <span className="chart-bar-label" aria-hidden="true">
+                  {day.weekdayLetter}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="motion-note">
+          Each bar counts that day&apos;s check-in, habit ticks, and journal
+          saves on this device. Small days count too.
         </p>
       </section>
 

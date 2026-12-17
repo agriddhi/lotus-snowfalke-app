@@ -3,7 +3,12 @@ import { buildDailyCheckIn } from "./check-in";
 import { buildHabit, toggleHabitCompletion } from "./habits";
 import { buildJournalEntry } from "./journal";
 import { createPet, recordFeed } from "./pet";
-import { activityLast7, buildProgressSummary, progressMessage } from "./progress";
+import {
+  activityLast7,
+  buildProgressSummary,
+  dailyActivityLast7,
+  progressMessage,
+} from "./progress";
 
 const TODAY = "2026-12-16";
 const NOW = "2026-12-16T10:00:00.000Z";
@@ -69,6 +74,22 @@ describe("progress summary", () => {
     const message = progressMessage(summary).toLowerCase();
     expect(message).toContain("fresh page");
     expect(message).not.toMatch(/missed|behind|failure|lost|streak/);
+  });
+
+  it("builds per-day last-7 activity for the chart, oldest first", () => {
+    const daily = dailyActivityLast7(inputs());
+    expect(daily.map((d) => d.date)).toEqual([
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+    ]);
+    // Dec 10: check-in; Dec 15: habit; Dec 16: check-in + habit + journal
+    expect(daily.map((d) => d.count)).toEqual([1, 0, 0, 0, 0, 1, 3]);
+    expect(daily[6].weekdayLetter).toBe("W"); // Wed 16 Dec 2026
   });
 
   it("celebrates activity without scores or rankings", () => {

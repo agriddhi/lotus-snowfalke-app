@@ -16,7 +16,7 @@ export function ThemeToggle() {
     <div className="appearance-controls" aria-label="Appearance">
       <fieldset className="theme-picker">
         <legend>Theme</legend>
-        <div className="theme-options">
+        <div className="theme-options segmented-control">
           {THEMES.map((themeName) => (
             <button
               key={themeName}

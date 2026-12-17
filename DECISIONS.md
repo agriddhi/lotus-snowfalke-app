@@ -144,6 +144,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-043 | Habits server persistence | Increment 3 of D-040 pattern: normalized `habits` + `habit_completions` (unique habit/day, cascade, parent-ownership RLS) + service (verified ownership, unknown-input validation, idempotent set-completion semantics) + adapter composing completions. Wiring local-first; device-only habits sync on next toggle via create + completion replay; no streaks/scores/points/reminders introduced | Confirmed scope; verified `[184 tests + build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-040/D-041; pet cloud follows next |
 
+## Milestone 1 design system checkpoint `[2026-12-17; verified build + live, owner theme review pending]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-044 | Complete redesign M1 | On branch `complete-redesign` off `visual-home-refresh`: Pixel default becomes bright pastel light system (not dark lilac — dark may return as later unlockable theme); Minimalist is an intentional cream/sage flat system; shared component structure + tokens, theme switching/persistence/reduced-motion preserved; no business features added/removed in M1; reusable primitives (`LotusMark` A-008, `Avatar`, `Modal`, `PetDisplay`) adopted in header/theme-picker/pet-reset/progress-chart/journal-calendar. M1 exit = product-owner review of both themes before M2 | Confirmed scope (product-owner Milestone 1 instruction); verified `[190 tests + build + live markers]`; visual approval pending | Preserves D-012/D-028 intent with updated tokens (contrast pairs re-checked by construction; re-verify in M7 QA); audit findings (Vercel env, pending migrations, main-branch lag) tracked as M0/owner actions, not hidden |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

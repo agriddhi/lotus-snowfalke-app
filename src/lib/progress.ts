@@ -11,6 +11,7 @@ import {
   completionsInLastNDays,
   datesLastNDays,
   isCompletedOn,
+  parseDateKey,
   type Habit,
 } from "./habits";
 import type { JournalEntry } from "./journal";
@@ -70,6 +71,33 @@ export function buildProgressSummary(input: ProgressInputs): ProgressSummary {
     petsGiven: pet.petsGiven,
     treatsGiven: pet.treatsGiven,
   };
+}
+
+export type DailyActivity = {
+  date: string;
+  weekdayLetter: string;
+  /** check-in (1) + habit ticks that day + journal saves that day */
+  count: number;
+};
+
+/** Per-day activity for the last 7 days (oldest first) — chart input. */
+export function dailyActivityLast7(input: ProgressInputs): DailyActivity[] {
+  const { checkIns, habits, journal, todayKey } = input;
+  const letters = ["S", "M", "T", "W", "T", "F", "S"];
+  return datesLastNDays(todayKey, 7).map((date) => {
+    const day = parseDateKey(date);
+    const journalCount = journal.filter(
+      (entry) => checkInDateKey(new Date(entry.updatedAt)) === date,
+    ).length;
+    return {
+      date,
+      weekdayLetter: day ? letters[day.getDay()] : "?",
+      count:
+        (checkIns[date] ? 1 : 0) +
+        habits.filter((habit) => isCompletedOn(habit, date)).length +
+        journalCount,
+    };
+  });
 }
 
 /** Total caring actions counted in the last 7 days (for the headline only). */

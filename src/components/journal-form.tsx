@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { checkInDateKey } from "@/lib/check-in";
 import {
   JOURNAL_STORAGE_KEY,
   applyJournalEdit,
   buildJournalEntry,
+  buildMonthGrid,
   filterJournalEntries,
+  monthKey,
   parseJournalEntries,
   serializeJournalEntries,
   validateJournalEntry,
@@ -65,9 +68,21 @@ export function JournalForm({
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  // Calendar cursor is set post-hydration (never during prerender).
+  const [cursor, setCursor] = useState<{ year: number; month: number } | null>(null);
+  const [currentMonthKey, setCurrentMonthKey] = useState("");
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const visibleEntries = filterJournalEntries(entries, query);
+  const entryDays = new Set(
+    entries.map((entry) => checkInDateKey(new Date(entry.updatedAt))),
+  );
+
+  function shiftMonth(delta: number) {
+    if (!cursor) return;
+    const next = new Date(cursor.year, cursor.month + delta, 1);
+    setCursor({ year: next.getFullYear(), month: next.getMonth() });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +111,9 @@ export function JournalForm({
       } catch {
         setEntries([]);
       }
+      const now = new Date();
+      setCursor({ year: now.getFullYear(), month: now.getMonth() });
+      setCurrentMonthKey(monthKey(now.getFullYear(), now.getMonth()));
       setLoaded(true);
     });
     return () => {
@@ -276,6 +294,67 @@ export function JournalForm({
           ) : null}
         </div>
       </form>
+
+      {loaded && cursor ? (
+        <section className="panel" aria-labelledby="journal-calendar-heading">
+          <div className="calendar-head">
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => shiftMonth(-1)}
+            >
+              ‹
+            </button>
+            <h2 id="journal-calendar-heading" className="calendar-title">
+              {new Date(cursor.year, cursor.month, 1).toLocaleString(undefined, {
+                month: "long",
+                year: "numeric",
+              })}
+            </h2>
+            <button
+              type="button"
+              aria-label="Next month"
+              disabled={monthKey(cursor.year, cursor.month) >= currentMonthKey}
+              onClick={() => shiftMonth(1)}
+            >
+              ›
+            </button>
+          </div>
+          <div className="calendar-grid" aria-hidden="true">
+            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((label) => (
+              <span key={label} className="calendar-weekday">
+                {label}
+              </span>
+            ))}
+            {buildMonthGrid(cursor.year, cursor.month)
+              .flat()
+              .map((day, index) => {
+                if (day === null) {
+                  return <span key={`pad-${index}`} className="calendar-day calendar-empty" />;
+                }
+                const key = `${monthKey(cursor.year, cursor.month)}-${String(day).padStart(2, "0")}`;
+                return (
+                  <span
+                    key={key}
+                    className={
+                      entryDays.has(key) ? "calendar-day calendar-day--has-entry" : "calendar-day"
+                    }
+                  >
+                    {day}
+                  </span>
+                );
+              })}
+          </div>
+          <p className="sr-only">
+            Days with journal entries in this month:{" "}
+            {entries
+              .map((entry) => checkInDateKey(new Date(entry.updatedAt)))
+              .filter((day) => day.startsWith(monthKey(cursor.year, cursor.month)))
+              .join(", ") || "none"}
+          </p>
+          <p className="motion-note">Highlighted days have entries on this device.</p>
+        </section>
+      ) : null}
 
       <section className="panel" aria-labelledby="journal-list-heading">
         <h2 id="journal-list-heading">Your entries on this device</h2>
