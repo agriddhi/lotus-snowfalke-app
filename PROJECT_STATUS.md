@@ -62,7 +62,7 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then Milestone 4 feature-page polish to the reference boards (M1/M2/M3 visual tweaks folded in from owner review). Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then Milestone 5 feature-page polish to the reference boards (M1–M4 visual tweaks folded in from owner review). Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
@@ -80,6 +80,24 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 - **Wiring:** signed-in check-in save (+10/day), journal create (+5/entry), habit tick (+5/habit/day, untick never revokes), pet interact/treat (+2/day each) award best-effort after their cloud saves; Progress now Partial Prerender with Points & Badges panel (balance chip, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt). Feature privacy copy updated from “no points yet” to accurate signed-in earning.
 - **Verification `[actual]`:** targeted backend **3 files / 18 passed** after fixing SQL OUT-param ambiguity (qualified ledger columns), badge-list RPC returning jsonb + `array_append`, and two test/type issues (lint warning cleaned); full `npm.cmd run check` passed `[lint + typecheck clean; 36 files / 221 tests; build 13 routes, progress ◐]`. Live port-3001 signed-out Progress points panel verified. Signed-in earning + migration application remain product-owner tests.
 - **Next:** Product owner runs all five Phase 3 migrations and tests signed-in earning + badge unlock + second-account isolation; then points spending (pet accessories via atomic spend RPC) increment 6, then reminders + account export/deletion evaluation. M1 theme review still pending before Milestone 2 layout work.
+
+---
+
+## Milestone 4 (home sanctuary) checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `9312f80` (M3).
+- **Scope:** Home rebuilt as modular sanctuary dashboard (`HomeDashboard`) with real data only — no invented statistics anywhere:
+  - **Daily Check-in widget:** mood + energy + short reflection, save/edit with today status; signed-in saves also sync + earn via the same server action pattern as the Check-in page.
+  - **Today's Overview:** habits today count + progress bar, check-in status, journal total, last-7 activity, points balance when signed in. (No tasks row — no tasks feature exists; nothing faked.)
+  - **Pet Sanctuary:** large pet integrated in-scene (bob + heart pop), name/mood/counts, working Interact/Feed (local-first + signed-in sync incl. first-sync creation from device-only pets), Customize deep-link to Pet page shop. Only the user's pet is an animal character.
+  - **Goals & Milestones:** top habits with today toggles + last-7 counts, honestly computed local milestones with next-milestone progress, links to Habits and the reserved Goals page (Phase 6).
+  - **Personal Progress:** weekly bar chart (check-in + habit ticks + journal per day), mood/energy summaries from real entries.
+  - **Daily Inspiration:** rotating affirmation + journal prompt, latest saved writing link — no fake saved-inspiration library.
+  - **Quick actions:** New journal, Add habit, Add goal (reserved page), Daily check-in anchor, View progress.
+  - **Personalization:** rearrange (↑/↓), hide widgets, restore defaults — persisted device-only in versioned safe storage (`lotus-home-layout-v1`, lib-tested parse/move/hide). Desktop positional grid follows the user's order; mobile stacks in order.
+- **Server loader:** signed-in home merges cloud check-ins/habits/pet/accessories/balance over device stores (same merge semantics as feature pages); signed-out/unavailable stays device-only with no broken states. Home route is Partial Prerender.
+- **Verification `[actual]`:** targeted home-layout/dashboard/nav tests passed after fixing a test-query race and one TS narrowing issue (goals widget date) plus two unused-variable lint warnings; full `npm.cmd run check` passed with true exit 0 `[lint + typecheck clean; 47 files / 266 tests; build 21 routes]`. Live port-3001 home verified (sanctuary hero + loading state served; widgets hydrate client-side). Owner device review of layout density/responsiveness is the M4 gate.
+- **Next:** Milestone 5 feature-page polish to the reference boards (check-in/journal/habits/pet/progress/settings screens), folding in owner M1–M4 review tweaks. Owner dashboard blockers unchanged (Vercel envs, 6 migrations, live tests).
 
 ---
 

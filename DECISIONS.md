@@ -198,6 +198,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-053 | Welcome + auth + onboarding (M3) | Root becomes themed welcome (logo/tagline/Get Started/Log In/no-account path, time-of-day scenery, no social buttons since no providers configured). Signup collects validated username into Supabase metadata (Settings profile create prefills from it after first sign-in — canonical username rules remain server truth), confirm password, visibility toggle, terms/privacy acknowledgement against new draft legal pages. Login gains anti-enumeration forgot-password + `/auth/reset` completion via recovery session. Onboarding is a skippable 6-step device-only prefs flow (display name → header greeting, avatar → header Avatar, real theme switching, real pet naming, interests) with no sensitive questions | Confirmed scope (product-owner Milestone 3 instruction); verified `[262 tests + build 21 routes + live pages]`; real signup/confirm/reset mail flow pending owner live test | Preserves D-032/D-042 auth security (generic errors except safe length guidance); display name/avatar/interests are device-local by design — cloud profile still has no display_name column |
 
+## Milestone 4 home sanctuary checkpoint `[2026-12-17; verified build + live, owner review pending]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-054 | Home sanctuary (M4) | Home becomes a modular widget dashboard (check-in, overview, pet, goals/milestones, progress chart, inspiration) fed only by real local stores merged with signed-in cloud copies; feature-page handlers remain the source of truth (home check-in/pet actions reuse the same server-action patterns + points awards). Personalization (order/hide/restore) persists device-only via versioned safe layout storage; desktop positional grid follows user order. No tasks row (no tasks feature), no invented stats or points — Goals widget honestly derives from habits + computed local milestones and links to the reserved Phase 6 Goals page | Confirmed scope (product-owner Milestone 4 instruction); verified `[266 tests + build + live home]`; visual approval pending owner review | Preserves D-009/D-040s data patterns; M5 feature-page polish folds in owner M1–M4 tweaks |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

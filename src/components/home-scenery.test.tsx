@@ -1,41 +1,80 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import LotusHomePage from "@/app/lotus/page";
-import { TimeOfDayBackground } from "./time-of-day-background";
+// @vitest-environment jsdom
 
-describe("Lotus home (reference-board layout)", () => {
-  it("shows the board sections with honest statuses and real links", () => {
-    const html = renderToStaticMarkup(<LotusHomePage />);
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { HomeDashboard } from "./home-dashboard";
 
-    expect(html).toContain("Welcome to Lotus");
-    expect(html).toContain("Daily Check-in");
-    expect(html).toContain("Daily Affirmation");
-    expect(html).toContain("You are enough, just as you are");
-    expect(html).toContain("Pet Companion");
-    expect(html).toContain("Available now");
-    expect(html).toContain("On this device");
-    expect(html).toContain('href="/lotus/check-in"');
-    expect(html).toContain('href="/lotus/journal"');
-    expect(html).toContain('href="/lotus/habits"');
-    expect(html).toContain('href="/lotus/pet"');
-    expect(html).toContain('href="/lotus/progress"');
-    expect(html).toContain('href="/lotus/settings"');
+beforeEach(() => {
+  const data = new Map<string, string>();
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        data.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        data.delete(key);
+      },
+      clear: () => data.clear(),
+    },
   });
-
-  it("does not invent progress numbers for unbuilt features", () => {
-    const html = renderToStaticMarkup(<LotusHomePage />);
-    expect(html).not.toMatch(/\b\d+\/\d+\b/);
-    expect(html).not.toContain("streak lost");
-  });
+  window.localStorage.clear();
 });
 
-describe("time-of-day scenery", () => {
-  it("renders both decorative theme variants hidden from assistive tech", () => {
-    const html = renderToStaticMarkup(<TimeOfDayBackground />);
+afterEach(() => {
+  cleanup();
+});
 
-    expect(html).toContain("scenery-pixel");
-    expect(html).toContain("scenery-minimal");
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("data-time=");
+describe("Lotus home sanctuary dashboard (real empty state)", () => {
+  it("renders quick actions + all widget sections with honest empty states", async () => {
+    render(<HomeDashboard />);
+
+    // Quick actions are real routes (wait for the async local load first).
+    expect(
+      (await screen.findByRole("link", { name: /new journal entry/i })).getAttribute("href"),
+    ).toBe("/lotus/journal");
+    expect(screen.getByRole("link", { name: /add habit/i }).getAttribute("href")).toBe(
+      "/lotus/habits",
+    );
+    expect(screen.getByRole("link", { name: /add goal/i }).getAttribute("href")).toBe(
+      "/lotus/goals",
+    );
+    expect(
+      screen.getByRole("link", { name: /daily check-in/i }).getAttribute("href"),
+    ).toBe("#home-checkin");
+    expect(
+      screen.getByRole("link", { name: /view progress/i }).getAttribute("href"),
+    ).toBe("/lotus/progress");
+
+    // Widgets appear after local load with empty-but-honest copy.
+    expect(await screen.findByRole("heading", { name: /daily check-in/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /today's overview/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /pet sanctuary/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /goals & milestones/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /personal progress/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /daily inspiration/i })).toBeTruthy();
+    expect(screen.getByText(/no habits yet/i)).toBeTruthy();
+
+    // No invented statistics anywhere.
+    expect(document.body.textContent).not.toContain("1,240");
+    expect(document.body.textContent).not.toContain("3/5");
+  });
+
+  it("customize mode hides a widget and restore brings defaults back", async () => {
+    render(<HomeDashboard />);
+    await screen.findByRole("heading", { name: /daily check-in/i });
+
+    fireEvent.click(screen.getByRole("button", { name: /customize dashboard/i }));
+    const hideButtons = await screen.findAllByRole("button", { name: "Hide" });
+    expect(hideButtons.length).toBeGreaterThan(0);
+
+    fireEvent.click(hideButtons[0]);
+    await waitFor(() =>
+      expect(screen.queryByRole("heading", { name: /daily check-in/i })).toBeNull(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /restore defaults/i }));
+    expect(await screen.findByRole("heading", { name: /daily check-in/i })).toBeTruthy();
   });
 });

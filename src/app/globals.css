@@ -2381,3 +2381,87 @@ html[data-theme="minimalist"] .welcome-logo {
 .legal-page ul {
   padding-left: var(--space-6);
 }
+
+/* =====================================================================
+   M4 HOME SANCTUARY (complete-redesign)
+   Modular widgets in personalizable order. Mobile: single column in
+   widget order. Desktop: positional grid areas (pos1..pos6 follow
+   the user's order, so rearranging really rearranges).
+   ===================================================================== */
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.home-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.home-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.widget-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.widget-controls {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.widget-controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.widget-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.overview-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  .home-dashboard {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-areas:
+      "pos1 pos2"
+      "pos3 pos4"
+      "pos5 pos6";
+    align-items: start;
+  }
+
+  .home-widget--pos1 { grid-area: pos1; }
+  .home-widget--pos2 { grid-area: pos2; }
+  .home-widget--pos3 { grid-area: pos3; }
+  .home-widget--pos4 { grid-area: pos4; }
+  .home-widget--pos5 { grid-area: pos5; }
+  .home-widget--pos6 { grid-area: pos6; }
+}

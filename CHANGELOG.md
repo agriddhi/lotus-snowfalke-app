@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Milestone 4 Lotus Home / Sanctuary redesign
+
+### Added / Changed
+- Home rebuilt as modular dashboard from real local + signed-in cloud data: Daily Check-in widget (mood/energy/reflection/save/edit), Today's Overview (habit progress bar, status lines, points when signed in), Pet Sanctuary (large pet in-scene, Interact/Feed/Customize, owned accessories worn), Goals & Milestones (habit rows with today toggles, computed milestones), Personal Progress (weekly chart + mood/energy summary), Daily Inspiration (rotating affirmation/prompt + latest writing).
+- Quick actions (journal/habit/goal/check-in/progress) and full personalization: rearrange ↑↓, hide widgets, restore defaults — persisted device-only (`lotus-home-layout-v1`).
+- Server loader merges cloud check-ins/habits/pet/accessories/balance when signed in; device-only otherwise. No invented statistics, no fake tasks row.
+
+### Verification `[actual results]`
+- Targeted home-layout/dashboard/nav tests passed. Full `npm.cmd run check`: lint + typecheck clean, **47 files / 266 tests**, build **21 routes** (exit 0). Live Home verified (hero + loading state served; widgets hydrate client-side). Owner device review = M4 gate.
+
 ## 2026-12-17 — Milestone 3 onboarding + authentication experience
 
 ### Added / Changed
