@@ -58,8 +58,29 @@ function countTodayActivity(todayKey: string): number {
   return count;
 }
 
-export function PetCompanion() {
+type PetCompanionProps = {
+  /** Cloud pet (signed-in server load); wins over the local cache when present. */
+  syncedPet?: PetState | null;
+  /** When present, actions also sync privately to the signed-in account. */
+  onSyncCreate?: (pet: PetState) => Promise<PetState>;
+  onSyncRename?: (name: string) => Promise<PetState>;
+  onSyncInteract?: (date: string) => Promise<PetState>;
+  onSyncFeed?: () => Promise<PetState>;
+  onSyncDelete?: () => Promise<void>;
+  syncLabel?: string;
+};
+
+export function PetCompanion({
+  syncedPet = null,
+  onSyncCreate,
+  onSyncRename,
+  onSyncInteract,
+  onSyncFeed,
+  onSyncDelete,
+  syncLabel,
+}: PetCompanionProps = {}) {
   const [pet, setPet] = useState<PetState>({ ...EMPTY_PET });
+  const [synced, setSynced] = useState(syncedPet !== null);
   const [loaded, setLoaded] = useState(false);
   const [todayKey, setTodayKey] = useState<string | null>(null);
   const [activityToday, setActivityToday] = useState(0);
@@ -77,9 +98,21 @@ export function PetCompanion() {
       const key = checkInDateKey();
       setTodayKey(key);
       try {
-        const stored = parsePet(window.localStorage.getItem(PET_STORAGE_KEY));
-        setPet(stored);
-        setNameDraft(stored.name);
+        if (syncedPet) {
+          // Cloud copy wins over the local cache when signed in.
+          setPet(syncedPet);
+          setSynced(true);
+          setNameDraft(syncedPet.name);
+          try {
+            window.localStorage.setItem(PET_STORAGE_KEY, serializePet(syncedPet));
+          } catch {
+            /* cache write is best-effort */
+          }
+        } else {
+          const stored = parsePet(window.localStorage.getItem(PET_STORAGE_KEY));
+          setPet(stored);
+          setNameDraft(stored.name);
+        }
       } catch {
         setPet({ ...EMPTY_PET });
       }
@@ -89,6 +122,7 @@ export function PetCompanion() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; syncedPet is the initial server-passed cloud snapshot
   }, []);
 
   function persist(next: PetState) {
@@ -100,7 +134,20 @@ export function PetCompanion() {
     }
   }
 
-  function handleWelcome(event: React.FormEvent<HTMLFormElement>) {
+  function applySynced(saved: PetState) {
+    setSynced(true);
+    persist(saved);
+    setNameDraft(saved.name);
+  }
+
+  function syncFailure() {
+    setError(
+      "Saved on this device, but account sync failed. Check your connection and try again.",
+    );
+    setStatus(null);
+  }
+
+  async function handleWelcome(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = validatePetName(newNameDraft);
     if (problem) {
@@ -112,26 +159,57 @@ export function PetCompanion() {
     persist(created);
     setNameDraft(created.name);
     setNewNameDraft("");
+    if (onSyncCreate) {
+      try {
+        const saved = await onSyncCreate(created);
+        applySynced(saved);
+        setError(null);
+        setStatus(`${saved.name} is here ♡ Synced to your account.`);
+      } catch {
+        syncFailure();
+      }
+      return;
+    }
     setError(null);
     setStatus(`${created.name} is here ♡ Say hello below.`);
   }
 
-  function handleInteract() {
+  async function handleInteract() {
     if (!todayKey) return;
-    persist(recordInteract(pet, todayKey));
+    const localNext = recordInteract(pet, todayKey);
+    persist(localNext);
     setHeartBurst((value) => value + 1);
-    setError(null);
     setStatus(null);
+    try {
+      if (synced && onSyncInteract) {
+        applySynced(await onSyncInteract(todayKey));
+      } else if (onSyncCreate) {
+        // First sync for a device-only pet: create with current counters.
+        applySynced(await onSyncCreate(localNext));
+      }
+      setError(null);
+    } catch {
+      syncFailure();
+    }
   }
 
-  function handleFeed() {
+  async function handleFeed() {
     persist(recordFeed(pet));
     setHeartBurst((value) => value + 1);
-    setError(null);
     setStatus(`${pet.name} enjoyed that treat ♡`);
+    try {
+      if (synced && onSyncFeed) {
+        applySynced(await onSyncFeed());
+      } else if (onSyncCreate) {
+        applySynced(await onSyncCreate(recordFeed(pet)));
+      }
+      setError(null);
+    } catch {
+      syncFailure();
+    }
   }
 
-  function handleRename(event: React.FormEvent<HTMLFormElement>) {
+  async function handleRename(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = validatePetName(nameDraft);
     if (problem) {
@@ -139,20 +217,46 @@ export function PetCompanion() {
       return;
     }
     persist(renamePet(pet, nameDraft));
+    if (synced && onSyncRename) {
+      try {
+        applySynced(await onSyncRename(nameDraft.trim()));
+        setError(null);
+        setStatus("Name updated on this device and synced ♡");
+      } catch {
+        syncFailure();
+      }
+      return;
+    }
     setError(null);
     setStatus("Name updated on this device ♡");
   }
 
-  function handleReset() {
+  async function handleReset() {
+    const wasSynced = synced;
     try {
       window.localStorage.removeItem(PET_STORAGE_KEY);
     } catch {
       /* storage unavailable — state reset below still applies this session */
     }
     setPet({ ...EMPTY_PET });
+    setSynced(false);
     setNameDraft("");
     setNewNameDraft("");
     setConfirmReset(false);
+    if (wasSynced && onSyncDelete) {
+      try {
+        await onSyncDelete();
+        setError(null);
+        setStatus("Pet reset on this device and from your account.");
+      } catch {
+        setError(
+          "Reset on this device, but account delete failed. Sign in and try resetting again.",
+        );
+        setStatus(null);
+      }
+      return;
+    }
+    setError(null);
     setStatus("Pet reset on this device. You can welcome a new pet anytime.");
   }
 
@@ -171,6 +275,7 @@ export function PetCompanion() {
     return (
       <section className="panel" aria-labelledby="pet-heading">
         <h2 id="pet-heading">Welcome your pet 🐾</h2>
+        {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
         <div className="pet-bob">
           <PetDisplay />
         </div>
@@ -214,6 +319,7 @@ export function PetCompanion() {
       <h2 id="pet-heading">
         {pet.name} 🐾 <span className="motion-note">{petMoodLabel(pet, todayKey, activityToday)}</span>
       </h2>
+      {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
       <div className="pet-stage">
         <div className="pet-bob">
           <PetDisplay />

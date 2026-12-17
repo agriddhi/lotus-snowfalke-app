@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Pet cloud sync increment 4 `[migration + RPC counters + wiring]`
+
+### Added
+- Migration `20261216000003_phase3_pet.sql`: one private pet per user, owner-only RLS, atomic `record_pet_interaction`/`record_pet_treat` RPCs. **Owner action pending: run in Supabase SQL Editor.**
+- Pet service + adapter (create/get/rename/interact/feed/delete, safe errors) with unit/fake-client tests and actual-PostgreSQL PGlite RLS/RPC tests.
+- Pet page wiring: signed-in cloud pet wins over local cache; welcome/interact/feed/rename/reset sync via server actions (local-first, honest failures; device-only pets sync on first sync action with counters carried over). Route now Partial Prerender.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 13 passed. Full `npm.cmd run check`: lint + typecheck clean, **33 files / 203 tests**, build **13 routes**. Live signed-out pet page verified. Live signed-in sync pending owner migration + account test.
+
 ## 2026-12-17 — Branding: app name "Lotus" + owner logo; leftover patches
 
 ### Changed

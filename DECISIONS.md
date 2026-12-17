@@ -156,6 +156,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-045 | App display name + logo | Public app name is simply **Lotus** (metadata, manifest, header brand, README title updated); "Snowflake" remains the reserved internal space/route name for the later social phase, not the product name. Product-owner logo (`lotusapp-logo.png`, asset A-009) integrated: cropped/resized derivatives now power header brand, PWA/browser/apple icons + favicon; generated SVG mark A-008 retained as avatar fallback. Leftover code patches cleared: outdated Settings hero copy corrected; stray untracked shortcut removed. Still owner-pending (not code): Vercel env vars + redeploy, 3 Phase 3 migrations, live 2-account sync tests | Confirmed (product-owner instruction); verified `[full check + live brand/icon markers + push]` | Historical docs/commits retain old "Lotus + Snowflake" name as history; repo/package internal slug unchanged |
 
+## Pet cloud sync checkpoint `[2026-12-17; code + PGlite verified, live pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-046 | Pet server persistence | Increment 4 of D-040 pattern: one-row-per-user `pets` table (owner-only RLS, counter checks, server timestamps) + atomic RPC increments pinned to auth.uid() (no client-set counters after create; creation may seed local counters once) + service (verified ownership, safe errors). Wiring local-first with cloud-wins merge; device-only pets sync on first welcome/interact/feed/rename/delete action | Confirmed scope; verified `[203 tests + build + live signed-out page]`; signed-in live sync pending owner migration + account test | Preserves D-009/D-013/D-040/D-044 branding era; points ledger is next increment 5 |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

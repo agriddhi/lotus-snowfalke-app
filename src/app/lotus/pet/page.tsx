@@ -1,4 +1,237 @@
+import { revalidatePath } from "next/cache";
+import Link from "next/link";
+import { Suspense } from "react";
 import { PetCompanion } from "@/components/pet-companion";
+import type { PetState } from "@/lib/pet";
+import {
+  PetAuthorizationError,
+  PetNotFoundError,
+  PetValidationError,
+  createOwnPet,
+  deleteOwnPet,
+  feedOwnPet,
+  getOwnPet,
+  interactOwnPet,
+  renameOwnPet,
+  type SavedPet,
+} from "@/lib/pets/pet-service";
+import { createSupabasePetRepository } from "@/lib/pets/supabase-pet-repository";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
+
+function toLocalPet(saved: SavedPet): PetState {
+  return {
+    name: saved.name,
+    petsGiven: saved.petsGiven,
+    treatsGiven: saved.treatsGiven,
+    lastInteractDate: saved.lastInteractDate,
+  };
+}
+
+async function petRepositoryForUser() {
+  const supabase = await createSupabaseServerClient().catch(() => null);
+  return supabase ? createSupabasePetRepository(supabase) : null;
+}
+
+function revalidatePet() {
+  revalidatePath("/lotus/pet");
+  revalidatePath("/lotus/progress");
+}
+
+async function createPetInAccount(pet: PetState) {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to sync your pet to your account.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    const saved = await createOwnPet(
+      user.id,
+      {
+        name: pet.name,
+        petsGiven: pet.petsGiven,
+        treatsGiven: pet.treatsGiven,
+        lastInteractDate: pet.lastInteractDate,
+      },
+      repository,
+    );
+    revalidatePet();
+    return toLocalPet(saved);
+  } catch (error) {
+    if (error instanceof PetValidationError) throw new Error(error.message);
+    if (error instanceof PetAuthorizationError) {
+      throw new Error("Sign in required to sync your pet to your account.");
+    }
+    throw new Error("Could not sync your pet to your account. Try again.");
+  }
+}
+
+async function renamePetInAccount(name: string) {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to sync your pet to your account.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    const saved = await renameOwnPet(user.id, name, repository);
+    revalidatePet();
+    return toLocalPet(saved);
+  } catch (error) {
+    if (error instanceof PetValidationError) throw new Error(error.message);
+    if (error instanceof PetNotFoundError) {
+      throw new Error("Your pet is not in your account yet. Interact or feed to create it there.");
+    }
+    if (error instanceof PetAuthorizationError) {
+      throw new Error("Sign in required to sync your pet to your account.");
+    }
+    throw new Error("Could not sync your pet to your account. Try again.");
+  }
+}
+
+async function interactPetInAccount(date: string) {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to sync your pet to your account.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    const saved = await interactOwnPet(user.id, date, repository);
+    revalidatePet();
+    return toLocalPet(saved);
+  } catch (error) {
+    if (error instanceof PetValidationError) throw new Error(error.message);
+    if (error instanceof PetNotFoundError) {
+      throw new Error("Your pet is not in your account yet. Interact or feed to create it there.");
+    }
+    if (error instanceof PetAuthorizationError) {
+      throw new Error("Sign in required to sync your pet to your account.");
+    }
+    throw new Error("Could not sync your pet to your account. Try again.");
+  }
+}
+
+async function feedPetInAccount() {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to sync your pet to your account.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    const saved = await feedOwnPet(user.id, repository);
+    revalidatePet();
+    return toLocalPet(saved);
+  } catch (error) {
+    if (error instanceof PetNotFoundError) {
+      throw new Error("Your pet is not in your account yet. Interact or feed to create it there.");
+    }
+    if (error instanceof PetAuthorizationError) {
+      throw new Error("Sign in required to sync your pet to your account.");
+    }
+    throw new Error("Could not sync your pet to your account. Try again.");
+  }
+}
+
+async function deletePetFromAccount() {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to delete the synced pet.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    await deleteOwnPet(user.id, repository);
+  } catch (error) {
+    if (error instanceof PetNotFoundError) return;
+    throw new Error("Could not delete the synced pet. Try again.");
+  }
+  revalidatePet();
+}
+
+function SyncNotice({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="panel motion-note" role="status">
+      {children}
+    </p>
+  );
+}
+
+async function PetAccountSection() {
+  if (!isSupabaseConfigured()) {
+    return (
+      <>
+        <SyncNotice>
+          Cloud sync is not configured on this device yet, so your pet lives
+          only in this browser on this device.
+        </SyncNotice>
+        <PetCompanion />
+      </>
+    );
+  }
+
+  const user = await getVerifiedUser().catch(() => null);
+  if (!user) {
+    return (
+      <>
+        <SyncNotice>
+          You&apos;re signed out — your pet lives only on this device.{" "}
+          <Link href="/auth/login">Sign in</Link> to also sync your pet
+          privately to your account.
+        </SyncNotice>
+        <PetCompanion />
+      </>
+    );
+  }
+
+  const repository = await petRepositoryForUser().catch(() => null);
+  if (!repository) {
+    return (
+      <>
+        <SyncNotice>
+          Account sync is unavailable right now — your pet still works on
+          this device below. Nothing is shared.
+        </SyncNotice>
+        <PetCompanion />
+      </>
+    );
+  }
+
+  let syncedPet: PetState | null = null;
+  try {
+    syncedPet = toLocalPet(await getOwnPet(user.id, repository));
+  } catch (error) {
+    if (!(error instanceof PetNotFoundError)) {
+      return (
+        <>
+          <SyncNotice>
+            Your synced pet could not be loaded right now — your pet below
+            still works on this device. Nothing was changed in your account.
+          </SyncNotice>
+          <PetCompanion />
+        </>
+      );
+    }
+    // NotFound: signed in but no cloud pet yet — local pet syncs on first
+    // welcome/interact/feed via the create action.
+  }
+
+  return (
+    <>
+      <SyncNotice>
+        Signed in as {user.email ?? "your account"} — your pet saves on this
+        device and syncs privately to your account (owner-only security).
+      </SyncNotice>
+      <PetCompanion
+        syncedPet={syncedPet}
+        onSyncCreate={createPetInAccount}
+        onSyncRename={renamePetInAccount}
+        onSyncInteract={interactPetInAccount}
+        onSyncFeed={feedPetInAccount}
+        onSyncDelete={deletePetFromAccount}
+        syncLabel="Synced privately to your account when you interact, feed, or rename."
+      />
+    </>
+  );
+}
 
 export default function PetPage() {
   return (
@@ -13,17 +246,30 @@ export default function PetPage() {
         </p>
       </section>
 
-      <PetCompanion />
+      <Suspense
+        fallback={
+          <section className="panel" aria-labelledby="pet-loading-heading">
+            <h2 id="pet-loading-heading">Pet Companion</h2>
+            <p role="status" aria-live="polite">
+              Loading your pet…
+            </p>
+          </section>
+        }
+      >
+        <PetAccountSection />
+      </Suspense>
 
       <section className="empty-state" aria-labelledby="pet-next-heading">
-        <h2 id="pet-next-heading">What comes later</h2>
+        <h2 id="pet-next-heading">Private by default</h2>
         <p>
-          In this version your pet lives only in this browser on this device
-          (name, pets, and treats included) — the paw-drawn cat is an original
-          prototype pending your review. Accessories bought with earned
-          points, richer animation, and cloud sync arrive with the later
-          server-authoritative points and persistence increments. Nothing
-          here can be bought with real money, ever.
+          Your pet always lives on this device first. When you&apos;re
+          signed in, name/pets/treats also sync privately to your Supabase
+          account with owner-only row-level security (counters increment
+          atomically in the database). When signed out (or sync is
+          unavailable), your pet stays only in this browser. Accessories
+          bought with earned points arrive with the later points increment —
+          nothing here can be bought with real money, ever. The cat artwork
+          is an original prototype (asset A-007) pending your review.
         </p>
       </section>
     </>

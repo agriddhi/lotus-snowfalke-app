@@ -30,7 +30,7 @@ const HOME_CARDS = [
     icon: "🐾",
     title: "Pet Companion",
     description:
-      "Name your gentle cat companion, interact and feed — works now, saved only on this device. Never a guilt trip.",
+      "Name your gentle cat companion, interact and feed — works now on this device, and syncs privately to your account when signed in. Never a guilt trip.",
     status: "On this device",
   },
   {

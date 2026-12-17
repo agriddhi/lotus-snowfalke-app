@@ -62,13 +62,25 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all three Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation for check-ins, journal, and habits; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all four Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`) in the Supabase SQL Editor, then tests signed-in sync + second-account isolation across check-ins, journal, habits, and pet; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; points ledger + badges is increment 5 (server-authoritative, duplicate-proof). Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
 - **Product-owner report:** account creation failed with only the generic message. Diagnosis from screenshot + read-only auth-settings probe (no values printed): password field held 3 characters; Supabase requires ≥6 by default and the form hid that reason. Project/key pair itself verified healthy (auth health/settings 200 with key; email confirmation **on**).
 - **Fix:** signup now validates length client-side before any network call, hints "Use at least 6 characters" under the field, sets `minLength`, and maps the provider's password-length error to that specific safe message. All other provider errors remain generic (no account-enumeration leak; existing sanitization tests unchanged).
 - **Verification `[actual]`:** auth tests **8 passed** (2 new: short-password local rejection without calling Supabase; provider length-message mapping); full `npm.cmd run check` passed `[lint + typecheck clean; 26 files / 167 tests; build 13 routes]`. Live `/auth/signup` verified serving the hint. Actual account creation remains the product owner's next test (use 6+ characters; then confirm email from inbox/spam since confirmation is on).
+
+---
+
+## Pet cloud sync increment 4 checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `5d45cc2` (branding).
+- **Scope:** Server persistence for the pet companion (last local-only feature), same D-040 pattern.
+  - Migration `supabase/migrations/20261216000003_phase3_pet.sql`: `public.pets` (one row per user PK/FK, name/counter checks, server timestamps), owner-only RLS, plus `record_pet_interaction(date)` / `record_pet_treat()` SECURITY DEFINER RPCs pinned to `auth.uid()` for atomic counter increments. **Product owner still needs to run this file in Supabase SQL Editor** (fourth Phase 3 migration).
+  - Service `src/lib/pets/pet-service.ts` (create with optional seeded local counters, get, rename, interact, feed, delete; verified ownership; safe errors) + adapter (RPC increments, sanitized errors).
+  - Wiring: pet page Partial Prerender; signed-in cloud pet wins over local cache; welcome/interact/feed/rename/reset sync via server actions with local-first semantics (device-only pets create their cloud row on first sync action with counters carried over). Signed-out keeps labeled local pet.
+- **Verification `[actual]`:** targeted backend **3 files / 13 passed**; full `npm.cmd run check` passed `[lint + typecheck clean; 33 files / 203 tests; build 13 routes, pet ◐]`. Live port-3001 signed-out pet rendering verified. Signed-in live sync + migration application remain product-owner tests.
+- **Next:** Product owner runs all four Phase 3 migrations and tests signed-in sync + isolation across check-ins/journal/habits/pet; then points ledger + badges increment 5. M1 theme review also still pending (no M2 until reviewed per instruction).
 
 ---
 
