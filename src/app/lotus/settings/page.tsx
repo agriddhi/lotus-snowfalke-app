@@ -209,8 +209,9 @@ export default function SettingsPage() {
         <p className="eyebrow">Phase 2 · local</p>
         <h1 id="page-title">Settings</h1>
         <p className="lede">
-          Appearance + local preference export/reset work on this device. Other
-          account, privacy, and module settings are not implemented.
+          Appearance and local preference export/reset work on this device.
+          Your private profile and privacy choices below save to your account
+          when signed in.
         </p>
       </section>
 

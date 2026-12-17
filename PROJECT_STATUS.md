@@ -72,6 +72,16 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 
 ---
 
+## Branding + leftover patches checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `7e6f477` (M1).
+- **Branding (product-owner instruction):** public app name is now simply **Lotus** — metadata title/applicationName, PWA manifest (name/theme colors), header brand, README title + current-phase/not-implemented lines updated. Snowflake remains the internal reserved space/route name; historical docs unchanged. Owner logo `finalproducts/lotusapp-logo.png` (1254²) auto-cropped to artwork bounds (1044²) and resized into `public/icons/lotus-logo-512.png`, `icon-512/192.png`, `apple-touch-icon.png`, `favicon.ico` (asset A-009; A-001 marked superseded as icon source); header now shows the logo image + "Lotus".
+- **Patch cleared:** Settings hero copy no longer claims account settings unimplemented; stray untracked `supabase/Desktop.lnk` (shortcut to Desktop folder) removed — target untouched.
+- **Still owner-pending patches (not code):** (1) add `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel + redeploy (production auth currently unavailable); (2) run 3 Phase 3 migrations in Supabase SQL Editor; (3) live tests — signup/confirm, username save, signed-in sync for check-in/journal/habits, second-account isolation; (4) merge decision for stale `main`.
+- **Verification `[actual]`:** full `npm.cmd run check` + live brand/icon/settings markers + branch push recorded below at commit time. M1 theme review still pending product owner (branding lands on the same unreviewed branch).
+
+---
+
 ## Milestone 1 design system checkpoint — 2026-12-17
 
 - **Branch:** `complete-redesign` (from `visual-home-refresh` `4e50d47`); previous checkpoint `4e50d47`.

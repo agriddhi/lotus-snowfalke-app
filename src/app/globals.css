@@ -1280,6 +1280,14 @@ html[data-theme="pixel-kawaii"] .brand-mark {
   font-weight: 800;
 }
 
+.brand-logo {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 28%;
+  object-fit: cover;
+}
+
 .brand-snow {
   color: var(--color-lilac);
   font-weight: 700;

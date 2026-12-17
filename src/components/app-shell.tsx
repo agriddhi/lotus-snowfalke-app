@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { LotusNav } from "@/components/lotus-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TimeOfDayBackground } from "@/components/time-of-day-background";
-import { Avatar, LotusMark } from "@/components/ui";
+import { Avatar } from "@/components/ui";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -16,11 +16,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="app-header">
         <Link className="brand" href="/lotus">
           <span className="brand-mark" aria-hidden="true">
-            <LotusMark size={30} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny local brand logo; next/image optimization is unnecessary here */}
+            <img src="/icons/icon-192.png" alt="" className="brand-logo" />
           </span>
-          <span className="brand-name">
-            Lotus <span className="brand-snow">+ Snowflake</span>
-          </span>
+          <span className="brand-name">Lotus</span>
         </Link>
         <div className="header-actions">
           <nav className="account-links" aria-label="Account">

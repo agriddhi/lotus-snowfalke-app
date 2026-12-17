@@ -1,13 +1,13 @@
 {
-  "name": "Lotus + Snowflake",
+  "name": "Lotus",
   "short_name": "Lotus",
   "description": "Calm private self-development; connected sharing comes later.",
   "id": "/lotus",
   "start_url": "/lotus",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#1b1525",
-  "theme_color": "#1b1525",
+  "background_color": "#f7eefc",
+  "theme_color": "#7c5cd6",
   "lang": "en",
   "dir": "ltr",
   "icons": [

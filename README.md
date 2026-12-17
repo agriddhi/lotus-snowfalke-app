@@ -1,8 +1,8 @@
-# Lotus + Snowflake
+# Lotus
 
-**Current phase:** Phase 1 verified app shell + **Phase 2 provider-independent + offline verified foundations** + **site locally live**  
+**Current phase:** Phase 3 Lotus MVP in progress — local slices complete (check-in, journal, habits, pet, progress), cloud sync built for check-ins/journal/habits (owner migration + live tests pending), accounts/profiles live locally; Milestone 1 design system on `complete-redesign` branch.  
 **Approved scope:** responsive mobile-first Lotus shell; honest unimplemented routes; Pixel-kawaii + Minimalist; effects + reduced-motion; CSS-only time-of-day prototype; PWA basics; checks; reserved Snowflake boundary; Phase 2 username validation + private profile model + reusable profile form + ownership checks + Supabase-ready migration + PostgreSQL RLS + timestamp tests + local preference export/reset.  
-**Not implemented:** full Lotus MVP; actual Supabase auth/profile connection; account recovery; age + consent; account export/deletion; private feature data; points; badges; pet; Snowflake; production deployment.  
+**Not implemented:** points ledger/badges; pet cloud sync/accessories; Snowflake social (reserved page only); budget/period/photos/moodboards; account export/deletion + recovery UI; production deployment env (Vercel Supabase vars + redeploy pending).  
 **Phase 2 detail:** `docs/phase2/PHASE2_ACCOUNTS_PROFILES.md`.
 
 ## Local setup

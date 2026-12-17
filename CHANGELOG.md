@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Branding: app name "Lotus" + owner logo; leftover patches
+
+### Changed
+- App display name simplified to **Lotus** (page title/applicationName, PWA manifest name, header brand, README title/status lines). Snowflake remains the reserved internal space/route name.
+- Product-owner logo integrated (A-009): auto-cropped/resized derivatives now serve header brand + 512/192/apple icons + favicon; generated SVG fallback retained.
+- Patches: Settings hero copy corrected (profile saving is implemented); stray untracked `Desktop.lnk` shortcut removed (target untouched).
+
+### Verification `[actual results]`
+- Full `npm.cmd run check` + live brand/icon markers + branch push recorded in PROJECT_STATUS checkpoint. Still owner-pending: Vercel env vars + redeploy, 3 SQL migrations, live 2-account sync tests.
+
 ## 2026-12-17 — Milestone 1 design system `[complete-redesign branch]`
 
 ### Changed
