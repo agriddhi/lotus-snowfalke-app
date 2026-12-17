@@ -40,7 +40,7 @@ class FakePointsRepository implements PointsRepository {
         awarded: false,
         entryId: existing.id,
         delta: existing.delta,
-        reason: existing.reason,
+        reason: existing.reason as AwardOutcome["reason"],
         referenceDate: existing.referenceDate,
         createdAt: existing.createdAt,
       };
@@ -74,7 +74,7 @@ class FakePointsRepository implements PointsRepository {
       awarded: true,
       entryId: entry.id,
       delta: entry.delta,
-      reason: entry.reason,
+      reason: entry.reason as AwardOutcome["reason"],
       referenceDate: entry.referenceDate,
       createdAt: entry.createdAt,
     };
