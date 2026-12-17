@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Milestone 2 application shell + navigation
+
+### Changed
+- Desktop persistent sidebar: owner logo/brand, Lotus↔Snowflake space switcher (route-aware), all 11 sections with icons, profile + real points balance + working collapse (icon rail) at the bottom.
+- Mobile: compact header + bottom bar (Home, Journal, raised quick-add, Habits, More sheet with every section + Snowflake Explore); quick-add sheet links to real feature pages.
+- Global header: greeting/date/breadcrumb by route, notifications menu (honest empty state + real links), server-derived points pill (no invented balance), existing auth/avatar/appearance retained.
+- New real routes: Goals/Wellness/Budget honest Phase 6 reserved pages; Rewards page reusing extracted `PointsPanel`; Snowflake preview redesigned inside the shell with links back to Lotus. Every nav item opens a real page.
+
+### Verification `[actual results]`
+- Targeted: 5 files / 15 passed. Full `npm.cmd run check`: lint + typecheck clean, **44 files / 253 tests**, build **17 routes** (+ standalone build EXIT=0). Live probes verified switcher/sections/collapse/More/points/greeting across home, goals, rewards, snowflake. Screenshot review = owner gate.
+
 ## 2026-12-17 — Account data export + deletion `[Settings]`
 
 ### Added

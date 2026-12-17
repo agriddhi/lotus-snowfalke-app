@@ -11,7 +11,7 @@ export function NotImplementedState({
 }: NotImplementedStateProps) {
   return (
     <section className="empty-state" aria-labelledby="page-title">
-      <p className="eyebrow">Phase 1 app shell · {statusLabel}</p>
+      <p className="eyebrow">Lotus · {statusLabel}</p>
       <h1 id="page-title">{title}</h1>
       <p>{description}</p>
       <p className="privacy-note">

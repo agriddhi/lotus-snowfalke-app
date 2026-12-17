@@ -186,6 +186,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-050 | Export + account deletion | Export: one JSON combining device stores + verified cloud records (profile, check-ins, journal, habits, pet, full ledger ≤1000, badges, accessories); cloud failure falls back to device-only with honest message. Deletion: true auth-identity deletion via server-only service-role Admin API (cascades all owned rows incl. append-only ledger — row-wise deletion would resurrect balance, so identity deletion is the only correct path), gated behind `SUPABASE_SERVICE_ROLE_KEY` + type-DELETE modal; unconfigured deployments show an honest unavailable state instead of a fake button. Service key is server-only env, never NEXT_PUBLIC_, never logged | Confirmed scope; verified `[248 tests + build + live settings]`; live export/delete pending owner env + account test | Preserves D-009/D-040; deletion requires explicit typed confirmation + verified session, local stores cleared client-side after success |
 
+## Milestone 2 shell checkpoint `[2026-12-17; verified build + live, owner visual review pending]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-051 | Shell + navigation (M2) | Desktop persistent sidebar (brand, route-aware Lotus/Snowflake switcher, 11 icon sections, profile + real points + collapse-to-icon-rail at bottom) and separate mobile bottom bar (Home, Journal, quick-add sheet, Habits, More sheet incl. Snowflake Explore) — sidebar never squeezed into mobile. Header gains greeting/date/breadcrumb, honest notifications menu, and a server-derived points pill (sign-in prompt signed-out; never invented). Goals/Wellness/Budget are honest Phase 6 reserved pages (real routes, no dead buttons); Rewards is a real page reusing the extracted PointsPanel; Snowflake preview lives inside the shell. This supersedes the earlier no-Snowflake-link navigation expectation/test per product-owner M2 instruction | Confirmed scope (product-owner Milestone 2 instruction); verified `[253 tests + build 17 routes + live shell probes]`; visual approval pending owner review | Preserves D-044 design system + all feature handlers/data; M1 review can still request tweaks during M3 |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
