@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Pet accessories spending increment 6 `[atomic spend RPC + shop]`
+
+### Added
+- Migration `20261216000005_phase3_accessories.sql`: accessory catalogue seed (50/80/120/250 pts), owner-only `user_accessories`, ledger `accessory_purchase` reason, atomic `spend_accessory()` RPC. **Owner action pending: run in Supabase SQL Editor.**
+- Accessory service/adapter (catalogue merge, idempotent purchase, insufficient-points mapping, sanitized errors) + unit/fake-client/Postgres RLS-RPC tests; progress ledger labels extended for purchases.
+- Pet page shop: balance-aware buy buttons, owned accessories worn on the pet (`PetDisplay equipped`), signed-out sign-in prompts, honest unavailable state.
+
+### Verification `[actual results]`
+- New backend tests: 3 files / 14 passed. Full `npm.cmd run check`: lint + typecheck clean, **39 files / 235 tests**, build **13 routes**. Live signed-out pet page verified. Live purchasing pending owner migration + account test.
+- Note: working copy of migration 04 had been overwritten with pet SQL; restored intact from git HEAD and re-verified (points tests green). Running the pets migration again correctly errors `already exists` — skip already-applied files.
+
 ## 2026-12-17 — Points ledger + badges increment 5 `[server-authoritative earning]`
 
 ### Added

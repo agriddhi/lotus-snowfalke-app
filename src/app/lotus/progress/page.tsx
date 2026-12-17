@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProgressSummary } from "@/components/progress-summary";
-import { REASON_LABELS, getOwnPointsSummary } from "@/lib/points/points-service";
+import { LEDGER_REASON_LABELS, getOwnPointsSummary } from "@/lib/points/points-service";
 import { createSupabasePointsRepository } from "@/lib/points/supabase-points-repository";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -126,7 +126,7 @@ async function PointsAccountSection() {
         <ul className="checkin-history">
           {summary.recent.map((entry) => (
             <li key={entry.id}>
-              +{entry.delta} · {REASON_LABELS[entry.reason] ?? entry.reason} ·{" "}
+              +{entry.delta} · {LEDGER_REASON_LABELS[entry.reason] ?? entry.reason} ·{" "}
               {entry.referenceDate}
             </li>
           ))}

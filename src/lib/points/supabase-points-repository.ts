@@ -3,6 +3,7 @@ import type {
   AwardOutcome,
   EarnedBadgeRow,
   LedgerEntry,
+  LedgerReason,
   PointsRepository,
   PointsReason,
 } from "./points-service";
@@ -139,7 +140,7 @@ export function createSupabasePointsRepository(
           id: row.id,
           userId: row.user_id,
           delta: row.delta,
-          reason: row.reason as PointsReason,
+          reason: row.reason as LedgerReason,
           referenceDate: row.reference_date,
           createdAt: row.created_at,
         }),

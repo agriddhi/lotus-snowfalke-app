@@ -72,7 +72,7 @@ export function Avatar({
  * The one and only pet character in the environment (asset A-007,
  * moved here as the reusable PetDisplay primitive).
  */
-export function PetDisplay() {
+export function PetDisplay({ equipped = [] }: { equipped?: string[] }) {
   return (
     <svg
       viewBox="0 0 220 190"
@@ -109,6 +109,30 @@ export function PetDisplay() {
       <ellipse cx="70" cy="107" rx="10" ry="6" fill="#f9c5d5" opacity="0.85" />
       <ellipse cx="150" cy="107" rx="10" ry="6" fill="#f9c5d5" opacity="0.85" />
       <path d="M52 100l-18-4M55 113l-17 4M168 100l18-4M165 113l17 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      {equipped.includes("bow") ? (
+        <g>
+          <path d="M148 44l17-10v20Z" fill="#f28bab" stroke="#8b4a68" strokeWidth="2" />
+          <path d="M148 44l-17-10v20Z" fill="#f28bab" stroke="#8b4a68" strokeWidth="2" />
+          <circle cx="148" cy="44" r="5" fill="#e86a9c" stroke="#8b4a68" strokeWidth="2" />
+        </g>
+      ) : null}
+      {equipped.includes("star-clip") ? (
+        <text x="36" y="36" fontSize="26">⭐</text>
+      ) : null}
+      {equipped.includes("crown") ? (
+        <text x="82" y="34" fontSize="34">👑</text>
+      ) : null}
+      {equipped.includes("scarf") ? (
+        <g>
+          <path
+            d="M66 136 Q110 158 154 136 L154 152 Q110 174 66 152 Z"
+            fill="#f28bab"
+            stroke="#8b4a68"
+            strokeWidth="2.5"
+          />
+          <rect x="140" y="148" width="14" height="26" rx="5" fill="#f28bab" stroke="#8b4a68" strokeWidth="2.5" />
+        </g>
+      ) : null}
     </svg>
   );
 }

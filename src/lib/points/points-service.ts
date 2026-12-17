@@ -37,6 +37,14 @@ export const REASON_LABELS: Record<PointsReason, string> = {
   pet_treat: "Pet treat",
 };
 
+/** Ledger rows can also carry spending reasons (negative deltas). */
+export type LedgerReason = PointsReason | "accessory_purchase";
+
+export const LEDGER_REASON_LABELS: Record<LedgerReason, string> = {
+  ...REASON_LABELS,
+  accessory_purchase: "Accessory purchase",
+};
+
 export function isPointsReason(value: unknown): value is PointsReason {
   return (
     typeof value === "string" &&
@@ -63,7 +71,7 @@ export type LedgerEntry = {
   id: string;
   userId: string;
   delta: number;
-  reason: PointsReason;
+  reason: LedgerReason;
   referenceDate: string;
   createdAt: string;
 };

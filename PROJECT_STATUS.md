@@ -62,7 +62,7 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all five Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`) in the Supabase SQL Editor, then tests signed-in sync/earning + second-account isolation across check-ins, journal, habits, pet, and points; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; points spending (pet accessories via atomic spend RPC) is increment 6, then reminders + account export/deletion evaluation. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; reminders + account export/deletion evaluation is next. Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
@@ -80,6 +80,18 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 - **Wiring:** signed-in check-in save (+10/day), journal create (+5/entry), habit tick (+5/habit/day, untick never revokes), pet interact/treat (+2/day each) award best-effort after their cloud saves; Progress now Partial Prerender with Points & Badges panel (balance chip, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt). Feature privacy copy updated from “no points yet” to accurate signed-in earning.
 - **Verification `[actual]`:** targeted backend **3 files / 18 passed** after fixing SQL OUT-param ambiguity (qualified ledger columns), badge-list RPC returning jsonb + `array_append`, and two test/type issues (lint warning cleaned); full `npm.cmd run check` passed `[lint + typecheck clean; 36 files / 221 tests; build 13 routes, progress ◐]`. Live port-3001 signed-out Progress points panel verified. Signed-in earning + migration application remain product-owner tests.
 - **Next:** Product owner runs all five Phase 3 migrations and tests signed-in earning + badge unlock + second-account isolation; then points spending (pet accessories via atomic spend RPC) increment 6, then reminders + account export/deletion evaluation. M1 theme review still pending before Milestone 2 layout work.
+
+---
+
+## Accessories spending increment 6 checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `a201edb` (points/badges).
+- **Scope:** Points spending for pet accessories (first spending increment).
+  - Migration `supabase/migrations/20261216000005_phase3_accessories.sql`: `accessory_definitions` seed (Star Clip 50, Pink Bow 80, Cozy Scarf 120, Tiny Crown 250), `user_accessories` owner-only SELECT (no direct writes), ledger reason constraint extended with `accessory_purchase`, and `spend_accessory()` SECURITY DEFINER RPC pinned to `auth.uid()` — atomic balance check + ledger debit + ownership insert, idempotent per accessory, fixed `insufficient points` / `unknown accessory` messages mapped safely by the adapter. **Product owner still needs to run this file in Supabase SQL Editor** (sixth Phase 3 migration; a `pets already exists` error simply means the pet migration had already applied — skip that file).
+  - Service/adapter `src/lib/accessories/` (catalogue merge, purchase with derived balance + owned ids, typed insufficient/validation errors, raw provider text never surfaced); ledger reason types extended (`LedgerReason` incl. `accessory_purchase`, progress history labels updated).
+  - Wiring: pet page shop (signed-in: balance, buy buttons with affordability, owned accessories worn by the pet via `PetDisplay equipped`; signed-out: sign-in prompts; load failure: honest unavailable state). Purchase returns a discriminated result (production server-action errors are redacted, so messages travel in the return value). No real-money anything, ever.
+- **Verification `[actual]`:** targeted backend **3 files / 14 passed** (after fixing one SQL array-append error in the earlier points migration during this session's test run — that file's working copy had been overwritten with pet SQL and was restored from git HEAD, where the correct points content was intact); full `npm.cmd run check` passed `[lint + typecheck clean; 39 files / 235 tests; build 13 routes]`. Live port-3001 signed-out pet rendering verified. Signed-in purchasing remains a product-owner test after running migration 05.
+- **Next:** Product owner runs all six Phase 3 migrations + live-tests earning/spending/isolation; then reminders + account export/deletion evaluation increment. M1 theme review still pending before Milestone 2 layout work.
 
 ---
 

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ACCESSORIES, accessoryById } from "@/lib/accessories/accessories";
 import { CHECK_IN_STORAGE_KEY, checkInDateKey, parseCheckIns } from "@/lib/check-in";
 import {
   HABITS_STORAGE_KEY,
@@ -68,6 +70,23 @@ type PetCompanionProps = {
   onSyncFeed?: (date: string) => Promise<PetState>;
   onSyncDelete?: () => Promise<void>;
   syncLabel?: string;
+  /** Accessory shop (signed-in server data; owned accessories are worn). */
+  ownedIds?: string[];
+  balance?: number | null;
+  shopUnavailable?: boolean;
+  onPurchase?: (
+    accessoryId: string,
+  ) => Promise<
+    | {
+        ok: true;
+        purchased: boolean;
+        alreadyOwned: boolean;
+        amount: number;
+        balance: number;
+        ownedIds: string[];
+      }
+    | { ok: false; message: string }
+  >;
 };
 
 export function PetCompanion({
@@ -78,6 +97,10 @@ export function PetCompanion({
   onSyncFeed,
   onSyncDelete,
   syncLabel,
+  ownedIds: initialOwnedIds = [],
+  balance: initialBalance = null,
+  shopUnavailable = false,
+  onPurchase,
 }: PetCompanionProps = {}) {
   const [pet, setPet] = useState<PetState>({ ...EMPTY_PET });
   const [synced, setSynced] = useState(syncedPet !== null);
@@ -90,6 +113,11 @@ export function PetCompanion({
   const [confirmReset, setConfirmReset] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [ownedIds, setOwnedIds] = useState<string[]>(initialOwnedIds);
+  const [balance, setBalance] = useState<number | null>(initialBalance);
+  const [purchasingId, setPurchasingId] = useState<string | null>(null);
+  const [shopError, setShopError] = useState<string | null>(null);
+  const [shopStatus, setShopStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -260,6 +288,32 @@ export function PetCompanion({
     setStatus("Pet reset on this device. You can welcome a new pet anytime.");
   }
 
+  async function handlePurchase(accessoryId: string) {
+    if (!onPurchase || purchasingId) return;
+    setPurchasingId(accessoryId);
+    setShopError(null);
+    setShopStatus(null);
+    try {
+      const result = await onPurchase(accessoryId);
+      if (!result.ok) {
+        setShopError(result.message);
+        return;
+      }
+      setOwnedIds(result.ownedIds);
+      setBalance(result.balance);
+      const accessory = accessoryById(accessoryId);
+      setShopStatus(
+        result.alreadyOwned
+          ? `${accessory?.name ?? "Accessory"} was already yours — looking great ♡`
+          : `${accessory?.name ?? "Accessory"} purchased and worn ♡ -${result.amount} points`,
+      );
+    } catch {
+      setShopError("Could not complete this purchase. Try again in a moment.");
+    } finally {
+      setPurchasingId(null);
+    }
+  }
+
   if (!loaded) {
     return (
       <section className="panel" aria-labelledby="pet-heading">
@@ -315,6 +369,7 @@ export function PetCompanion({
   }
 
   return (
+    <>
     <section className="panel pet-panel" aria-labelledby="pet-heading">
       <h2 id="pet-heading">
         {pet.name} 🐾 <span className="motion-note">{petMoodLabel(pet, todayKey, activityToday)}</span>
@@ -322,7 +377,7 @@ export function PetCompanion({
       {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
       <div className="pet-stage">
         <div className="pet-bob">
-          <PetDisplay />
+          <PetDisplay equipped={ownedIds} />
         </div>
         {heartBurst > 0 ? (
           <span key={heartBurst} className="heart-pop" aria-hidden="true">
@@ -394,5 +449,73 @@ export function PetCompanion({
         </div>
       </Modal>
     </section>
+
+    <section className="panel" aria-labelledby="accessories-heading">
+      <h2 id="accessories-heading">
+        Accessories 🛍️{" "}
+        {balance !== null ? (
+          <span className="status-chip status-chip--available">{balance} pts</span>
+        ) : null}
+      </h2>
+      {shopUnavailable ? (
+        <p className="motion-note" role="status">
+          Accessory shop is unavailable right now — your pet and points are
+          unaffected.
+        </p>
+      ) : null}
+      <div className="support-grid">
+        {ACCESSORIES.map((accessory) => {
+          const owned = ownedIds.includes(accessory.id);
+          const affordable = balance !== null && balance >= accessory.price;
+          return (
+            <article className="empty-state" key={accessory.id}>
+              <p className="home-card-icon" aria-hidden="true">
+                {accessory.icon}
+              </p>
+              <h3>{accessory.name}</h3>
+              <p>{accessory.price} points</p>
+              {owned ? (
+                <span className="status-chip status-chip--available">Worn ✓</span>
+              ) : shopUnavailable ? (
+                <button type="button" disabled>
+                  Unavailable
+                </button>
+              ) : onPurchase ? (
+                <button
+                  type="button"
+                  disabled={purchasingId === accessory.id}
+                  onClick={() => handlePurchase(accessory.id)}
+                >
+                  {purchasingId === accessory.id
+                    ? "Buying…"
+                    : affordable
+                      ? `Buy for ${accessory.price} ⭐`
+                      : `Need ${accessory.price - (balance ?? 0)} more ⭐`}
+                </button>
+              ) : (
+                <Link className="account-link" href="/auth/login">
+                  Sign in to buy
+                </Link>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      {shopError ? (
+        <p className="error-message" role="alert">
+          {shopError}
+        </p>
+      ) : null}
+      {shopStatus ? (
+        <p className="success-message" role="status">
+          {shopStatus}
+        </p>
+      ) : null}
+      <p className="motion-note">
+        Owned accessories are worn by {pet.name} above. Points are earned
+        only — never bought with real money.
+      </p>
+    </section>
+    </>
   );
 }

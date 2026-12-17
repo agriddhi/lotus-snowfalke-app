@@ -16,6 +16,15 @@ import {
   type SavedPet,
 } from "@/lib/pets/pet-service";
 import { createSupabasePetRepository } from "@/lib/pets/supabase-pet-repository";
+import {
+  AccessoryAuthorizationError,
+  AccessoryValidationError,
+  InsufficientPointsError,
+  getOwnAccessories,
+  purchaseOwnAccessory,
+} from "@/lib/accessories/accessory-service";
+import { createSupabaseAccessoryRepository } from "@/lib/accessories/supabase-accessory-repository";
+import { createSupabasePointsRepository } from "@/lib/points/supabase-points-repository";
 import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -158,6 +167,35 @@ async function deletePetFromAccount() {
   revalidatePet();
 }
 
+async function purchaseAccessoryInAccount(accessoryId: string) {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) return { ok: false as const, message: "Sign in required to buy accessories." };
+  const supabase = await createSupabaseServerClient().catch(() => null);
+  if (!supabase) return { ok: false as const, message: "Accessory shop is unavailable right now." };
+  try {
+    const result = await purchaseOwnAccessory(
+      user.id,
+      accessoryId,
+      createSupabaseAccessoryRepository(supabase),
+    );
+    revalidatePath("/lotus/pet");
+    revalidatePath("/lotus/progress");
+    return { ok: true as const, ...result };
+  } catch (error) {
+    if (error instanceof InsufficientPointsError) {
+      return { ok: false as const, message: error.message };
+    }
+    if (error instanceof AccessoryValidationError) {
+      return { ok: false as const, message: "Unknown accessory." };
+    }
+    if (error instanceof AccessoryAuthorizationError) {
+      return { ok: false as const, message: "Sign in required to buy accessories." };
+    }
+    return { ok: false as const, message: "Could not complete this purchase. Try again." };
+  }
+}
+
 function SyncNotice({ children }: { children: React.ReactNode }) {
   return (
     <p className="panel motion-note" role="status">
@@ -225,6 +263,19 @@ async function PetAccountSection() {
     // welcome/interact/feed via the create action.
   }
 
+  let shopOwnedIds: string[] = [];
+  let shopBalance: number | null = null;
+  let shopUnavailable = false;
+  try {
+    const supabaseClient = await createSupabaseServerClient();
+    const accessoryRepository = createSupabaseAccessoryRepository(supabaseClient);
+    const statuses = await getOwnAccessories(user.id, accessoryRepository);
+    shopOwnedIds = statuses.filter((status) => status.owned).map((status) => status.id);
+    shopBalance = await createSupabasePointsRepository(supabaseClient).getBalanceOwn(user.id);
+  } catch {
+    shopUnavailable = true;
+  }
+
   return (
     <>
       <SyncNotice>
@@ -239,6 +290,10 @@ async function PetAccountSection() {
         onSyncFeed={feedPetInAccount}
         onSyncDelete={deletePetFromAccount}
         syncLabel="Synced privately to your account when you interact, feed, or rename."
+        ownedIds={shopOwnedIds}
+        balance={shopBalance}
+        shopUnavailable={shopUnavailable}
+        onPurchase={shopUnavailable ? undefined : purchaseAccessoryInAccount}
       />
     </>
   );
@@ -277,10 +332,11 @@ export default function PetPage() {
           signed in, name/pets/treats also sync privately to your Supabase
           account with owner-only row-level security (counters increment
           atomically in the database). When signed out (or sync is
-          unavailable), your pet stays only in this browser. You now earn
-          points for pet moments while signed in (see Progress); spending
-          them on accessories comes in the next increment — nothing here
-          can be bought with real money, ever. The cat artwork
+          unavailable), your pet stays only in this browser. You earn
+          points for pet moments while signed in (see Progress) and can
+          spend them on accessories in the shop above — atomic and
+          server-checked; nothing here can be bought with real money,
+          ever. The cat artwork
           is an original prototype (asset A-007) pending your review.
         </p>
       </section>

@@ -168,6 +168,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-047 | Points ledger + badges (earn) | Server-authoritative earning only: append-only ledger with SELECT-own only (no client insert/update/delete grants), SECURITY DEFINER award RPC pinned to auth.uid() with fixed reason amounts (10/5/5/2/2), unique (user,key) idempotency, 50/day cap by reference date; balance always derived in SQL; badges granted in SQL from real activity counts (6 definitions seeded in migration, mirrored in TS for display). Feature actions award best-effort AFTER core save succeeds (same key replays safely); unticking a habit never revokes earned points. Spending/accessories are the next increment via a separate atomic spend RPC — no client-editable balances ever | Confirmed scope; verified `[221 tests + build + live signed-out panel]`; signed-in earning pending owner migration + account test | Preserves D-008/D-040/D-046; points are internal-only, never purchasable/withdrawable/cash-convertible |
 
+## Accessories spending checkpoint `[2026-12-17; code + PGlite verified, live pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-048 | Points spending + accessories | First spending increment: catalogue + ownership tables (SELECT-own only), ledger extended with `accessory_purchase`, atomic `spend_accessory()` RPC (auth.uid()-pinned balance check + debit + ownership in one transaction, idempotent per accessory, fixed safe error phrases). Owned accessories are worn by the pet all at once (no separate equip state — simpler and matches the 4-item catalogue); equip toggles can refine later. Points remain internal-only: never purchasable, withdrawable, or cash-convertible | Confirmed scope; verified `[235 tests + build + live signed-out pet page]`; live purchase pending owner migration + account test | Preserves D-040/D-046/D-047; reminders + export/deletion are next evaluations |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
