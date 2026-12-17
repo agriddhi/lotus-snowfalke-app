@@ -2,6 +2,14 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-17 — Check-in reminders (local preferences + browser notifications)
+
+### Added
+- Settings “Check-in reminder”: on/off + time, saved on this device (`lotus-reminders-v1`, safe parse + tests), explicit permission button, scheduling while the app/tab is open via service-worker/Notification API, daily re-arm. UI states plainly that there is no closed-app/server push in this slice.
+
+### Verification `[actual results]`
+- Targeted: 2 files / 10 passed. Full `npm.cmd run check`: lint + typecheck clean, **41 files / 245 tests**, build **13 routes**. Live Settings reminder section verified. Notification firing = product-owner browser test.
+
 ## 2026-12-17 — Pet accessories spending increment 6 `[atomic spend RPC + shop]`
 
 ### Added

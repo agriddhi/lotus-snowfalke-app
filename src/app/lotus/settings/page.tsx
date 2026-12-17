@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LocalDataControls } from "@/components/local-data-controls";
+import { ReminderSettings } from "@/components/reminder-settings";
 import { ProfileForm, type ProfileFormValues } from "@/components/profile-form";
 import { ErrorState } from "@/components/states";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -209,9 +210,9 @@ export default function SettingsPage() {
         <p className="eyebrow">Phase 2 · local</p>
         <h1 id="page-title">Settings</h1>
         <p className="lede">
-          Appearance and local preference export/reset work on this device.
-          Your private profile and privacy choices below save to your account
-          when signed in.
+          Appearance, locally-saved reminder preferences, and local
+          preference export/reset work on this device. Your private profile
+          and privacy choices below save to your account when signed in.
         </p>
       </section>
 
@@ -221,6 +222,8 @@ export default function SettingsPage() {
       </section>
 
       <LocalDataControls />
+
+      <ReminderSettings />
 
       <section className="empty-state" aria-labelledby="pending-heading">
         <Suspense

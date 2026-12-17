@@ -62,7 +62,7 @@
 
 ## Next single task
 
-Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; reminders + account export/deletion evaluation is next. Historical Phase 0 review items above remain pending where not separately approved.
+Product owner tests: header `Create account` → confirm/sign-in → Settings username save; Daily Check-in and Journal save + reload persistence on device. Product owner runs all six Phase 3 migrations (`20261216000000_phase3_check_ins.sql`, `20261216000001_phase3_journal_entries.sql`, `20261216000002_phase3_habits.sql`, `20261216000003_phase3_pet.sql`, `20261216000004_phase3_points_badges.sql`, `20261216000005_phase3_accessories.sql`) in the Supabase SQL Editor (skip any reporting "already exists"), then tests signed-in sync/earning/spending + second-account isolation; then review Milestone 1 themes (Pixel pastel + Minimalist) on the complete-redesign branch before Milestone 2; account export/deletion evaluation is next (export first; auth-identity deletion needs a server-only service-role design — not faked). Historical Phase 0 review items above remain pending where not separately approved.
 
 ## Signup password-length feedback checkpoint — 2026-12-16
 
@@ -80,6 +80,15 @@ Product owner tests: header `Create account` → confirm/sign-in → Settings us
 - **Wiring:** signed-in check-in save (+10/day), journal create (+5/entry), habit tick (+5/habit/day, untick never revokes), pet interact/treat (+2/day each) award best-effort after their cloud saves; Progress now Partial Prerender with Points & Badges panel (balance chip, earned/locked badges with dates, recent history; signed-out shows earn rules + sign-in prompt). Feature privacy copy updated from “no points yet” to accurate signed-in earning.
 - **Verification `[actual]`:** targeted backend **3 files / 18 passed** after fixing SQL OUT-param ambiguity (qualified ledger columns), badge-list RPC returning jsonb + `array_append`, and two test/type issues (lint warning cleaned); full `npm.cmd run check` passed `[lint + typecheck clean; 36 files / 221 tests; build 13 routes, progress ◐]`. Live port-3001 signed-out Progress points panel verified. Signed-in earning + migration application remain product-owner tests.
 - **Next:** Product owner runs all five Phase 3 migrations and tests signed-in earning + badge unlock + second-account isolation; then points spending (pet accessories via atomic spend RPC) increment 6, then reminders + account export/deletion evaluation. M1 theme review still pending before Milestone 2 layout work.
+
+---
+
+## Check-in reminders (local) checkpoint — 2026-12-17
+
+- **Branch:** `complete-redesign`; previous checkpoint `96ebe91` (accessories test fix).
+- **Scope:** Phase 3 item 10 local slice — reminder preferences in Settings (`src/lib/reminders.ts` + `ReminderSettings`): on/off toggle, time picker, browser Notification permission flow (explicit button only), scheduling via timeout in the open app/tab using service-worker registration with `Notification` fallback, re-armed daily after firing. Preferences persist in versioned safe localStorage (`lotus-reminders-v1`). **Honest limits stated in UI:** fires only while app/tab is open; no server push, Background Sync, or closed-app guarantee — true background push needs a separate VAPID/server increment and is not claimed. No account sync of reminder preferences in this slice.
+- **Verification `[actual]`:** targeted reminders lib + component tests **2 files / 10 passed** (localStorage stubbed in jsdom); full `npm.cmd run check` passed `[lint clean after removing one unused eslint-disable comment (warning only); typecheck clean; 41 files / 245 tests; build 13 routes]`. Live port-3001 Settings verified (reminder section + open-tab copy served). Actual notification firing is a product-owner browser test (allow permission, set time ~1 minute ahead, keep tab open).
+- **Next:** Account data export/deletion evaluation increment (export own cloud+local data as JSON; deletion design — deleting row data vs auth identity requires a server-only service-role path, explicitly not faked). M1 theme review still pending before Milestone 2.
 
 ---
 

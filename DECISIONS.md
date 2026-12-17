@@ -174,6 +174,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-048 | Points spending + accessories | First spending increment: catalogue + ownership tables (SELECT-own only), ledger extended with `accessory_purchase`, atomic `spend_accessory()` RPC (auth.uid()-pinned balance check + debit + ownership in one transaction, idempotent per accessory, fixed safe error phrases). Owned accessories are worn by the pet all at once (no separate equip state — simpler and matches the 4-item catalogue); equip toggles can refine later. Points remain internal-only: never purchasable, withdrawable, or cash-convertible | Confirmed scope; verified `[235 tests + build + live signed-out pet page]`; live purchase pending owner migration + account test | Preserves D-040/D-046/D-047; reminders + export/deletion are next evaluations |
 
+## Check-in reminders checkpoint `[2026-12-17; verified build + live]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-049 | Reminders (local) | Phase 3 item 10 as honest local slice: device-only preferences (versioned safe storage), explicit permission request, scheduling only while app/tab is open (SW registration → Notification fallback), daily re-arm. Closed-app/server push (VAPID + subscriptions + server scheduler) is a separate future increment with cost/privacy review — never implied by this slice | Confirmed scope; verified `[245 tests + build + live settings]`; firing pending owner browser test | Preserves D-009 privacy-by-default; no reminder data leaves the device |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |
