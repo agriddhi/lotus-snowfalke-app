@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-18 — Milestone 6 wellness, rhythm & budget
+
+### Added
+- **Wellness dashboard:** mood/energy history charts from check-ins, sleep log + wellness notes (per-day upsert, edit/delete), weekly/monthly summaries, calendar visualization, reflection panel; cloud migration `…0008` + service/adapter.
+- **My Rhythm (new `/lotus/rhythm`):** optional daily energy/mood/focus/social/sleep logging, weekday pattern averages (28d), and a **separate opt-in period tracker** (off by default, own table/policies, descriptive gaps only — never predictions); cloud migration `…0009` + service/adapter.
+- **Budget tracker:** monthly overview (income/expenses/remaining), add/edit/delete transactions in integer cents with categories, spending/income category charts, savings goal + progress, month-over-month comparison; cloud migration `…0010` + service/adapter.
+- **Privacy:** owner-only RLS on all sensitive tables with PGlite tests proving cross-user/anon denial; database-enforced, never profile/social-exposed.
+
+### Verification `[actual results]`
+- Targeted: 11 files / 45 passed. Full `npm.cmd run check`: lint + typecheck clean, **57 files / 320 tests**, build **22 routes** (exit 0). Live wellness/rhythm/budget pages verified (200). Owner actions pending: run migrations 08–10, browser flows + signed-in sync/isolation tests.
+
 ## 2026-12-18 — Milestone 5 journal, habits & goals upgrade
 
 ### Added

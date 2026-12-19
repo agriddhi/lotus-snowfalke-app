@@ -2571,6 +2571,124 @@ button.calendar-day {
   gap: var(--space-2);
 }
 
+/* =====================================================================
+   M6 WELLNESS / RHYTHM / BUDGET
+   ===================================================================== */
+
+.summary-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 30rem) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chart-rows {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-label {
+  font-weight: 700;
+}
+
+.chart-track {
+  display: block;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.chart-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+
+.chart-fill--income {
+  background: var(--color-sage, var(--color-accent));
+}
+
+.chart-value {
+  font-weight: 800;
+  text-align: right;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  height: 8.5rem;
+  padding-top: var(--space-2);
+}
+
+.bar-col {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.bar {
+  display: block;
+  min-height: 0.5rem;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--color-accent);
+}
+
+.bar--empty {
+  background: var(--color-surface);
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.budget-amount {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.comparison-table {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.comparison-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+.comparison-row--head {
+  font-weight: 800;
+  background: transparent;
+  padding-inline: var(--space-3);
+}
+
 @media (min-width: 48rem) {
   .home-dashboard {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);

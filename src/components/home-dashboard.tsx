@@ -158,7 +158,7 @@ function WidgetShell({
  * passed by the server page. Widgets can be rearranged/hidden and
  * restored; layout persists on this device. No invented stats —
  * empty states say so plainly. Goals shown are habits + honestly
- * computed local milestones (the Goals feature itself is Phase 6).
+ * computed local milestones (deep goal editing lives on /lotus/goals).
  */
 export function HomeDashboard({
   syncedCheckIns = [],

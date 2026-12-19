@@ -7,8 +7,8 @@ export type LotusSection = {
 
 /**
  * Desktop sidebar order (Milestone 2 shell). Every href is a real
- * route: Phase 6 items (Goals/Wellness/Budget) open honest reserved
- * pages; Rewards opens the real points/badges page.
+ * route: Goals opened in Milestone 5 and Wellness/Rhythm/Budget in
+ * Milestone 6; Rewards opens the real points/badges page.
  */
 export const LOTUS_SECTIONS: readonly LotusSection[] = [
   {
@@ -39,19 +39,25 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
     href: "/lotus/goals",
     label: "Goals",
     icon: "◎",
-    description: "Goals and milestones are planned for a later phase; nothing is tracked yet.",
+    description: "Goals, milestones, and tasks on this device, at your pace.",
   },
   {
     href: "/lotus/wellness",
     label: "Wellness",
     icon: "♡",
-    description: "Wellness logs (sleep, movement, hydration) are planned for a later phase.",
+    description: "Mood/energy history, sleep log, and weekly/monthly summaries — private, descriptive only.",
+  },
+  {
+    href: "/lotus/rhythm",
+    label: "Rhythm",
+    icon: "♪",
+    description: "Your personal patterns (energy, mood, focus, sleep); optional separate period tracking, off by default.",
   },
   {
     href: "/lotus/budget",
     label: "Budget",
     icon: "◐",
-    description: "Private budget tracking is planned for a later phase; no financial data is collected.",
+    description: "Private monthly budget: income, expenses, savings goal. Manual entries only, never public.",
   },
   {
     href: "/lotus/pet",

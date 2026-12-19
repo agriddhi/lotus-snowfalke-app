@@ -204,6 +204,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-054 | Home sanctuary (M4) | Home becomes a modular widget dashboard (check-in, overview, pet, goals/milestones, progress chart, inspiration) fed only by real local stores merged with signed-in cloud copies; feature-page handlers remain the source of truth (home check-in/pet actions reuse the same server-action patterns + points awards). Personalization (order/hide/restore) persists device-only via versioned safe layout storage; desktop positional grid follows user order. No tasks row (no tasks feature), no invented stats or points — Goals widget honestly derives from habits + computed local milestones and links to the reserved Phase 6 Goals page | Confirmed scope (product-owner Milestone 4 instruction); verified `[266 tests + build + live home]`; visual approval pending owner review | Preserves D-009/D-040s data patterns; M5 feature-page polish folds in owner M1–M4 tweaks |
 
+## Milestone 6 wellness/rhythm/budget checkpoint `[2026-12-18; verified build + live, cloud tables pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-056 | Wellness / My Rhythm / Budget sections | Three dedicated sections ship local-first with owner-only-RLS cloud backends (migrations 08/09/10): wellness = check-in mood/energy history + per-day sleep/wellness notes + 7d/30d summaries + calendar; rhythm = optional daily 1–5 self-ratings with descriptive weekday averages, and period tracking as a **separate opt-in table/panel** (off by default, gaps between recorded starts only — no diagnosis/prediction anywhere); budget = integer-cents income/expense CRUD, category charts, savings target/progress, month comparison. Sensitive health/financial data is protected by database RLS + service ownership checks (PGlite-verified), never by frontend hiding, and never exposed via profiles/social; points remain separate from money | Confirmed scope (product-owner Milestone 6 instruction); verified `[320 tests + build + live pages]`; signed-in sync/isolation pending owner migrations 08–10 + live tests | Preserves D-009/D-040s/D-055 patterns; legacy rows default safely; no bank connection, no financial/medical advice claims |
+
 ## Milestone 5 journal/habits/goals checkpoint `[2026-12-18; verified build + live, cloud fields pending owner migration]`
 
 | ID | Area | Decision | Status | Notes |

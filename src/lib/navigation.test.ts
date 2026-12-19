@@ -6,7 +6,7 @@ import {
 } from "./navigation";
 
 describe("Lotus navigation (Milestone 2 shell)", () => {
-  it("provides real routes for the responsive shell incl. reserved Phase 6 pages", () => {
+  it("provides real routes for the responsive shell incl. Milestone 5/6 sections", () => {
     expect(LOTUS_SECTIONS.map((section) => section.href)).toEqual([
       "/lotus",
       "/lotus/check-in",
@@ -14,6 +14,7 @@ describe("Lotus navigation (Milestone 2 shell)", () => {
       "/lotus/habits",
       "/lotus/goals",
       "/lotus/wellness",
+      "/lotus/rhythm",
       "/lotus/budget",
       "/lotus/pet",
       "/lotus/rewards",

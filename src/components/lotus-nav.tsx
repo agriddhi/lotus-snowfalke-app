@@ -68,8 +68,8 @@ function sectionByHref(href: string): LotusSection {
  * sections, profile + points + collapse at the bottom).
  * Mobile: compact bottom bar (Home, Journal, quick-add, Habits,
  * More sheet) — the desktop sidebar is never squeezed into mobile.
- * Every link opens a real route; Phase 6 items open honest reserved
- * pages; Snowflake opens its reserved preview page.
+ * Every link opens a real route (Goals/Wellness/Rhythm/Budget are
+ * real since Milestones 5–6); Snowflake opens its reserved preview.
  */
 export function LotusNav({ pointsBalance = null, userLabel = null }: LotusNavProps) {
   const pathname = usePathname();
