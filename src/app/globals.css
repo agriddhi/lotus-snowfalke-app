@@ -2918,6 +2918,172 @@ button.calendar-day {
   }
 }
 
+/* =====================================================================
+   M8 SNOWFLAKE SPACE — icy scope over the shared theme system.
+   Distinct personality (frost blues, sharp crystal cards, ❄ motifs)
+   while panels/buttons still inherit Lotus theme tokens, so Pixel
+   Kawaii and Minimalist both keep working inside Snowflake.
+   ===================================================================== */
+
+.snowflake-space {
+  --sf-ice: #3a7bd5;
+  --sf-deep: #173a5e;
+  --sf-frost: #dcefff;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.snowflake-hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.85), transparent 22%),
+    radial-gradient(circle at 12% 82%, rgba(255, 255, 255, 0.6), transparent 26%),
+    linear-gradient(135deg, #bfe3ff 0%, #e6f5ff 48%, #cfe8ff 100%);
+  color: var(--sf-deep);
+  border: 2px solid var(--sf-ice);
+  clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 1.25rem 100%, 0 calc(100% - 1.25rem));
+}
+
+.snowflake-hero .lede {
+  color: var(--sf-deep);
+}
+
+.snowflake-hero .eyebrow {
+  color: var(--sf-ice);
+}
+
+html[data-theme="minimalist"] .snowflake-hero {
+  clip-path: none;
+  border-width: 1px;
+}
+
+.snowflake-notice {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed var(--sf-ice);
+  color: var(--sf-deep);
+  font-weight: 700;
+}
+
+.snowflake-tabs {
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.snowflake-tabs ul {
+  display: flex;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+}
+
+.snowflake-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.snowflake-tab:hover {
+  border-color: var(--sf-ice);
+}
+
+.snowflake-tab--active {
+  background: var(--sf-ice);
+  border-color: var(--sf-ice);
+  color: #ffffff;
+}
+
+.snowflake-panel {
+  border-top: 4px solid var(--sf-ice);
+}
+
+.snowflake-safety-list {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.snowflake-mock {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.snowflake-mock-post {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.snowflake-mock-avatar {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sf-frost), var(--sf-ice));
+}
+
+.snowflake-mock-lines {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.snowflake-mock-line {
+  display: block;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: var(--color-border);
+  opacity: 0.65;
+}
+
+.snowflake-profile-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.snowflake-profile-avatar {
+  display: grid;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sf-frost), var(--sf-ice));
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.snowflake-canvas-mock {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-medium);
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 23px, var(--color-surface) 23px, var(--color-surface) 24px),
+    repeating-linear-gradient(90deg, transparent, transparent 23px, var(--color-surface) 23px, var(--color-surface) 24px),
+    var(--color-surface-raised);
+  font-size: 2rem;
+}
+
 @media (min-width: 48rem) {
   .home-dashboard {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);

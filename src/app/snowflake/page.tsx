@@ -1,46 +1,60 @@
 import Link from "next/link";
-import { AppShell } from "@/components/app-shell";
-import { LOTUS_SECTIONS } from "@/lib/navigation";
+import { Suspense } from "react";
+import {
+  MockBars,
+  MockLayout,
+  PreviewHero,
+  SafetyPanel,
+} from "@/components/snowflake-preview";
+import { SNOWFLAKE_SECTIONS } from "@/lib/snowflake";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
+import { validateUsername } from "@/lib/accounts/username";
 
 /**
- * Snowflake preview (Milestone 2 shell). Social features are a later
- * phase gated on Lotus MVP approval — this page is an honest preview
- * inside the real shell, with working links back to Lotus. No fake
- * social controls, posts, or placeholder actions.
+ * Snowflake social home (Milestone 8 preview). The feed below is a
+ * decorative layout skeleton — there are no real posts, people, or
+ * interactions yet, and the copy says so plainly.
  */
-export default function SnowflakeReservedPage() {
-  const lotusLinks = LOTUS_SECTIONS.filter((section) =>
-    ["/lotus", "/lotus/journal", "/lotus/pet", "/lotus/rewards"].includes(
+async function SnowflakeHomeContent() {
+  const user = await getVerifiedUser().catch(() => null);
+  const username =
+    user?.metadataUsername && validateUsername(user.metadataUsername).ok
+      ? user.metadataUsername
+      : null;
+  const corners = SNOWFLAKE_SECTIONS.filter((section) =>
+    ["/snowflake/wish-corner", "/snowflake/rant-corner", "/snowflake/studio", "/snowflake/games", "/snowflake/challenges"].includes(
       section.href,
     ),
   );
 
   return (
-    <AppShell>
-      <section className="hero-panel" aria-labelledby="page-title">
-        <p className="eyebrow">Snowflake · coming later</p>
-        <h1 id="page-title">Snowflake ❄</h1>
-        <p className="lede">
-          The social, creative space — profiles, posts, photo sharing,
-          private groups, challenges, and make-friends corners — is being
-          built after Lotus passes its MVP gate. Nothing here connects to
-          other people yet, and no data leaves your device from this page.
-        </p>
-        <p className="home-actions">
-          <Link className="account-link account-link--primary" href="/lotus">
-            Back to Lotus →
-          </Link>
-        </p>
-      </section>
+    <>
+      <PreviewHero
+        icon="❄"
+        title={`Snowflake${username ? ` · hi, ${username}` : ""}`}
+        lede="The social and creative half of Lotus + Snowflake — a calm, kind place to share, create, and belong. This foundation shows the shape of things to come; the social features themselves arrive only after their safety foundations are ready."
+      />
 
-      <section className="panel" aria-labelledby="snowflake-next-heading">
-        <h2 id="snowflake-next-heading">While Snowflake is built</h2>
-        <p>
-          Lotus is fully alive today — check in, write, build habits, care
-          for your pet, and earn points for accessories:
-        </p>
-        <nav className="support-grid" aria-label="Available in Lotus today">
-          {lotusLinks.map((section) => (
+      <MockLayout label="Feed layout preview — your future feed will gather posts from people and communities you choose. Nothing below is a real post.">
+        <div className="snowflake-mock-post">
+          <span className="snowflake-mock-avatar" />
+          <MockBars widths={["38%", "92%", "76%", "52%"]} />
+        </div>
+        <div className="snowflake-mock-post">
+          <span className="snowflake-mock-avatar" />
+          <MockBars widths={["30%", "84%", "64%"]} />
+        </div>
+        <div className="snowflake-mock-post">
+          <span className="snowflake-mock-avatar" />
+          <MockBars widths={["44%", "90%", "70%", "40%"]} />
+        </div>
+      </MockLayout>
+
+      <section className="panel snowflake-panel" aria-labelledby="corners-heading">
+        <h2 id="corners-heading">Corners worth wandering</h2>
+        <p>Every corner below is a labelled preview today:</p>
+        <nav className="support-grid" aria-label="Snowflake preview corners">
+          {corners.map((section) => (
             <Link className="card-link" href={section.href} key={section.href}>
               <span className="home-card-icon" aria-hidden="true">
                 {section.icon}
@@ -51,6 +65,38 @@ export default function SnowflakeReservedPage() {
           ))}
         </nav>
       </section>
-    </AppShell>
+
+      <SafetyPanel headingId="snowflake-safety-heading" />
+
+      <section className="empty-state" aria-labelledby="snowflake-today-heading">
+        <h2 id="snowflake-today-heading">Alive today, in Lotus</h2>
+        <p>
+          Everything on the Lotus side already works on this same account:{" "}
+          <Link href="/lotus/journal">your journal</Link>,{" "}
+          <Link href="/lotus/habits">habits</Link>,{" "}
+          <Link href="/lotus/pet">your pet sanctuary</Link>, and{" "}
+          <Link href="/lotus/rewards">points &amp; rewards</Link>. Snowflake
+          will reuse this profile and these privacy protections when it
+          opens — it will never silently publish your private Lotus life.
+        </p>
+      </section>
+    </>
+  );
+}
+
+export default function SnowflakeHomePage() {
+  return (
+    <Suspense
+      fallback={
+        <section className="panel" aria-labelledby="snowflake-loading-heading">
+          <h2 id="snowflake-loading-heading">Snowflake ❄</h2>
+          <p role="status" aria-live="polite">
+            Loading Snowflake…
+          </p>
+        </section>
+      }
+    >
+      <SnowflakeHomeContent />
+    </Suspense>
   );
 }

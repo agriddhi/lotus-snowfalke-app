@@ -204,6 +204,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-054 | Home sanctuary (M4) | Home becomes a modular widget dashboard (check-in, overview, pet, goals/milestones, progress chart, inspiration) fed only by real local stores merged with signed-in cloud copies; feature-page handlers remain the source of truth (home check-in/pet actions reuse the same server-action patterns + points awards). Personalization (order/hide/restore) persists device-only via versioned safe layout storage; desktop positional grid follows user order. No tasks row (no tasks feature), no invented stats or points — Goals widget honestly derives from habits + computed local milestones and links to the reserved Phase 6 Goals page | Confirmed scope (product-owner Milestone 4 instruction); verified `[266 tests + build + live home]`; visual approval pending owner review | Preserves D-009/D-040s data patterns; M5 feature-page polish folds in owner M1–M4 tweaks |
 
+## Milestone 8 Snowflake foundation checkpoint `[2026-12-18; verified build + live previews]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-058 | Snowflake space foundation | Snowflake gets its visual/navigation structure now (shared AppShell + scoped icy identity + tab bar; 11 real preview routes + draft guidelines) **without** implementing the social platform: every screen carries the shared “Preview — coming soon” notice, mock layouts are decorative labelled skeletons with no fake people/posts/controls, and the profile preview shows only the signed-in user's own identity shell (public view explicitly inactive). Public social launch remains gated on implementing privacy controls, report, block, mute, moderation, rate limits, age-appropriate safeguards, and community guidelines (listed as Planned on-screen); Customize embeds the real shared ThemeToggle so the one working control there actually works | Confirmed scope (product-owner Milestone 8 instruction); verified `[331 tests + build + live routes]`; owner visual review pending | No SQL/social backend in M8; Lotus private data is never copied into Snowflake by default |
+
 ## Milestone 7 pet sanctuary/points checkpoint `[2026-12-18; verified build + live, migration 11 pending owner]`
 
 | ID | Area | Decision | Status | Notes |

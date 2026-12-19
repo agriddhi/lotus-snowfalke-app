@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-18 — Milestone 8 Snowflake space foundation (previews)
+
+### Added
+- **Snowflake structure:** shared-shell layout with icy scoped identity + tab navigation; section registry (`src/lib/snowflake.ts`) covering all 11 screens as real routes.
+- **Preview screens:** social home/feed, profile (real signed-in identity shell), friends, communities, private groups, wish corner, rant corner, creative studio, mini games, challenges, customization — every screen labelled “Preview — coming soon” with decorative (aria-hidden) layout skeletons; no fake people, posts, or controls.
+- **Safety foundations:** pre-launch checklist (privacy controls, report, block, mute, moderation, rate limits, age-appropriate safeguards, guidelines) shown as Planned on relevant screens, plus a draft **community guidelines** page at `/snowflake/guidelines`. No SQL/social backend yet — public social stays gated.
+
+### Verification `[actual results]`
+- Targeted: 3 files / 9 passed. Full `npm.cmd run check`: lint + typecheck clean, **60 files / 331 tests**, build **33 routes** (exit 0). All 12 Snowflake routes verified live (200 + preview notice + tabs). Owner visual review pending.
+
 ## 2026-12-18 — Milestone 7 pet sanctuary, points & rewards
 
 ### Added

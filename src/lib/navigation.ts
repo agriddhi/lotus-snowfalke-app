@@ -89,7 +89,7 @@ export const SNOWFLAKE_SECTION: LotusSection = {
   href: "/snowflake",
   label: "Explore",
   icon: "❄",
-  description: "Snowflake social space — preview only until its development phase.",
+  description: "Snowflake social & creative space — labelled previews; social features coming soon.",
 };
 
 export const LOTUS_SUPPORT_LINKS = [
