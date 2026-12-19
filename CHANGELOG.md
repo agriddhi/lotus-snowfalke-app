@@ -2,6 +2,17 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-18 — Milestone 7 pet sanctuary, points & rewards
+
+### Added
+- **Pet Sanctuary:** large original pixel-art cat (A-011) in a dedicated scene — name, mood, current animation, tap-to-interact; animations Idle/Blink/Walk/Jump/Happy/Sleep/Interaction (CSS, reduced-motion + effects gated; cat never leaves the sanctuary panel).
+- **Customization:** outfits, unlockable backgrounds, wall decorations, room objects (plus accessories) purchasable with earned points through the existing atomic spend RPC; selections stored on the pet and server-validated against ownership; buying auto-equips. Migration `…0011` + service/adapter updates.
+- **Collection & history:** owned items with purchase dates, pets/treats totals, last-hello date, together-since date.
+- **Rewards page:** balance + lifetime earned/spent totals (new `get_points_totals()` SQL), 20-entry reward history, badges, and Available/Locked/Collection catalogue groups. Points remain backend-awarded with idempotency + daily cap; no user-to-user transfers.
+
+### Verification `[actual results]`
+- Targeted: 13 files / 62 passed (incl. migration-11 PGlite RLS/totals test). Full `npm.cmd run check`: lint + typecheck clean, **59 files / 328 tests**, build **22 routes** (exit 0). Live pet/rewards pages verified. Owner actions pending: run migration 11, browser animation/purchase/sync tests.
+
 ## 2026-12-18 — Milestone 6 wellness, rhythm & budget
 
 ### Added

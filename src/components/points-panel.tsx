@@ -58,7 +58,7 @@ export async function PointsPanel() {
     summary = await getOwnPointsSummary(
       user.id,
       createSupabasePointsRepository(supabase),
-      10,
+      20,
     );
   } catch {
     return (
@@ -77,13 +77,19 @@ export async function PointsPanel() {
       <h2 id="points-heading">
         Points &amp; Badges ⭐{" "}
         <span className="status-chip status-chip--available">
-          {summary.balance} pts
+          {summary.balance} pts balance
         </span>
       </h2>
+      <p className="tag-row" aria-label="Points totals">
+        <span className="status-chip">Earned all-time: {summary.totalEarned} pts</span>
+        <span className="status-chip">Spent all-time: {summary.totalSpent} pts</span>
+      </p>
       <p className="motion-note">
         Earned privately on your account (check-in +10 · habit +5 · journal
-        +5 · pet +2, up to 50/day). Internal reward only — never bought or
-        cashed out.
+        +5 · pet +2, up to 50/day). Awards are checked on the trusted
+        backend with duplicate protection — replaying an action never
+        double-awards. Internal reward only: never bought, sold,
+        transferred between users, or cashed out.
       </p>
 
       <h3>Badges</h3>

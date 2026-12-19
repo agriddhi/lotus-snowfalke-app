@@ -1,5 +1,5 @@
 import {
-  ACCESSORIES,
+  PURCHASABLE_ITEMS,
   accessoryById,
   type AccessoryDefinition,
 } from "./accessories";
@@ -98,7 +98,7 @@ export async function getOwnAccessories(
     ownedRows.map((row) => [row.accessoryId, row.purchasedAt]),
   );
   // Prefer the DB catalogue when present; fall back to the static list.
-  const definitions = catalogue.length > 0 ? catalogue : [...ACCESSORIES];
+  const definitions = catalogue.length > 0 ? catalogue : [...PURCHASABLE_ITEMS];
   return definitions.map((definition) => ({
     ...definition,
     owned: purchasedAtById.has(definition.id),

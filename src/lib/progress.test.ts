@@ -66,7 +66,16 @@ describe("progress summary", () => {
       checkIns: {},
       habits: [],
       journal: [],
-      pet: { name: "", petsGiven: 0, treatsGiven: 0, lastInteractDate: null },
+      pet: {
+        name: "",
+        petsGiven: 0,
+        treatsGiven: 0,
+        lastInteractDate: null,
+        outfitId: "none",
+        backgroundId: "meadow",
+        decorationId: "none",
+        roomObjectId: "none",
+      },
       todayKey: TODAY,
     });
     expect(summary.checkInToday).toBeNull();

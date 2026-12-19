@@ -95,6 +95,14 @@ class FakePointsRepository implements PointsRepository {
       .reduce((sum, e) => sum + e.delta, 0);
   }
 
+  async getTotalsOwn(userId: string) {
+    const own = this.entries.filter((e) => e.userId === userId);
+    return {
+      earned: own.filter((e) => e.delta > 0).reduce((sum, e) => sum + e.delta, 0),
+      spent: own.filter((e) => e.delta < 0).reduce((sum, e) => sum - e.delta, 0),
+    };
+  }
+
   async listOwn(userId: string, limit: number) {
     return this.entries.filter((e) => e.userId === userId).slice(0, limit);
   }
@@ -176,6 +184,8 @@ describe("getOwnPointsSummary", () => {
     await awardOwnPoints(USER, checkinInput, repo);
     const summary = await getOwnPointsSummary(USER, repo);
     expect(summary.balance).toBe(10);
+    expect(summary.totalEarned).toBe(10);
+    expect(summary.totalSpent).toBe(0);
     expect(summary.recent).toHaveLength(1);
     expect(summary.recent[0]).not.toHaveProperty("userId");
     expect(summary.badges).toHaveLength(6);

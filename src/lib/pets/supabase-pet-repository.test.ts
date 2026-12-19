@@ -10,8 +10,19 @@ const ROW = {
   pets_given: 2,
   treats_given: 1,
   last_interact_date: "2026-12-16",
+  selected_outfit: "spring-sweater",
+  selected_background: "sunset-garden",
+  selected_decoration: "flower-garland",
+  selected_room_object: "plant",
   created_at: "2026-12-16T10:00:00.000Z",
   updated_at: "2026-12-16T11:00:00.000Z",
+};
+
+const CUSTOM = {
+  outfitId: "spring-sweater",
+  backgroundId: "sunset-garden",
+  decorationId: "flower-garland",
+  roomObjectId: "plant",
 };
 
 function fakeClient(result: {
@@ -46,6 +57,7 @@ describe("Supabase pet repository (fake client, no network)", () => {
       petsGiven: 2,
       treatsGiven: 1,
       lastInteractDate: "2026-12-16",
+      ...CUSTOM,
     });
     expect(builder.insert).toHaveBeenCalledWith({
       user_id: "user-a",
@@ -53,8 +65,18 @@ describe("Supabase pet repository (fake client, no network)", () => {
       pets_given: 2,
       treats_given: 1,
       last_interact_date: "2026-12-16",
+      selected_outfit: "spring-sweater",
+      selected_background: "sunset-garden",
+      selected_decoration: "flower-garland",
+      selected_room_object: "plant",
     });
-    expect(saved).toMatchObject({ userId: "user-a", petsGiven: 2, updatedAt: ROW.updated_at });
+    expect(saved).toMatchObject({
+      userId: "user-a",
+      petsGiven: 2,
+      outfitId: "spring-sweater",
+      backgroundId: "sunset-garden",
+      updatedAt: ROW.updated_at,
+    });
   });
 
   it("get scopes by user_id; interaction/treat go through RPCs", async () => {
@@ -91,6 +113,10 @@ describe("Supabase pet repository (fake client, no network)", () => {
         petsGiven: 0,
         treatsGiven: 0,
         lastInteractDate: null,
+        outfitId: "none",
+        backgroundId: "meadow",
+        decorationId: "none",
+        roomObjectId: "none",
       }),
     ).rejects.toThrow("Pet database operation failed.");
     await expect(repo.recordTreatOwn("user-a")).rejects.not.toThrow(/secret|xyz/);

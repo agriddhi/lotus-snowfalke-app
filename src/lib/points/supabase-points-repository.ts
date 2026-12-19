@@ -128,6 +128,17 @@ export function createSupabasePointsRepository(
       return Number.isFinite(balance) ? balance : 0;
     },
 
+    async getTotalsOwn(userId) {
+      void userId; // RPC is pinned to auth.uid() in SQL.
+      const { data, error } = await db.rpc("get_points_totals", {}).single();
+      if (error) throwGenericError();
+      const row = data as { earned?: number; spent?: number } | null;
+      return {
+        earned: Number.isFinite(row?.earned) ? (row?.earned as number) : 0,
+        spent: Number.isFinite(row?.spent) ? (row?.spent as number) : 0,
+      };
+    },
+
     async listOwn(userId, limit) {
       const { data, error } = await ledger()
         .select(LEDGER_COLUMNS)

@@ -76,7 +76,7 @@ describe("Supabase accessory repository (fake client, no network)", () => {
     const { client, catalogueBuilder, ownedBuilder } = fakeClient({});
     const repo = createSupabaseAccessoryRepository(client);
     expect(await repo.listCatalogue()).toEqual([
-      { id: "bow", name: "Pink Bow", icon: "🎀", price: 80 },
+      { id: "bow", name: "Pink Bow", icon: "🎀", price: 80, kind: "accessory" },
     ]);
     expect(catalogueBuilder.order).toHaveBeenCalledWith("price", {
       ascending: true,

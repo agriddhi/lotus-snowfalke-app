@@ -13,6 +13,8 @@ import {
   getOwnPet,
   interactOwnPet,
   renameOwnPet,
+  updateOwnPetCustomization,
+  type PetCustomization,
   type SavedPet,
 } from "@/lib/pets/pet-service";
 import { createSupabasePetRepository } from "@/lib/pets/supabase-pet-repository";
@@ -36,6 +38,10 @@ function toLocalPet(saved: SavedPet): PetState {
     petsGiven: saved.petsGiven,
     treatsGiven: saved.treatsGiven,
     lastInteractDate: saved.lastInteractDate,
+    outfitId: saved.outfitId,
+    backgroundId: saved.backgroundId,
+    decorationId: saved.decorationId,
+    roomObjectId: saved.roomObjectId,
   };
 }
 
@@ -63,6 +69,10 @@ async function createPetInAccount(pet: PetState) {
         petsGiven: pet.petsGiven,
         treatsGiven: pet.treatsGiven,
         lastInteractDate: pet.lastInteractDate,
+        outfitId: pet.outfitId,
+        backgroundId: pet.backgroundId,
+        decorationId: pet.decorationId,
+        roomObjectId: pet.roomObjectId,
       },
       repository,
     );
@@ -96,6 +106,28 @@ async function renamePetInAccount(name: string) {
       throw new Error("Sign in required to sync your pet to your account.");
     }
     throw new Error("Could not sync your pet to your account. Try again.");
+  }
+}
+
+async function updateCustomizationInAccount(customization: PetCustomization) {
+  "use server";
+  const user = await getVerifiedUser();
+  if (!user) throw new Error("Sign in required to sync your sanctuary customization.");
+  const repository = await petRepositoryForUser();
+  if (!repository) throw new Error("Account sync is unavailable right now.");
+  try {
+    const saved = await updateOwnPetCustomization(user.id, customization, repository);
+    revalidatePet();
+    return toLocalPet(saved);
+  } catch (error) {
+    if (error instanceof PetValidationError) throw new Error(error.message);
+    if (error instanceof PetNotFoundError) {
+      throw new Error("Your pet is not in your account yet. Interact or feed to create it there.");
+    }
+    if (error instanceof PetAuthorizationError) {
+      throw new Error("Sign in required to sync your sanctuary customization.");
+    }
+    throw new Error("Could not sync your customization to your account. Try again.");
   }
 }
 
@@ -245,8 +277,11 @@ async function PetAccountSection() {
   }
 
   let syncedPet: PetState | null = null;
+  let syncedPetCreatedAt: string | null = null;
   try {
-    syncedPet = toLocalPet(await getOwnPet(user.id, repository));
+    const savedPet = await getOwnPet(user.id, repository);
+    syncedPet = toLocalPet(savedPet);
+    syncedPetCreatedAt = savedPet.createdAt;
   } catch (error) {
     if (!(error instanceof PetNotFoundError)) {
       return (
@@ -264,6 +299,7 @@ async function PetAccountSection() {
   }
 
   let shopOwnedIds: string[] = [];
+  let shopOwnedItems: Array<{ id: string; purchasedAt: string }> = [];
   let shopBalance: number | null = null;
   let shopUnavailable = false;
   try {
@@ -271,6 +307,9 @@ async function PetAccountSection() {
     const accessoryRepository = createSupabaseAccessoryRepository(supabaseClient);
     const statuses = await getOwnAccessories(user.id, accessoryRepository);
     shopOwnedIds = statuses.filter((status) => status.owned).map((status) => status.id);
+    shopOwnedItems = statuses
+      .filter((status) => status.owned && status.purchasedAt)
+      .map((status) => ({ id: status.id, purchasedAt: status.purchasedAt as string }));
     shopBalance = await createSupabasePointsRepository(supabaseClient).getBalanceOwn(user.id);
   } catch {
     shopUnavailable = true;
@@ -289,7 +328,10 @@ async function PetAccountSection() {
         onSyncInteract={interactPetInAccount}
         onSyncFeed={feedPetInAccount}
         onSyncDelete={deletePetFromAccount}
-        syncLabel="Synced privately to your account when you interact, feed, or rename."
+        onSyncCustomization={updateCustomizationInAccount}
+        syncedPetCreatedAt={syncedPetCreatedAt}
+        ownedItems={shopOwnedItems}
+        syncLabel="Synced privately to your account when you interact, feed, rename, or customize."
         ownedIds={shopOwnedIds}
         balance={shopBalance}
         shopUnavailable={shopUnavailable}
@@ -303,12 +345,13 @@ export default function PetPage() {
   return (
     <>
       <section className="hero-panel compact" aria-labelledby="page-title">
-        <p className="eyebrow">Phase 3 · pet companion</p>
-        <h1 id="page-title">Pet Companion</h1>
+        <p className="eyebrow">Milestone 7 · pet sanctuary</p>
+        <h1 id="page-title">Pet Sanctuary 🐾</h1>
         <p className="lede">
-          A gentle companion for your progress — here to celebrate small
-          steps with you. Resting, happy, or delighted: never sad, never a
-          guilt trip.
+          A dedicated little room for your pixel cat — wander, blink, jump,
+          nap, or say hello. Customize outfits, backgrounds, and
+          decorations with earned points; your pet is here to celebrate
+          small steps with you, never to guilt-trip missed days.
         </p>
       </section>
 
@@ -336,8 +379,10 @@ export default function PetPage() {
           points for pet moments while signed in (see Progress) and can
           spend them on accessories in the shop above — atomic and
           server-checked; nothing here can be bought with real money,
-          ever. The cat artwork
-          is an original prototype (asset A-007) pending your review.
+          ever. Sanctuary selections sync only after the server confirms
+          you own the item. The large pixel cat (asset A-011) and the
+          earlier smooth prototype (A-007, still used small on Home) are
+          original artwork pending your review.
         </p>
       </section>
     </>

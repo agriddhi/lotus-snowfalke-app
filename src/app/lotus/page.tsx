@@ -60,6 +60,10 @@ function toLocalPet(saved: SavedPet): PetState {
     petsGiven: saved.petsGiven,
     treatsGiven: saved.treatsGiven,
     lastInteractDate: saved.lastInteractDate,
+    outfitId: saved.outfitId,
+    backgroundId: saved.backgroundId,
+    decorationId: saved.decorationId,
+    roomObjectId: saved.roomObjectId,
   };
 }
 

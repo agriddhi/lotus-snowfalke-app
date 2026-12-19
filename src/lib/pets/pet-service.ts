@@ -3,6 +3,16 @@ import {
   validatePetName,
   type PetState,
 } from "@/lib/pet";
+import {
+  backgroundById,
+  decorationById,
+  isBackgroundId,
+  isDecorationId,
+  isOutfitId,
+  isRoomObjectId,
+  outfitById,
+  roomObjectById,
+} from "@/lib/accessories/accessories";
 
 /**
  * Provider-independent server use cases for the private pet companion.
@@ -33,6 +43,20 @@ export type PetRepository = {
   recordTreatOwn(userId: string): Promise<SavedPet | null>;
   /** Delete the owner's pet row; null if absent. */
   deleteOwn(userId: string): Promise<SavedPet | null>;
+  /** Update selected sanctuary items; null if pet absent. */
+  updateCustomizationOwn(
+    userId: string,
+    customization: PetCustomization,
+  ): Promise<SavedPet | null>;
+  /** Sanctuary item ids the owner has purchased (user_accessories). */
+  listOwnedItemIdsOwn(userId: string): Promise<string[]>;
+};
+
+export type PetCustomization = {
+  outfitId: string;
+  backgroundId: string;
+  decorationId: string;
+  roomObjectId: string;
 };
 
 export class PetAuthorizationError extends Error {
@@ -91,10 +115,63 @@ function validateCount(value: unknown, field: string): number {
   return value;
 }
 
+function validateCustomization(
+  input: {
+    outfitId?: unknown;
+    backgroundId?: unknown;
+    decorationId?: unknown;
+    roomObjectId?: unknown;
+  },
+  ownedIds: readonly string[],
+): PetCustomization {
+  const outfitId = input.outfitId ?? "none";
+  const backgroundId = input.backgroundId ?? "meadow";
+  const decorationId = input.decorationId ?? "none";
+  const roomObjectId = input.roomObjectId ?? "none";
+  if (!isOutfitId(outfitId)) {
+    throw new PetValidationError("outfitId", "Unknown outfit.");
+  }
+  if (!isBackgroundId(backgroundId)) {
+    throw new PetValidationError("backgroundId", "Unknown sanctuary background.");
+  }
+  if (!isDecorationId(decorationId)) {
+    throw new PetValidationError("decorationId", "Unknown decoration.");
+  }
+  if (!isRoomObjectId(roomObjectId)) {
+    throw new PetValidationError("roomObjectId", "Unknown room object.");
+  }
+  const checks: Array<[string, { price: number } | null, string]> = [
+    ["outfitId", outfitById(outfitId), "outfit"],
+    ["backgroundId", backgroundById(backgroundId), "background"],
+    ["decorationId", decorationById(decorationId), "decoration"],
+    ["roomObjectId", roomObjectById(roomObjectId), "room object"],
+  ];
+  const ids = [outfitId, backgroundId, decorationId, roomObjectId];
+  for (let i = 0; i < checks.length; i += 1) {
+    const [field, definition, label] = checks[i];
+    if (definition && definition.price > 0 && !ownedIds.includes(ids[i])) {
+      throw new PetValidationError(
+        field,
+        `That ${label} isn't unlocked yet — buy it in the sanctuary shop first.`,
+      );
+    }
+  }
+  return { outfitId, backgroundId, decorationId, roomObjectId };
+}
+
 export async function createOwnPet(
   authenticatedUserId: string | null | undefined,
-  input: { name?: unknown; petsGiven?: unknown; treatsGiven?: unknown; lastInteractDate?: unknown },
-  repository: Pick<PetRepository, "createOwn">,
+  input: {
+    name?: unknown;
+    petsGiven?: unknown;
+    treatsGiven?: unknown;
+    lastInteractDate?: unknown;
+    outfitId?: unknown;
+    backgroundId?: unknown;
+    decorationId?: unknown;
+    roomObjectId?: unknown;
+  },
+  repository: Pick<PetRepository, "createOwn" | "listOwnedItemIdsOwn">,
 ): Promise<SavedPet> {
   const ownerId = requireAuthenticatedUserId(authenticatedUserId);
   if (!input || typeof input !== "object") {
@@ -110,12 +187,15 @@ export async function createOwnPet(
     }
     lastInteractDate = input.lastInteractDate;
   }
+  const ownedIds = await repository.listOwnedItemIdsOwn(ownerId);
+  const customization = validateCustomization(input, ownedIds);
   const saved = await repository.createOwn({
     userId: ownerId,
     name,
     petsGiven,
     treatsGiven,
     lastInteractDate,
+    ...customization,
   });
   requireOwner(ownerId, saved.userId);
   return saved;
@@ -180,4 +260,31 @@ export async function deleteOwnPet(
   if (!deleted) throw new PetNotFoundError();
   requireOwner(ownerId, deleted.userId);
   return deleted;
+}
+
+/**
+ * Update the pet's selected sanctuary items. Every priced selection
+ * must already be owned (recorded by the spend RPC); free items are
+ * always allowed. Clients can never select an item they do not own.
+ */
+export async function updateOwnPetCustomization(
+  authenticatedUserId: string | null | undefined,
+  input: {
+    outfitId?: unknown;
+    backgroundId?: unknown;
+    decorationId?: unknown;
+    roomObjectId?: unknown;
+  },
+  repository: Pick<PetRepository, "updateCustomizationOwn" | "listOwnedItemIdsOwn">,
+): Promise<SavedPet> {
+  const ownerId = requireAuthenticatedUserId(authenticatedUserId);
+  if (!input || typeof input !== "object") {
+    throw new PetValidationError("invalid_customization", "Customization must be an object.");
+  }
+  const ownedIds = await repository.listOwnedItemIdsOwn(ownerId);
+  const customization = validateCustomization(input, ownedIds);
+  const updated = await repository.updateCustomizationOwn(ownerId, customization);
+  if (!updated) throw new PetNotFoundError();
+  requireOwner(ownerId, updated.userId);
+  return updated;
 }

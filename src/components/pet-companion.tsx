@@ -1,8 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ACCESSORIES, accessoryById } from "@/lib/accessories/accessories";
+import { useEffect, useRef, useState } from "react";
+import {
+  ACCESSORIES,
+  BACKGROUND_ITEMS,
+  DECORATION_ITEMS,
+  OUTFIT_ITEMS,
+  ROOM_OBJECT_ITEMS,
+  accessoryById,
+  itemIsUnlocked,
+  type AccessoryDefinition,
+} from "@/lib/accessories/accessories";
 import { CHECK_IN_STORAGE_KEY, checkInDateKey, parseCheckIns } from "@/lib/check-in";
 import {
   HABITS_STORAGE_KEY,
@@ -15,25 +24,39 @@ import {
 } from "@/lib/journal";
 import {
   EMPTY_PET,
+  PET_ANIMATIONS,
   PET_STORAGE_KEY,
   createPet,
   parsePet,
+  petAnimationLabel,
   petMoodLabel,
   recordFeed,
   recordInteract,
   renamePet,
   serializePet,
   validatePetName,
+  type PetAnimation,
   type PetState,
 } from "@/lib/pet";
-import { Modal, PetDisplay } from "@/components/ui";
+import { Modal } from "@/components/ui";
+import { PixelCat } from "@/components/pixel-cat";
+
+type PetCustomization = {
+  outfitId: string;
+  backgroundId: string;
+  decorationId: string;
+  roomObjectId: string;
+};
 
 /**
- * Pet companion — local-device slice (Phase 3).
- * Original inline-SVG cat (asset A-007, prototype pending owner review).
- * Mood/idle copy is guilt-free by construction (see lib/pet.ts);
- * activity counts are read from this device's check-in/habits/journal
- * storage at load time only. No points, accessories, sync, or sharing yet.
+ * Pet Sanctuary (Milestone 7) — local-first with optional account sync.
+ * The cat lives inside the sanctuary scene (never a floating overlay):
+ * large original pixel art, mood + current animation shown, click/tap
+ * or Interact to play. Customization (outfits, backgrounds,
+ * decorations, room objects, accessories) unlocks with earned points
+ * via the atomic server spend RPC; selections sync after ownership is
+ * server-checked. The pet never punishes missed days — there is no
+ * sad/lonely/hungry state anywhere in this component.
  */
 function countTodayActivity(todayKey: string): number {
   let count = 0;
@@ -60,18 +83,35 @@ function countTodayActivity(todayKey: string): number {
   return count;
 }
 
+const BACKGROUND_EMOJI: Record<string, string> = {
+  meadow: "🌸 🌿 🦋",
+  "cozy-room": "🛋️ 📖 🧺",
+  "sunset-garden": "🌇 🌻 🐝",
+  "rainy-window": "🌧️ 🪟 💧",
+  "starry-night": "🌌 ⭐ 🌙",
+};
+
+const DECORATION_EMOJI: Record<string, string> = {
+  "flower-garland": "🌺 🌸 🌺 🌸 🌺",
+  bunting: "🎏 🎐 🎏 🎐 🎏",
+  "star-lights": "⭐ ✨ ⭐ ✨ ⭐",
+};
+
 type PetCompanionProps = {
   /** Cloud pet (signed-in server load); wins over the local cache when present. */
   syncedPet?: PetState | null;
+  syncedPetCreatedAt?: string | null;
   /** When present, actions also sync privately to the signed-in account. */
   onSyncCreate?: (pet: PetState) => Promise<PetState>;
   onSyncRename?: (name: string) => Promise<PetState>;
   onSyncInteract?: (date: string) => Promise<PetState>;
   onSyncFeed?: (date: string) => Promise<PetState>;
   onSyncDelete?: () => Promise<void>;
+  onSyncCustomization?: (customization: PetCustomization) => Promise<PetState>;
   syncLabel?: string;
-  /** Accessory shop (signed-in server data; owned accessories are worn). */
+  /** Shop (signed-in server data; owned accessories are worn). */
   ownedIds?: string[];
+  ownedItems?: Array<{ id: string; purchasedAt: string }>;
   balance?: number | null;
   shopUnavailable?: boolean;
   onPurchase?: (
@@ -89,15 +129,27 @@ type PetCompanionProps = {
   >;
 };
 
+function pickCustomization(pet: PetState): PetCustomization {
+  return {
+    outfitId: pet.outfitId,
+    backgroundId: pet.backgroundId,
+    decorationId: pet.decorationId,
+    roomObjectId: pet.roomObjectId,
+  };
+}
+
 export function PetCompanion({
   syncedPet = null,
+  syncedPetCreatedAt = null,
   onSyncCreate,
   onSyncRename,
   onSyncInteract,
   onSyncFeed,
   onSyncDelete,
+  onSyncCustomization,
   syncLabel,
   ownedIds: initialOwnedIds = [],
+  ownedItems = [],
   balance: initialBalance = null,
   shopUnavailable = false,
   onPurchase,
@@ -107,6 +159,7 @@ export function PetCompanion({
   const [loaded, setLoaded] = useState(false);
   const [todayKey, setTodayKey] = useState<string | null>(null);
   const [activityToday, setActivityToday] = useState(0);
+  const [animation, setAnimation] = useState<PetAnimation>("idle");
   const [nameDraft, setNameDraft] = useState("");
   const [newNameDraft, setNewNameDraft] = useState("");
   const [heartBurst, setHeartBurst] = useState(0);
@@ -118,6 +171,7 @@ export function PetCompanion({
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
   const [shopError, setShopError] = useState<string | null>(null);
   const [shopStatus, setShopStatus] = useState<string | null>(null);
+  const animationTimer = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -153,6 +207,12 @@ export function PetCompanion({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; syncedPet is the initial server-passed cloud snapshot
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (animationTimer.current !== null) window.clearTimeout(animationTimer.current);
+    };
+  }, []);
+
   function persist(next: PetState) {
     setPet(next);
     try {
@@ -173,6 +233,25 @@ export function PetCompanion({
       "Saved on this device, but account sync failed. Check your connection and try again.",
     );
     setStatus(null);
+  }
+
+  function triggerTransient(next: PetAnimation, ms = 1200) {
+    if (animationTimer.current !== null) window.clearTimeout(animationTimer.current);
+    setAnimation(next);
+    animationTimer.current = window.setTimeout(() => setAnimation("idle"), ms);
+  }
+
+  function pickAnimation(next: PetAnimation) {
+    if (animationTimer.current !== null) window.clearTimeout(animationTimer.current);
+    if (next === "blink") {
+      triggerTransient("blink", 700);
+    } else if (next === "jump") {
+      triggerTransient("jump", 1100);
+    } else if (next === "happy") {
+      triggerTransient("happy", 1400);
+    } else {
+      setAnimation(next);
+    }
   }
 
   async function handleWelcome(event: React.FormEvent<HTMLFormElement>) {
@@ -207,6 +286,7 @@ export function PetCompanion({
     const localNext = recordInteract(pet, todayKey);
     persist(localNext);
     setHeartBurst((value) => value + 1);
+    triggerTransient("interaction", 1200);
     setStatus(null);
     try {
       if (synced && onSyncInteract) {
@@ -224,6 +304,7 @@ export function PetCompanion({
   async function handleFeed() {
     persist(recordFeed(pet));
     setHeartBurst((value) => value + 1);
+    triggerTransient("happy", 1200);
     setStatus(`${pet.name} enjoyed that treat ♡`);
     try {
       if (synced && onSyncFeed && todayKey) {
@@ -268,6 +349,7 @@ export function PetCompanion({
     }
     setPet({ ...EMPTY_PET });
     setSynced(false);
+    setAnimation("idle");
     setNameDraft("");
     setNewNameDraft("");
     setConfirmReset(false);
@@ -288,6 +370,52 @@ export function PetCompanion({
     setStatus("Pet reset on this device. You can welcome a new pet anytime.");
   }
 
+  async function applyCustomization(patch: Partial<PetCustomization>, successText: string) {
+    const next: PetState = { ...pet, ...patch };
+    persist(next);
+    if (synced && onSyncCustomization) {
+      try {
+        applySynced(await onSyncCustomization(pickCustomization(next)));
+        setError(null);
+        setStatus(`${successText} Synced to your account ♡`);
+        return true;
+      } catch {
+        syncFailure();
+        return false;
+      }
+    }
+    if (!synced && onSyncCreate) {
+      try {
+        applySynced(await onSyncCreate(next));
+        setError(null);
+        setStatus(`${successText} Synced to your account ♡`);
+        return true;
+      } catch {
+        syncFailure();
+        return false;
+      }
+    }
+    setError(null);
+    setStatus(`${successText} Saved on this device ♡`);
+    return true;
+  }
+
+  function slotPatchForItem(definition: AccessoryDefinition): Partial<PetCustomization> | null {
+    if (OUTFIT_ITEMS.some((item) => item.id === definition.id)) {
+      return { outfitId: definition.id };
+    }
+    if (BACKGROUND_ITEMS.some((item) => item.id === definition.id)) {
+      return { backgroundId: definition.id };
+    }
+    if (DECORATION_ITEMS.some((item) => item.id === definition.id)) {
+      return { decorationId: definition.id };
+    }
+    if (ROOM_OBJECT_ITEMS.some((item) => item.id === definition.id)) {
+      return { roomObjectId: definition.id };
+    }
+    return null;
+  }
+
   async function handlePurchase(accessoryId: string) {
     if (!onPurchase || purchasingId) return;
     setPurchasingId(accessoryId);
@@ -301,12 +429,17 @@ export function PetCompanion({
       }
       setOwnedIds(result.ownedIds);
       setBalance(result.balance);
-      const accessory = accessoryById(accessoryId);
+      const item = accessoryById(accessoryId);
       setShopStatus(
         result.alreadyOwned
-          ? `${accessory?.name ?? "Accessory"} was already yours — looking great ♡`
-          : `${accessory?.name ?? "Accessory"} purchased and worn ♡ -${result.amount} points`,
+          ? `${item?.name ?? "Item"} was already yours — looking great ♡`
+          : `${item?.name ?? "Item"} purchased ♡ -${result.amount} points`,
       );
+      // Auto-wear freshly bought sanctuary items (accessories wear automatically).
+      const patch = item ? slotPatchForItem(item) : null;
+      if (patch && !result.alreadyOwned) {
+        await applyCustomization(patch, `${item?.name} is now in place ♡`);
+      }
     } catch {
       setShopError("Could not complete this purchase. Try again in a moment.");
     } finally {
@@ -317,7 +450,7 @@ export function PetCompanion({
   if (!loaded) {
     return (
       <section className="panel" aria-labelledby="pet-heading">
-        <h2 id="pet-heading">Pet companion</h2>
+        <h2 id="pet-heading">Pet Sanctuary</h2>
         <p role="status" aria-live="polite">
           Loading your pet…
         </p>
@@ -330,8 +463,8 @@ export function PetCompanion({
       <section className="panel" aria-labelledby="pet-heading">
         <h2 id="pet-heading">Welcome your pet 🐾</h2>
         {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
-        <div className="pet-bob">
-          <PetDisplay />
+        <div className="sanctuary-scene sanctuary-bg--meadow">
+          <PixelCat animation="idle" />
         </div>
         <p>
           One gentle companion lives here. Name yours to begin — interacting
@@ -368,154 +501,343 @@ export function PetCompanion({
     );
   }
 
+  const mood = petMoodLabel(pet, todayKey, activityToday);
+  const currentCustomization = pickCustomization(pet);
+  const purchasedAtById = new Map(ownedItems.map((item) => [item.id, item.purchasedAt]));
+  const collectedItems = ownedIds
+    .map((id) => accessoryById(id))
+    .filter((item): item is AccessoryDefinition => item !== null);
+
+  function renderItemCard(
+    item: AccessoryDefinition,
+    selectedId: string | null,
+    slot: keyof PetCustomization | null,
+  ) {
+    const owned = itemIsUnlocked(item, ownedIds);
+    const affordable = balance !== null && balance >= item.price;
+    const selected = selectedId === item.id;
+    return (
+      <article className="empty-state" key={`${item.kind}-${item.id}`}>
+        <p className="home-card-icon" aria-hidden="true">
+          {item.icon}
+        </p>
+        <h3>{item.name}</h3>
+        <p>{item.price === 0 ? "Free ♡" : `${item.price} points`}</p>
+        {selected ? (
+          <span className="status-chip status-chip--available">In place ✓</span>
+        ) : owned && slot ? (
+          <button
+            type="button"
+            onClick={() =>
+              void applyCustomization(
+                { [slot]: item.id } as Partial<PetCustomization>,
+                `${item.name} selected ♡`,
+              )
+            }
+          >
+            {slot === "outfitId" ? "Wear it" : "Set it"}
+          </button>
+        ) : owned ? (
+          <span className="status-chip status-chip--available">Worn ✓</span>
+        ) : shopUnavailable ? (
+          <button type="button" disabled>
+            Unavailable
+          </button>
+        ) : onPurchase ? (
+          <button
+            type="button"
+            disabled={purchasingId === item.id}
+            onClick={() => void handlePurchase(item.id)}
+          >
+            {purchasingId === item.id
+              ? "Buying…"
+              : affordable
+                ? `Buy for ${item.price} ⭐`
+                : `Need ${item.price - (balance ?? 0)} more ⭐`}
+          </button>
+        ) : (
+          <Link className="account-link" href="/auth/login">
+            Sign in to buy
+          </Link>
+        )}
+      </article>
+    );
+  }
+
+  function renderSlotPicker(
+    title: string,
+    items: readonly AccessoryDefinition[],
+    selectedId: string,
+    slot: keyof PetCustomization,
+  ) {
+    return (
+      <>
+        <h3>{title}</h3>
+        <div className="support-grid">
+          {items.map((item) => renderItemCard(item, selectedId, slot))}
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-    <section className="panel pet-panel" aria-labelledby="pet-heading">
-      <h2 id="pet-heading">
-        {pet.name} 🐾 <span className="motion-note">{petMoodLabel(pet, todayKey, activityToday)}</span>
-      </h2>
-      {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
-      <div className="pet-stage">
-        <div className="pet-bob">
-          <PetDisplay equipped={ownedIds} />
-        </div>
-        {heartBurst > 0 ? (
-          <span key={heartBurst} className="heart-pop" aria-hidden="true">
-            💗
+      <section className="panel pet-panel" aria-labelledby="pet-heading">
+        <h2 id="pet-heading">
+          {pet.name} 🐾 <span className="motion-note">{mood}</span>
+        </h2>
+        {syncLabel ? <p className="motion-note">{syncLabel}</p> : null}
+        <p className="tag-row" aria-label="Pet status">
+          <span className="status-chip">Mood: {mood}</span>
+          <span className="status-chip">Animation: {petAnimationLabel(animation)}</span>
+          <span className="status-chip">
+            Outfit: {OUTFIT_ITEMS.find((i) => i.id === pet.outfitId)?.name ?? pet.outfitId}
           </span>
-        ) : null}
-      </div>
-      <p>
-        {pet.name} says hello! So far on this device: {pet.petsGiven} pets
-        given · {pet.treatsGiven} treats · {activityToday} caring moments
-        today (check-in, habits, journal).
-      </p>
-      {error ? (
-        <p className="error-message" role="alert">
-          {error}
+          <span className="status-chip">
+            Background:{" "}
+            {BACKGROUND_ITEMS.find((i) => i.id === pet.backgroundId)?.name ?? pet.backgroundId}
+          </span>
         </p>
-      ) : null}
-      {status ? (
-        <p className="success-message" role="status">
-          {status}
+
+        <div
+          className={`sanctuary-scene sanctuary-bg--${pet.backgroundId} pet-anim--${animation}`}
+        >
+          <span className="sanctuary-bg-emoji" aria-hidden="true">
+            {BACKGROUND_EMOJI[pet.backgroundId] ?? ""}
+          </span>
+          {pet.decorationId !== "none" ? (
+            <span className="sanctuary-decor-top" aria-hidden="true">
+              {DECORATION_EMOJI[pet.decorationId] ?? ""}
+            </span>
+          ) : null}
+          {pet.roomObjectId !== "none" ? (
+            <span className="sanctuary-room-object" aria-hidden="true">
+              {ROOM_OBJECT_ITEMS.find((i) => i.id === pet.roomObjectId)?.icon}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            className="sanctuary-cat-button"
+            onClick={() => void handleInteract()}
+            aria-label={`Pet ${pet.name} (counts as an interaction ♡)`}
+          >
+            <PixelCat animation={animation} outfitId={pet.outfitId} equipped={ownedIds} />
+          </button>
+          {heartBurst > 0 ? (
+            <span key={heartBurst} className="heart-pop" aria-hidden="true">
+              💗
+            </span>
+          ) : null}
+          {animation === "sleep" ? (
+            <span className="sanctuary-zzz" aria-hidden="true">
+              z Z z
+            </span>
+          ) : null}
+        </div>
+        <p className="motion-note">
+          Tap {pet.name} to say hello ♡ The cat stays inside this sanctuary —
+          it never floats over your other pages.
         </p>
-      ) : null}
-      <div className="inline-actions">
-        <button type="button" onClick={handleInteract}>
-          Interact ♡
-        </button>
-        <button type="button" onClick={handleFeed}>
-          Feed a treat 🍓
-        </button>
-      </div>
 
-      <form className="profile-form" onSubmit={handleRename} noValidate>
-        <div className="profile-form-field">
-          <label htmlFor="pet-name">Rename your pet</label>
-          <input
-            id="pet-name"
-            type="text"
-            value={nameDraft}
-            maxLength={30}
-            onChange={(event) => setNameDraft(event.target.value)}
-          />
+        <div className="theme-options segmented-control pet-anim-picker" role="group" aria-label="Pet animation">
+          {PET_ANIMATIONS.map((entry) =>
+            entry.id === "interaction" ? (
+              <button
+                key={entry.id}
+                type="button"
+                aria-pressed={animation === entry.id}
+                onClick={() => void handleInteract()}
+              >
+                {entry.label}
+              </button>
+            ) : (
+              <button
+                key={entry.id}
+                type="button"
+                aria-pressed={animation === entry.id}
+                onClick={() => pickAnimation(entry.id)}
+              >
+                {entry.label}
+              </button>
+            ),
+          )}
         </div>
-        <div className="inline-actions">
-          <button type="submit">Save name</button>
-        </div>
-      </form>
 
-      <p className="motion-note">
-        <button type="button" className="text-button" onClick={() => setConfirmReset(true)}>
-          Reset pet on this device
-        </button>
-      </p>
-      <Modal
-        open={confirmReset}
-        title={`Reset ${pet.name}?`}
-        onClose={() => setConfirmReset(false)}
-      >
         <p>
-          Name and counts will be removed from this device. This cannot be
-          undone, but you can welcome a new pet anytime.
+          {pet.name} says hello! So far: {pet.petsGiven} pets given ·{" "}
+          {pet.treatsGiven} treats · {activityToday} caring moments today
+          (check-in, habits, journal).
         </p>
+        {error ? (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {status ? (
+          <p className="success-message" role="status">
+            {status}
+          </p>
+        ) : null}
         <div className="inline-actions">
-          <button type="button" onClick={handleReset}>
-            Yes, reset my pet
+          <button type="button" onClick={() => void handleInteract()}>
+            Interact ♡
           </button>
-          <button type="button" onClick={() => setConfirmReset(false)}>
-            Keep {pet.name}
+          <button type="button" onClick={() => void handleFeed()}>
+            Feed a treat 🍓
           </button>
         </div>
-      </Modal>
-    </section>
 
-    <section className="panel" aria-labelledby="accessories-heading">
-      <h2 id="accessories-heading">
-        Accessories 🛍️{" "}
-        {balance !== null ? (
-          <span className="status-chip status-chip--available">{balance} pts</span>
+        <form className="profile-form" onSubmit={handleRename} noValidate>
+          <div className="profile-form-field">
+            <label htmlFor="pet-name">Rename your pet</label>
+            <input
+              id="pet-name"
+              type="text"
+              value={nameDraft}
+              maxLength={30}
+              onChange={(event) => setNameDraft(event.target.value)}
+            />
+          </div>
+          <div className="inline-actions">
+            <button type="submit">Save name</button>
+          </div>
+        </form>
+
+        <p className="motion-note">
+          <button type="button" className="text-button" onClick={() => setConfirmReset(true)}>
+            Reset pet on this device
+          </button>
+        </p>
+        <Modal
+          open={confirmReset}
+          title={`Reset ${pet.name}?`}
+          onClose={() => setConfirmReset(false)}
+        >
+          <p>
+            Name, counts, and sanctuary selections will be removed from this
+            device. Purchased items stay in your account collection. This
+            cannot be undone, but you can welcome a new pet anytime.
+          </p>
+          <div className="inline-actions">
+            <button type="button" onClick={handleReset}>
+              Yes, reset my pet
+            </button>
+            <button type="button" onClick={() => setConfirmReset(false)}>
+              Keep {pet.name}
+            </button>
+          </div>
+        </Modal>
+      </section>
+
+      <section className="panel" aria-labelledby="customize-heading">
+        <h2 id="customize-heading">
+          Customize the sanctuary 🎀{" "}
+          {balance !== null ? (
+            <span className="status-chip status-chip--available">{balance} pts</span>
+          ) : null}
+        </h2>
+        <p className="motion-note">
+          Earn points by showing up for yourself (see{" "}
+          <Link href="/lotus/rewards">Rewards</Link>), then spend them here.
+          Buying is atomic and server-checked — replaying never
+          double-charges, and points can never be bought with real money.
+        </p>
+        {shopUnavailable ? (
+          <p className="motion-note" role="status">
+            Shop is unavailable right now — your pet, points, and unlocked
+            items are unaffected. Free items can still be selected below.
+          </p>
         ) : null}
-      </h2>
-      {shopUnavailable ? (
-        <p className="motion-note" role="status">
-          Accessory shop is unavailable right now — your pet and points are
-          unaffected.
+        {renderSlotPicker("Outfits", OUTFIT_ITEMS, currentCustomization.outfitId, "outfitId")}
+        {renderSlotPicker(
+          "Sanctuary backgrounds",
+          BACKGROUND_ITEMS,
+          currentCustomization.backgroundId,
+          "backgroundId",
+        )}
+        {renderSlotPicker(
+          "Wall decorations",
+          DECORATION_ITEMS,
+          currentCustomization.decorationId,
+          "decorationId",
+        )}
+        {renderSlotPicker(
+          "Room objects",
+          ROOM_OBJECT_ITEMS,
+          currentCustomization.roomObjectId,
+          "roomObjectId",
+        )}
+        <h3>Accessories (worn together)</h3>
+        <div className="support-grid">
+          {ACCESSORIES.map((item) => renderItemCard(item, null, null))}
+        </div>
+        {shopError ? (
+          <p className="error-message" role="alert">
+            {shopError}
+          </p>
+        ) : null}
+        {shopStatus ? (
+          <p className="success-message" role="status">
+            {shopStatus}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="panel" aria-labelledby="collection-heading">
+        <h2 id="collection-heading">Collection &amp; history 🐾</h2>
+        {collectedItems.length === 0 ? (
+          <p className="motion-note">
+            No purchased items yet — your collection will gather here as you
+            earn and buy. Free sanctuary items (Sunlit Meadow, Cozy Room) are
+            always available above.
+          </p>
+        ) : (
+          <div className="stack-list">
+            {collectedItems.map((item) => {
+              const purchasedAt = purchasedAtById.get(item.id);
+              return (
+                <article className="empty-state" key={item.id}>
+                  <h3>
+                    {item.icon} {item.name}
+                  </h3>
+                  <p className="motion-note">
+                    {item.kind === "accessory"
+                      ? "Accessory"
+                      : item.kind === "outfit"
+                        ? "Outfit"
+                        : item.kind === "background"
+                          ? "Background"
+                          : "Decoration / room object"}
+                    {purchasedAt
+                      ? ` · collected ${new Date(purchasedAt).toLocaleDateString(undefined, { dateStyle: "medium" })}`
+                      : " · in your collection ✓"}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+        <p className="tag-row" aria-label="Pet history">
+          <span className="status-chip">♡ {pet.petsGiven} pets given</span>
+          <span className="status-chip">🍓 {pet.treatsGiven} treats</span>
+          <span className="status-chip">
+            Last hello: {pet.lastInteractDate ?? "not yet — whenever you're ready"}
+          </span>
+          <span className="status-chip">
+            Together since:{" "}
+            {syncedPetCreatedAt
+              ? new Date(syncedPetCreatedAt).toLocaleDateString(undefined, {
+                  dateStyle: "medium",
+                })
+              : "this device"}
+          </span>
         </p>
-      ) : null}
-      <div className="support-grid">
-        {ACCESSORIES.map((accessory) => {
-          const owned = ownedIds.includes(accessory.id);
-          const affordable = balance !== null && balance >= accessory.price;
-          return (
-            <article className="empty-state" key={accessory.id}>
-              <p className="home-card-icon" aria-hidden="true">
-                {accessory.icon}
-              </p>
-              <h3>{accessory.name}</h3>
-              <p>{accessory.price} points</p>
-              {owned ? (
-                <span className="status-chip status-chip--available">Worn ✓</span>
-              ) : shopUnavailable ? (
-                <button type="button" disabled>
-                  Unavailable
-                </button>
-              ) : onPurchase ? (
-                <button
-                  type="button"
-                  disabled={purchasingId === accessory.id}
-                  onClick={() => handlePurchase(accessory.id)}
-                >
-                  {purchasingId === accessory.id
-                    ? "Buying…"
-                    : affordable
-                      ? `Buy for ${accessory.price} ⭐`
-                      : `Need ${accessory.price - (balance ?? 0)} more ⭐`}
-                </button>
-              ) : (
-                <Link className="account-link" href="/auth/login">
-                  Sign in to buy
-                </Link>
-              )}
-            </article>
-          );
-        })}
-      </div>
-      {shopError ? (
-        <p className="error-message" role="alert">
-          {shopError}
+        <p className="motion-note">
+          Every number here only ever grows with kindness. Skipping days
+          changes nothing — {pet.name} is simply resting peacefully until
+          you visit again.
         </p>
-      ) : null}
-      {shopStatus ? (
-        <p className="success-message" role="status">
-          {shopStatus}
-        </p>
-      ) : null}
-      <p className="motion-note">
-        Owned accessories are worn by {pet.name} above. Points are earned
-        only — never bought with real money.
-      </p>
-    </section>
+      </section>
     </>
   );
 }

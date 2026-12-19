@@ -6,7 +6,7 @@ import {
   type AccessoryRepository,
   type OwnedAccessoryRow,
 } from "./accessory-service";
-import type { AccessoryDefinition } from "./accessories";
+import { itemKindById, type AccessoryDefinition } from "./accessories";
 
 type DefinitionRow = {
   id: string;
@@ -92,6 +92,7 @@ export function createSupabaseAccessoryRepository(
           name: row.name,
           icon: row.icon,
           price: row.price,
+          kind: itemKindById(row.id),
         }),
       );
     },

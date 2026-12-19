@@ -7,6 +7,10 @@ type PetRow = {
   pets_given: number;
   treats_given: number;
   last_interact_date: string | null;
+  selected_outfit?: string | null;
+  selected_background?: string | null;
+  selected_decoration?: string | null;
+  selected_room_object?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -41,7 +45,7 @@ interface SupabaseLikeClient {
 }
 
 const COLUMNS =
-  "user_id,name,pets_given,treats_given,last_interact_date,created_at,updated_at";
+  "user_id,name,pets_given,treats_given,last_interact_date,selected_outfit,selected_background,selected_decoration,selected_room_object,created_at,updated_at";
 
 function rowToSaved(row: PetRow): SavedPet {
   return {
@@ -50,6 +54,10 @@ function rowToSaved(row: PetRow): SavedPet {
     petsGiven: row.pets_given,
     treatsGiven: row.treats_given,
     lastInteractDate: row.last_interact_date,
+    outfitId: row.selected_outfit ?? "none",
+    backgroundId: row.selected_background ?? "meadow",
+    decorationId: row.selected_decoration ?? "none",
+    roomObjectId: row.selected_room_object ?? "none",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -89,6 +97,10 @@ export function createSupabasePetRepository(
           pets_given: record.petsGiven,
           treats_given: record.treatsGiven,
           last_interact_date: record.lastInteractDate,
+          selected_outfit: record.outfitId,
+          selected_background: record.backgroundId,
+          selected_decoration: record.decorationId,
+          selected_room_object: record.roomObjectId,
         })
         .select()
         .single();
@@ -135,6 +147,33 @@ export function createSupabasePetRepository(
         .select()
         .maybeSingle();
       return unwrap(result);
+    },
+
+    async updateCustomizationOwn(userId, customization) {
+      const result = await table()
+        .update({
+          selected_outfit: customization.outfitId,
+          selected_background: customization.backgroundId,
+          selected_decoration: customization.decorationId,
+          selected_room_object: customization.roomObjectId,
+        })
+        .eq("user_id", userId)
+        .select()
+        .maybeSingle();
+      return unwrap(result);
+    },
+
+    async listOwnedItemIdsOwn(userId) {
+      const ownedTable = db.from("user_accessories") as unknown as {
+        select(columns: string): {
+          eq(column: string, value: string): PromiseLike<DbResult<Array<{ accessory_id: string }>>>;
+        };
+      };
+      const { data, error } = await ownedTable
+        .select("accessory_id")
+        .eq("user_id", userId);
+      if (error) throwGenericError();
+      return (data ?? []).map((row) => row.accessory_id);
     },
   };
 }

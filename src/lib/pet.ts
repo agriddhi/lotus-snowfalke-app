@@ -10,6 +10,13 @@ export const PET_STORAGE_KIND = "lotus-pet";
 export const PET_STORAGE_VERSION = 1;
 export const PET_STORAGE_KEY = "lotus-pet-v1";
 
+import {
+  isBackgroundId,
+  isDecorationId,
+  isOutfitId,
+  isRoomObjectId,
+} from "./accessories/accessories";
+
 export const PET_NAME_MAX = 30;
 
 export type PetState = {
@@ -17,6 +24,12 @@ export type PetState = {
   petsGiven: number; // Interact taps, all-time on this device
   treatsGiven: number; // Feed taps, all-time on this device
   lastInteractDate: string | null; // local YYYY-MM-DD
+  /** Sanctuary customization (Milestone 7); ids validated against the
+   * catalogue in accessories.ts, defaults are the free items. */
+  outfitId: string;
+  backgroundId: string;
+  decorationId: string;
+  roomObjectId: string;
 };
 
 export const EMPTY_PET: PetState = {
@@ -24,7 +37,27 @@ export const EMPTY_PET: PetState = {
   petsGiven: 0,
   treatsGiven: 0,
   lastInteractDate: null,
+  outfitId: "none",
+  backgroundId: "meadow",
+  decorationId: "none",
+  roomObjectId: "none",
 };
+
+export const PET_ANIMATIONS = [
+  { id: "idle", label: "Idle" },
+  { id: "blink", label: "Blink" },
+  { id: "walk", label: "Walk" },
+  { id: "jump", label: "Jump" },
+  { id: "happy", label: "Happy" },
+  { id: "sleep", label: "Sleep" },
+  { id: "interaction", label: "Interaction" },
+] as const;
+
+export type PetAnimation = (typeof PET_ANIMATIONS)[number]["id"];
+
+export function petAnimationLabel(animation: PetAnimation): string {
+  return PET_ANIMATIONS.find((entry) => entry.id === animation)?.label ?? animation;
+}
 
 export function validatePetName(name: string): string | null {
   const trimmed = name.trim();
@@ -110,6 +143,16 @@ export function parsePet(raw: string | null): PetState {
       petsGiven: safeCount(pet.petsGiven),
       treatsGiven: safeCount(pet.treatsGiven),
       lastInteractDate,
+      outfitId: isOutfitId(pet.outfitId) ? pet.outfitId : EMPTY_PET.outfitId,
+      backgroundId: isBackgroundId(pet.backgroundId)
+        ? pet.backgroundId
+        : EMPTY_PET.backgroundId,
+      decorationId: isDecorationId(pet.decorationId)
+        ? pet.decorationId
+        : EMPTY_PET.decorationId,
+      roomObjectId: isRoomObjectId(pet.roomObjectId)
+        ? pet.roomObjectId
+        : EMPTY_PET.roomObjectId,
     };
   } catch {
     return { ...EMPTY_PET };

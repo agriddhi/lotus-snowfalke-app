@@ -67,6 +67,34 @@ describe("pet storage", () => {
     );
   });
 
+  it("defaults customization to free items and sanitizes unknown ids", () => {
+    expect(createPet("Mochi")).toMatchObject({
+      outfitId: "none",
+      backgroundId: "meadow",
+      decorationId: "none",
+      roomObjectId: "none",
+    });
+    const raw = JSON.stringify({
+      kind: "lotus-pet",
+      version: 1,
+      pet: {
+        name: "Mochi",
+        petsGiven: 1,
+        treatsGiven: 0,
+        lastInteractDate: null,
+        outfitId: "spring-sweater",
+        backgroundId: "bogus-place",
+        decorationId: "plant", // room object in the wall slot -> default
+        roomObjectId: "bookshelf",
+      },
+    });
+    const parsed = parsePet(raw);
+    expect(parsed.outfitId).toBe("spring-sweater");
+    expect(parsed.backgroundId).toBe("meadow");
+    expect(parsed.decorationId).toBe("none");
+    expect(parsed.roomObjectId).toBe("bookshelf");
+  });
+
   it("sanitizes bad counts, overlong names, and bad dates", () => {
     const raw = JSON.stringify({
       kind: "lotus-pet",

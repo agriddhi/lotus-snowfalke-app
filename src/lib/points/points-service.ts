@@ -88,6 +88,8 @@ export type PointsRepository = {
   awardBadgesOwn(userId: string): Promise<string[]>;
   /** Server-derived balance (sum of ledger deltas). */
   getBalanceOwn(userId: string): Promise<number>;
+  /** Lifetime sums from the ledger (positive = earned, negative = spent). */
+  getTotalsOwn(userId: string): Promise<{ earned: number; spent: number }>;
   /** Recent ledger entries, newest first. Owner-scoped. */
   listOwn(userId: string, limit: number): Promise<LedgerEntry[]>;
   /** Earned badge rows for the owner. */
@@ -184,21 +186,27 @@ export type BadgeStatus = BadgeDefinition & { earnedAt: string | null };
 
 export type PointsSummary = {
   balance: number;
+  totalEarned: number;
+  totalSpent: number;
   recent: Array<Omit<LedgerEntry, "userId">>;
   badges: BadgeStatus[];
 };
 
 export async function getOwnPointsSummary(
   authenticatedUserId: string | null | undefined,
-  repository: Pick<PointsRepository, "getBalanceOwn" | "listOwn" | "listBadgesOwn">,
+  repository: Pick<
+    PointsRepository,
+    "getBalanceOwn" | "listOwn" | "listBadgesOwn" | "getTotalsOwn"
+  >,
   limit = 20,
 ): Promise<PointsSummary> {
   const ownerId = requireAuthenticatedUserId(authenticatedUserId);
   const safeLimit = Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 100) : 20;
-  const [balance, recent, earnedRows] = await Promise.all([
+  const [balance, recent, earnedRows, totals] = await Promise.all([
     repository.getBalanceOwn(ownerId),
     repository.listOwn(ownerId, safeLimit),
     repository.listBadgesOwn(ownerId),
+    repository.getTotalsOwn(ownerId),
   ]);
   for (const entry of recent) {
     if (entry.userId !== ownerId) throw new PointsAuthorizationError();
@@ -208,6 +216,8 @@ export async function getOwnPointsSummary(
   );
   return {
     balance,
+    totalEarned: totals.earned,
+    totalSpent: totals.spent,
     recent: recent.map((entry) => ({
       id: entry.id,
       delta: entry.delta,

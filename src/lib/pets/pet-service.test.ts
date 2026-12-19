@@ -9,6 +9,7 @@ import {
   getOwnPet,
   interactOwnPet,
   renameOwnPet,
+  updateOwnPetCustomization,
   type PetRepository,
   type SavedPet,
 } from "./pet-service";
@@ -20,6 +21,7 @@ const TODAY = "2026-12-16";
 class FakePetRepository implements PetRepository {
   pet: SavedPet | null = null;
   createCalls = 0;
+  ownedItemIds: string[] = [];
 
   async createOwn(record: Parameters<PetRepository["createOwn"]>[0]) {
     this.createCalls += 1;
@@ -62,6 +64,19 @@ class FakePetRepository implements PetRepository {
     const deleted = this.pet;
     this.pet = null;
     return deleted;
+  }
+
+  async updateCustomizationOwn(
+    userId: string,
+    customization: Parameters<PetRepository["updateCustomizationOwn"]>[1],
+  ) {
+    if (!this.pet || this.pet.userId !== userId) return null;
+    this.pet = { ...this.pet, ...customization };
+    return this.pet;
+  }
+
+  async listOwnedItemIdsOwn() {
+    return [...this.ownedItemIds];
   }
 }
 
@@ -128,6 +143,10 @@ describe("pet interactions + ownership", () => {
       petsGiven: 0,
       treatsGiven: 0,
       lastInteractDate: null,
+      outfitId: "none",
+      backgroundId: "meadow",
+      decorationId: "none",
+      roomObjectId: "none",
       createdAt: "2026-12-16T10:00:00.000Z",
       updatedAt: "2026-12-16T10:00:00.000Z",
     };
@@ -138,6 +157,8 @@ describe("pet interactions + ownership", () => {
       recordInteractionOwn: async () => foreign,
       recordTreatOwn: async () => foreign,
       deleteOwn: async () => foreign,
+      updateCustomizationOwn: async () => foreign,
+      listOwnedItemIdsOwn: async () => [],
     };
     await expect(getOwnPet(USER, broken)).rejects.toBeInstanceOf(PetAuthorizationError);
     await expect(renameOwnPet(USER, "Mine", broken)).rejects.toBeInstanceOf(
@@ -149,6 +170,42 @@ describe("pet interactions + ownership", () => {
     await expect(deleteOwnPet(USER, broken)).rejects.toBeInstanceOf(
       PetAuthorizationError,
     );
+  });
+
+  it("customization requires ownership for priced items, free items always allowed", async () => {
+    const repo = new FakePetRepository();
+    await createOwnPet(USER, { name: "Mochi" }, repo);
+    // Free background swap works with nothing owned.
+    const changed = await updateOwnPetCustomization(
+      USER,
+      { outfitId: "none", backgroundId: "cozy-room", decorationId: "none", roomObjectId: "none" },
+      repo,
+    );
+    expect(changed.backgroundId).toBe("cozy-room");
+    // Priced outfit without ownership is rejected before any write.
+    await expect(
+      updateOwnPetCustomization(
+        USER,
+        { outfitId: "spring-sweater", backgroundId: "cozy-room", decorationId: "none", roomObjectId: "none" },
+        repo,
+      ),
+    ).rejects.toBeInstanceOf(PetValidationError);
+    expect((await getOwnPet(USER, repo)).outfitId).toBe("none");
+    // Once owned (as the spend RPC would record), selection succeeds.
+    repo.ownedItemIds = ["spring-sweater", "sunset-garden"];
+    const worn = await updateOwnPetCustomization(
+      USER,
+      { outfitId: "spring-sweater", backgroundId: "sunset-garden", decorationId: "none", roomObjectId: "none" },
+      repo,
+    );
+    expect(worn).toMatchObject({ outfitId: "spring-sweater", backgroundId: "sunset-garden" });
+    // Unknown ids + signed-out both rejected.
+    await expect(
+      updateOwnPetCustomization(USER, { backgroundId: "nope" }, repo),
+    ).rejects.toBeInstanceOf(PetValidationError);
+    await expect(
+      updateOwnPetCustomization("", { backgroundId: "meadow" }, repo),
+    ).rejects.toBeInstanceOf(PetAuthorizationError);
   });
 
   it("rename/delete round-trip; bad interaction dates rejected", async () => {

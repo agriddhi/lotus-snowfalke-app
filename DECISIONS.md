@@ -204,6 +204,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-054 | Home sanctuary (M4) | Home becomes a modular widget dashboard (check-in, overview, pet, goals/milestones, progress chart, inspiration) fed only by real local stores merged with signed-in cloud copies; feature-page handlers remain the source of truth (home check-in/pet actions reuse the same server-action patterns + points awards). Personalization (order/hide/restore) persists device-only via versioned safe layout storage; desktop positional grid follows user order. No tasks row (no tasks feature), no invented stats or points — Goals widget honestly derives from habits + computed local milestones and links to the reserved Phase 6 Goals page | Confirmed scope (product-owner Milestone 4 instruction); verified `[266 tests + build + live home]`; visual approval pending owner review | Preserves D-009/D-040s data patterns; M5 feature-page polish folds in owner M1–M4 tweaks |
 
+## Milestone 7 pet sanctuary/points checkpoint `[2026-12-18; verified build + live, migration 11 pending owner]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-057 | Pet Sanctuary + points economy | Pet becomes a dedicated sanctuary screen with a large original pixel-art cat (A-011; A-007 remains the small mark elsewhere), 7 CSS animations (Idle/Blink/Walk/Jump/Happy/Sleep/Interaction) gated by theme/effects/reduced-motion, and the cat confined to the sanctuary panel. Catalogue extends to outfits/backgrounds/decorations/room-objects (migration 11) bought only with earned points via the atomic `spend_accessory()` RPC; selections persist on the pet and are server-validated against ownership, auto-equipped on purchase. Points stay backend-awarded (`award_points()` + idempotency keys + daily cap, never client-set), lifetime totals come from SQL (`get_points_totals()`), rewards page splits Available/Locked/Collection, and there are **no user-to-user transfers** and no punishment/loss mechanics anywhere | Confirmed scope (product-owner Milestone 7 instruction); verified `[328 tests + build + live pages]`; signed-in buy/equip/sync pending owner migration 11 + live tests | Preserves D-046/D-047/D-048; free items (meadow/cozy-room/none slots) need no ownership row |
+
 ## Milestone 6 wellness/rhythm/budget checkpoint `[2026-12-18; verified build + live, cloud tables pending owner migration]`
 
 | ID | Area | Decision | Status | Notes |

@@ -63,7 +63,7 @@ export const LOTUS_SECTIONS: readonly LotusSection[] = [
     href: "/lotus/pet",
     label: "Pet",
     icon: "🐾",
-    description: "Your gentle pet companion, on this device + account sync when signed in.",
+    description: "Your pet sanctuary: animated pixel cat, outfits, backgrounds, and your collection.",
   },
   {
     href: "/lotus/rewards",
