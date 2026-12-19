@@ -28,6 +28,10 @@ class FakeHabitRepository implements HabitRepository {
       id: `habit-${this.rows.size + 1}`,
       userId: record.userId,
       name: record.name,
+      category: record.category,
+      frequency: record.frequency,
+      scheduledDays: record.scheduledDays,
+      reminderTime: record.reminderTime,
       createdAt: T1,
       updatedAt: T1,
       completions: [],
@@ -51,6 +55,18 @@ class FakeHabitRepository implements HabitRepository {
     const existing = this.rows.get(id);
     if (!existing || existing.userId !== userId) return null;
     const updated = { ...existing, name, updatedAt: T2 };
+    this.rows.set(id, updated);
+    return updated;
+  }
+
+  async updateOwn(
+    userId: string,
+    id: string,
+    changes: Parameters<HabitRepository["updateOwn"]>[2],
+  ) {
+    const existing = this.rows.get(id);
+    if (!existing || existing.userId !== userId) return null;
+    const updated = { ...existing, ...changes, updatedAt: T2 };
     this.rows.set(id, updated);
     return updated;
   }
@@ -151,6 +167,10 @@ describe("completions + ownership", () => {
       id: "habit-9",
       userId: OTHER,
       name: "Theirs",
+      category: "learning",
+      frequency: "daily",
+      scheduledDays: [],
+      reminderTime: null,
       createdAt: T1,
       updatedAt: T1,
       completions: [],
@@ -160,6 +180,7 @@ describe("completions + ownership", () => {
       getOwnById: async () => foreign,
       listOwn: async () => [foreign],
       renameOwn: async () => foreign,
+      updateOwn: async () => foreign,
       setCompletionOwn: async () => foreign,
       deleteOwn: async () => foreign,
     };

@@ -9,6 +9,10 @@ const ROW = {
   user_id: "user-a",
   title: "Grateful today",
   body: "Slow morning.",
+  mood: "calm",
+  tags: ["slow"],
+  favourite: true,
+  collection: "Gratitude",
   created_at: "2026-12-16T10:00:00.000Z",
   updated_at: "2026-12-16T11:00:00.000Z",
 };
@@ -43,11 +47,19 @@ describe("Supabase journal repository (fake client, no network)", () => {
       userId: "user-a",
       title: "Grateful today",
       body: "Slow morning.",
+      mood: "calm",
+      tags: ["slow"],
+      favourite: true,
+      collection: "Gratitude",
     });
     expect(table.insert).toHaveBeenCalledWith({
       user_id: "user-a",
       title: "Grateful today",
       body: "Slow morning.",
+      mood: "calm",
+      tags: ["slow"],
+      favourite: true,
+      collection: "Gratitude",
     });
     expect(saved).toMatchObject({
       id: "entry-1",
@@ -82,8 +94,19 @@ describe("Supabase journal repository (fake client, no network)", () => {
     await createSupabaseJournalRepository(updated.client).updateOwn("user-a", "entry-1", {
       title: "New",
       body: "Words.",
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
     });
-    expect(updated.table.update).toHaveBeenCalledWith({ title: "New", body: "Words." });
+    expect(updated.table.update).toHaveBeenCalledWith({
+      title: "New",
+      body: "Words.",
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
+    });
 
     const deleted = fakeClient({ data: ROW, error: null });
     const gone = await createSupabaseJournalRepository(deleted.client).deleteOwn(
@@ -100,7 +123,15 @@ describe("Supabase journal repository (fake client, no network)", () => {
     });
     const repo = createSupabaseJournalRepository(failing.client);
     await expect(
-      repo.createOwn({ userId: "user-a", title: "x", body: "y" }),
+      repo.createOwn({
+        userId: "user-a",
+        title: "x",
+        body: "y",
+        mood: null,
+        tags: [],
+        favourite: false,
+        collection: "Personal",
+      }),
     ).rejects.toThrow("Journal database operation failed.");
     await expect(repo.listOwn("user-a", 10)).rejects.not.toThrow(/secret|xyz/);
   });

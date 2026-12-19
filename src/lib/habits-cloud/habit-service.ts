@@ -1,7 +1,15 @@
 import {
+  DEFAULT_HABIT_CATEGORY,
+  DEFAULT_HABIT_FREQUENCY,
+  isHabitCategory,
+  isHabitFrequency,
+  normalizeScheduledDays,
   parseDateKey,
   validateHabitName,
+  validateHabitOptions,
   type Habit,
+  type HabitCategory,
+  type HabitFrequency,
 } from "@/lib/habits";
 
 /**
@@ -14,15 +22,39 @@ import {
 
 export type SavedHabit = Habit & { userId: string; updatedAt: string };
 
+export type HabitCreateRecord = {
+  userId: string;
+  name: string;
+  category: HabitCategory;
+  frequency: HabitFrequency;
+  scheduledDays: number[];
+  reminderTime: string | null;
+};
+
+export type HabitUpdateChanges = Omit<HabitCreateRecord, "userId">;
+
+export type HabitOptionsInput = {
+  category?: unknown;
+  frequency?: unknown;
+  scheduledDays?: unknown;
+  reminderTime?: unknown;
+};
+
 export type HabitRepository = {
   /** Insert one owned habit (database assigns id + timestamps). */
-  createOwn(record: { userId: string; name: string }): Promise<SavedHabit>;
+  createOwn(record: HabitCreateRecord): Promise<SavedHabit>;
   /** Return the owner's habit incl. completions, or null. Owner-scoped. */
   getOwnById(userId: string, id: string): Promise<SavedHabit | null>;
   /** Return the owner's habits incl. completions, oldest created first. */
   listOwn(userId: string, limit: number): Promise<SavedHabit[]>;
   /** Rename the owner's habit; preserves created_at. Null if absent. */
   renameOwn(userId: string, id: string, name: string): Promise<SavedHabit | null>;
+  /** Full edit (name/category/frequency/schedule/reminder). Null if absent. */
+  updateOwn(
+    userId: string,
+    id: string,
+    changes: HabitUpdateChanges,
+  ): Promise<SavedHabit | null>;
   /**
    * Idempotently set one day's completion on the owner's habit and
    * return the full habit. Null if the habit is absent/not owned.
@@ -92,6 +124,59 @@ function validateName(name: unknown): string {
   return name.trim();
 }
 
+function validateOptionsInput(
+  input: HabitOptionsInput | undefined,
+): Omit<HabitCreateRecord, "userId" | "name"> {
+  const category =
+    input?.category === undefined
+      ? DEFAULT_HABIT_CATEGORY
+      : isHabitCategory(input.category)
+        ? input.category
+        : (() => {
+            throw new HabitValidationError("category", "Choose a valid habit category.");
+          })();
+  const frequency =
+    input?.frequency === undefined
+      ? DEFAULT_HABIT_FREQUENCY
+      : isHabitFrequency(input.frequency)
+        ? input.frequency
+        : (() => {
+            throw new HabitValidationError("frequency", "Choose a valid habit frequency.");
+          })();
+  let scheduledDays: number[] = [];
+  if (input?.scheduledDays !== undefined) {
+    if (
+      !Array.isArray(input.scheduledDays) ||
+      input.scheduledDays.some(
+        (day) => !Number.isInteger(day) || (day as number) < 0 || (day as number) > 6,
+      )
+    ) {
+      throw new HabitValidationError("scheduledDays", "Scheduled days must be weekdays 0–6.");
+    }
+    scheduledDays = input.scheduledDays as number[];
+  }
+  const reminderTime =
+    input?.reminderTime === undefined ? null : (input.reminderTime as string | null);
+  const problem = validateHabitOptions({
+    category,
+    frequency,
+    scheduledDays,
+    reminderTime: reminderTime as string | null,
+  });
+  if (problem) {
+    throw new HabitValidationError("options", problem);
+  }
+  if (reminderTime !== null && typeof reminderTime !== "string") {
+    throw new HabitValidationError("reminderTime", "Reminder time must be HH:MM or empty.");
+  }
+  return {
+    category,
+    frequency,
+    scheduledDays: normalizeScheduledDays(frequency, scheduledDays),
+    reminderTime,
+  };
+}
+
 function validateDateKeyInput(date: unknown): string {
   if (typeof date !== "string" || !parseDateKey(date)) {
     throw new HabitValidationError(
@@ -106,10 +191,16 @@ export async function createOwnHabit(
   authenticatedUserId: string | null | undefined,
   name: unknown,
   repository: Pick<HabitRepository, "createOwn">,
+  options?: HabitOptionsInput,
 ): Promise<SavedHabit> {
   const ownerId = requireAuthenticatedUserId(authenticatedUserId);
   const validName = validateName(name);
-  const saved = await repository.createOwn({ userId: ownerId, name: validName });
+  const validOptions = validateOptionsInput(options);
+  const saved = await repository.createOwn({
+    userId: ownerId,
+    name: validName,
+    ...validOptions,
+  });
   requireOwner(ownerId, saved.userId);
   return saved;
 }
@@ -149,6 +240,31 @@ export async function renameOwnHabit(
   const habitId = validateHabitId(id);
   const validName = validateName(name);
   const updated = await repository.renameOwn(ownerId, habitId, validName);
+  if (!updated) throw new HabitNotFoundError();
+  requireOwner(ownerId, updated.userId);
+  return updated;
+}
+
+export type UpdateHabitInput = HabitOptionsInput & { name?: unknown };
+
+/** Full edit of the owner's habit (name + category/frequency/schedule/reminder). */
+export async function updateOwnHabit(
+  authenticatedUserId: string | null | undefined,
+  id: unknown,
+  input: UpdateHabitInput,
+  repository: Pick<HabitRepository, "updateOwn">,
+): Promise<SavedHabit> {
+  const ownerId = requireAuthenticatedUserId(authenticatedUserId);
+  const habitId = validateHabitId(id);
+  if (!input || typeof input !== "object") {
+    throw new HabitValidationError("invalid_update", "Habit update must be an object.");
+  }
+  const validName = validateName(input.name);
+  const validOptions = validateOptionsInput(input);
+  const updated = await repository.updateOwn(ownerId, habitId, {
+    name: validName,
+    ...validOptions,
+  });
   if (!updated) throw new HabitNotFoundError();
   requireOwner(ownerId, updated.userId);
   return updated;

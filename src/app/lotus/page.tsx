@@ -45,6 +45,10 @@ function toLocalHabit(saved: SavedHabit): Habit {
   return {
     id: saved.id,
     name: saved.name,
+    category: saved.category,
+    frequency: saved.frequency,
+    scheduledDays: saved.scheduledDays,
+    reminderTime: saved.reminderTime,
     createdAt: saved.createdAt,
     completions: saved.completions,
   };

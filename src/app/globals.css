@@ -2448,6 +2448,129 @@ html[data-theme="minimalist"] .welcome-logo {
   font-weight: 700;
 }
 
+/* =====================================================================
+   M5 JOURNAL / HABITS / GOALS
+   ===================================================================== */
+
+.field-label {
+  font-weight: 700;
+}
+
+.prompt-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+@media (min-width: 30rem) {
+  .prompt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.prompt-card {
+  display: grid;
+  gap: var(--space-1);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.prompt-card:hover {
+  border-color: var(--color-accent);
+}
+
+html[data-theme="minimalist"] .prompt-card {
+  border-radius: var(--radius-small);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.journal-filters {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .journal-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+}
+
+button.calendar-day {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.habit-dot--missed {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.habit-dot--off {
+  opacity: 0.35;
+}
+
+.habit-view-toggle {
+  width: fit-content;
+  margin-bottom: var(--space-4);
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.heatmap-day {
+  display: grid;
+  aspect-ratio: 1;
+  min-height: 1.75rem;
+  place-items: center;
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.heatmap-day--done {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.heatmap-day--missed {
+  border: 1.5px dashed var(--color-muted);
+  color: var(--color-muted);
+}
+
+.heatmap-day--off {
+  opacity: 0.35;
+}
+
+.monthly-calendar {
+  margin-bottom: var(--space-4);
+}
+
+.task-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 @media (min-width: 48rem) {
   .home-dashboard {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);

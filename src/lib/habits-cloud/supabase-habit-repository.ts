@@ -8,6 +8,10 @@ type HabitRow = {
   id: string;
   user_id: string;
   name: string;
+  category: string | null;
+  frequency: string | null;
+  scheduled_days: number[] | null;
+  reminder_time: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -70,7 +74,8 @@ interface SupabaseLikeClient {
   from(table: string): unknown;
 }
 
-const HABIT_COLUMNS = "id,user_id,name,created_at,updated_at";
+const HABIT_COLUMNS =
+  "id,user_id,name,category,frequency,scheduled_days,reminder_time,created_at,updated_at";
 
 function throwGenericError(): never {
   // Never surface raw provider/DB messages to callers or users.
@@ -113,6 +118,10 @@ export function createSupabaseHabitRepository(
       id: row.id,
       userId: row.user_id,
       name: row.name,
+      category: (row.category as SavedHabit["category"]) ?? "personal-care",
+      frequency: (row.frequency as SavedHabit["frequency"]) ?? "daily",
+      scheduledDays: row.scheduled_days ?? [],
+      reminderTime: row.reminder_time ?? null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       completions: [...new Set(completionsByHabit.get(row.id) ?? [])].sort(),
@@ -137,7 +146,14 @@ export function createSupabaseHabitRepository(
   return {
     async createOwn(record) {
       const { data, error } = await habits()
-        .insert({ user_id: record.userId, name: record.name })
+        .insert({
+          user_id: record.userId,
+          name: record.name,
+          category: record.category,
+          frequency: record.frequency,
+          scheduled_days: record.scheduledDays,
+          reminder_time: record.reminderTime,
+        })
         .select()
         .single();
       if (error) throwGenericError();
@@ -164,6 +180,28 @@ export function createSupabaseHabitRepository(
     async renameOwn(userId, id, name) {
       const { data, error } = await habits()
         .update({ name })
+        .eq("user_id", userId)
+        .eq("id", id)
+        .select()
+        .maybeSingle();
+      if (error) {
+        if (error.code === "PGRST116") return null;
+        throwGenericError();
+      }
+      if (!data) return null;
+      const grouped = await fetchCompletionsByHabit([data.id]);
+      return compose(data, grouped);
+    },
+
+    async updateOwn(userId, id, changes) {
+      const { data, error } = await habits()
+        .update({
+          name: changes.name,
+          category: changes.category,
+          frequency: changes.frequency,
+          scheduled_days: changes.scheduledDays,
+          reminder_time: changes.reminderTime,
+        })
         .eq("user_id", userId)
         .eq("id", id)
         .select()

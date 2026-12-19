@@ -2,6 +2,16 @@
 
 Record meaningful project changes. Keep newest entries at the top.
 
+## 2026-12-18 — Milestone 5 journal, habits & goals upgrade
+
+### Added
+- **Journal:** mood tag, tags, collections, favourites (star toggle), 7 guided prompts, structured filters (mood/tag/collection/favourites/calendar-day), cloud fields migration `…0006` + service/adapter validation.
+- **Habits:** categories, frequency + scheduled weekdays, optional reminder time, full edit, scheduled-aware dots, 28-day consistency, 35-day heatmap, monthly completion calendar, Daily/Weekly/Monthly views; cloud fields migration `…0007` + full-update service/adapter.
+- **Goals & Tasks (new):** real manager replacing the reserved page — goals with description/category/target/priority, checkable milestones, one-off + recurring tasks with due dates, per-goal progress bars, due-date calendar. Local-first storage (`src/lib/goals.ts`), device-only labeled; cloud increment next.
+
+### Verification `[actual results]`
+- Targeted: 10 files / 67 passed. Full `npm.cmd run check`: lint + typecheck clean, **48 files / 281 tests**, build **21 routes** (exit 0). Live journal/habits/goals pages verified. Owner actions pending: run migrations 06+07, browser flows + signed-in field sync tests.
+
 ## 2026-12-17 — Milestone 4 Lotus Home / Sanctuary redesign
 
 ### Added / Changed

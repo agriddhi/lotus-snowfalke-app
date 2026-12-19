@@ -9,6 +9,10 @@ type JournalRow = {
   user_id: string;
   title: string;
   body: string;
+  mood: string | null;
+  tags: string[] | null;
+  favourite: boolean | null;
+  collection: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -46,7 +50,7 @@ interface SupabaseLikeClient {
   from(table: string): JournalTableLike;
 }
 
-const COLUMNS = "id,user_id,title,body,created_at,updated_at";
+const COLUMNS = "id,user_id,title,body,mood,tags,favourite,collection,created_at,updated_at";
 
 function rowToSaved(row: JournalRow): SavedJournalEntry {
   return {
@@ -54,8 +58,30 @@ function rowToSaved(row: JournalRow): SavedJournalEntry {
     userId: row.user_id,
     title: row.title,
     body: row.body,
+    mood: (row.mood as SavedJournalEntry["mood"]) ?? null,
+    tags: row.tags ?? [],
+    favourite: row.favourite ?? false,
+    collection: (row.collection as SavedJournalEntry["collection"]) ?? "Personal",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function fieldsToRow(fields: {
+  title: string;
+  body: string;
+  mood: SavedJournalEntry["mood"];
+  tags: string[];
+  favourite: boolean;
+  collection: SavedJournalEntry["collection"];
+}): Record<string, unknown> {
+  return {
+    title: fields.title,
+    body: fields.body,
+    mood: fields.mood,
+    tags: fields.tags,
+    favourite: fields.favourite,
+    collection: fields.collection,
   };
 }
 
@@ -81,8 +107,7 @@ export function createSupabaseJournalRepository(
       const { data, error } = await table()
         .insert({
           user_id: record.userId,
-          title: record.title,
-          body: record.body,
+          ...fieldsToRow(record),
         })
         .select()
         .single();
@@ -116,7 +141,7 @@ export function createSupabaseJournalRepository(
 
     async updateOwn(userId, id, changes) {
       const { data, error } = await table()
-        .update({ title: changes.title, body: changes.body })
+        .update(fieldsToRow(changes))
         .eq("user_id", userId)
         .eq("id", id)
         .select()

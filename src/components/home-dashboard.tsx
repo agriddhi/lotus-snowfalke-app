@@ -690,7 +690,7 @@ export function HomeDashboard({
                 Open habits →
               </Link>
               <Link className="account-link" href="/lotus/goals">
-                Goals (Phase 6) →
+                Open goals →
               </Link>
             </div>
           </>

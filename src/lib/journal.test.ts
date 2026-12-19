@@ -5,6 +5,7 @@ import {
   applyJournalEdit,
   filterJournalEntries,
   monthKey,
+  normalizeTags,
   parseJournalEntries,
   serializeJournalEntries,
   validateJournalEntry,
@@ -33,6 +34,10 @@ describe("journal build + edit", () => {
       id: "e1",
       title: "Untitled entry",
       body: "Grateful today.",
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
       createdAt: NOW,
       updatedAt: NOW,
     });
@@ -45,6 +50,10 @@ describe("journal build + edit", () => {
       id: "e1",
       title: "New",
       body: "Revised.",
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
       createdAt: NOW,
       updatedAt: LATER,
     });
@@ -93,6 +102,67 @@ describe("journal storage", () => {
     expect(weeks).toHaveLength(5);
     expect(monthKey(2026, 0)).toBe("2026-01");
     expect(monthKey(2026, 11)).toBe("2026-12");
+  });
+
+  it("normalizes tags (split, lowercase, dedupe, cap) and applies field defaults", () => {
+    expect(normalizeTags("Morning, CHAI morning #slow")).toEqual([
+      "morning",
+      "chai",
+      "slow",
+    ]);
+    const entry = buildJournalEntry(
+      "e9",
+      { title: "T", body: "B", mood: "calm", tags: ["One", "two"], favourite: true, collection: "Gratitude" },
+      NOW,
+    );
+    expect(entry).toMatchObject({
+      mood: "calm",
+      tags: ["one", "two"],
+      favourite: true,
+      collection: "Gratitude",
+    });
+    // Legacy entry without new fields parses with defaults.
+    const legacy = parseJournalEntries(
+      JSON.stringify({
+        kind: "lotus-journal",
+        version: 1,
+        entries: [
+          { id: "old", title: "Old", body: "Legacy body.", createdAt: NOW, updatedAt: NOW },
+        ],
+      }),
+    );
+    expect(legacy[0]).toMatchObject({
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
+    });
+    expect(
+      validateJournalEntry({ title: "x", body: "ok", mood: "angry" as never }),
+    ).toMatch(/mood/);
+    expect(
+      validateJournalEntry({ title: "x", body: "ok", collection: "Nope" as never }),
+    ).toMatch(/collection/);
+  });
+
+  it("filters by mood, tag, collection, favourite, and date", () => {
+    const a = buildJournalEntry(
+      "e1",
+      { title: "A", body: "one", mood: "calm", tags: ["chai"], favourite: true, collection: "Gratitude" },
+      NOW,
+    );
+    const b = buildJournalEntry(
+      "e2",
+      { title: "B", body: "two", mood: "tired", tags: ["study"], collection: "Personal" },
+      LATER,
+    );
+    expect(filterJournalEntries([a, b], "", { mood: "calm" })).toEqual([a]);
+    expect(filterJournalEntries([a, b], "", { tag: "chai" })).toEqual([a]);
+    expect(filterJournalEntries([a, b], "", { collection: "Gratitude" })).toEqual([a]);
+    expect(filterJournalEntries([a, b], "", { favouriteOnly: true })).toEqual([a]);
+    const dayKey = `${new Date(NOW).getFullYear()}-${String(new Date(NOW).getMonth() + 1).padStart(2, "0")}-${String(new Date(NOW).getDate()).padStart(2, "0")}`;
+    expect(filterJournalEntries([a, b], "", { dateKey: dayKey })).toHaveLength(2);
+    expect(filterJournalEntries([a, b], "chai")).toEqual([a]); // tags searchable
   });
 
   it("filters case-insensitively by title or body", () => {

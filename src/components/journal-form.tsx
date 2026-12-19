@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { checkInDateKey } from "@/lib/check-in";
 import {
+  MOODS,
+  checkInDateKey,
+  moodEmoji,
+  moodLabel,
+  type MoodId,
+} from "@/lib/check-in";
+import {
+  GUIDED_PROMPTS,
+  JOURNAL_COLLECTIONS,
   JOURNAL_STORAGE_KEY,
   applyJournalEdit,
   buildJournalEntry,
   buildMonthGrid,
   filterJournalEntries,
   monthKey,
+  normalizeTags,
   parseJournalEntries,
   serializeJournalEntries,
   validateJournalEntry,
+  type JournalCollection,
   type JournalEntry,
 } from "@/lib/journal";
 
@@ -36,18 +46,21 @@ function formatEntryDate(iso: string): string {
     : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+type SyncDraft = {
+  title: string;
+  body: string;
+  mood: MoodId | null;
+  tags: string[];
+  favourite: boolean;
+  collection: JournalCollection;
+};
+
 type JournalFormProps = {
   /** Cloud copies (signed-in server load); merged over local by id. */
   syncedEntries?: JournalEntry[];
   /** When present, saves also sync privately to the signed-in account. */
-  onSyncCreate?: (
-    draft: { title: string; body: string },
-    referenceDate: string,
-  ) => Promise<JournalEntry>;
-  onSyncUpdate?: (
-    id: string,
-    draft: { title: string; body: string },
-  ) => Promise<JournalEntry>;
+  onSyncCreate?: (draft: SyncDraft, referenceDate: string) => Promise<JournalEntry>;
+  onSyncUpdate?: (id: string, draft: SyncDraft) => Promise<JournalEntry>;
   onSyncDelete?: (id: string) => Promise<void>;
   syncLabel?: string;
 };
@@ -66,6 +79,15 @@ export function JournalForm({
   const [loaded, setLoaded] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [mood, setMood] = useState<MoodId | null>(null);
+  const [tagsInput, setTagsInput] = useState("");
+  const [collection, setCollection] = useState<JournalCollection>("Personal");
+  const [favourite, setFavourite] = useState(false);
+  const [moodFilter, setMoodFilter] = useState<MoodId | null>(null);
+  const [tagFilter, setTagFilter] = useState("");
+  const [collectionFilter, setCollectionFilter] = useState("");
+  const [favouriteOnly, setFavouriteOnly] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -76,7 +98,28 @@ export function JournalForm({
   const [currentMonthKey, setCurrentMonthKey] = useState("");
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
-  const visibleEntries = filterJournalEntries(entries, query);
+  const visibleEntries = filterJournalEntries(entries, query, {
+    mood: moodFilter,
+    tag: tagFilter,
+    collection:
+      collectionFilter === ""
+        ? null
+        : (collectionFilter as JournalCollection),
+    favouriteOnly,
+    dateKey: selectedDate,
+  });
+  const hasActiveFilters = Boolean(
+    query || moodFilter || tagFilter || collectionFilter || favouriteOnly || selectedDate,
+  );
+
+  function clearFilters() {
+    setQuery("");
+    setMoodFilter(null);
+    setTagFilter("");
+    setCollectionFilter("");
+    setFavouriteOnly(false);
+    setSelectedDate(null);
+  }
   const entryDays = new Set(
     entries.map((entry) => checkInDateKey(new Date(entry.updatedAt))),
   );
@@ -138,12 +181,63 @@ export function JournalForm({
   function clearDraft() {
     setTitle("");
     setBody("");
+    setMood(null);
+    setTagsInput("");
+    setCollection("Personal");
+    setFavourite(false);
     setEditingId(null);
+  }
+
+  function draftFromEntry(entry: JournalEntry): SyncDraft {
+    return {
+      title: entry.title,
+      body: entry.body,
+      mood: entry.mood,
+      tags: entry.tags,
+      favourite: entry.favourite,
+      collection: entry.collection,
+    };
+  }
+
+  function applyPrompt(prompt: (typeof GUIDED_PROMPTS)[number]) {
+    setCollection(prompt.collection);
+    setBody((current) =>
+      current.trim() ? `${current}\n${prompt.prompt}` : prompt.prompt,
+    );
+    bodyRef.current?.focus();
+  }
+
+  async function handleToggleFavourite(entry: JournalEntry) {
+    const updated = applyJournalEdit(
+      entry,
+      { ...draftFromEntry(entry), favourite: !entry.favourite },
+      new Date().toISOString(),
+    );
+    persist(entries.map((item) => (item.id === entry.id ? updated : item)));
+    setError(null);
+    setStatus(null);
+    if (syncedIds.includes(entry.id) && onSyncUpdate) {
+      try {
+        const saved = await onSyncUpdate(entry.id, draftFromEntry(updated));
+        persist(entries.map((item) => (item.id === entry.id ? saved : item)));
+      } catch {
+        setError(
+          "Saved on this device, but account sync failed. Edit and save again to retry sync.",
+        );
+      }
+    }
   }
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const draft = { title, body };
+    const draft: SyncDraft = {
+      title,
+      body,
+      mood,
+      tags: normalizeTags(tagsInput),
+      favourite,
+      collection,
+    };
     const problem = validateJournalEntry(draft);
     if (problem) {
       setError(problem);
@@ -219,6 +313,10 @@ export function JournalForm({
     setEditingId(entry.id);
     setTitle(entry.title === "Untitled entry" ? "" : entry.title);
     setBody(entry.body);
+    setMood(entry.mood);
+    setTagsInput(entry.tags.join(", "));
+    setCollection(entry.collection);
+    setFavourite(entry.favourite);
     setConfirmDeleteId(null);
     setError(null);
     setStatus(null);
@@ -276,6 +374,93 @@ export function JournalForm({
             placeholder="What happened? What helped, even a little? One kind next step…"
           />
         </div>
+
+        <div className="profile-form-field">
+          <span className="field-label" id="journal-prompts-label">
+            Guided prompts (optional)
+          </span>
+          <div className="prompt-grid" role="group" aria-labelledby="journal-prompts-label">
+            {GUIDED_PROMPTS.map((prompt) => (
+              <button
+                key={prompt.category}
+                type="button"
+                className="prompt-card"
+                aria-label={`Use ${prompt.category} prompt`}
+                onClick={() => applyPrompt(prompt)}
+              >
+                <strong>{prompt.category}</strong>
+                <span>{prompt.prompt}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <fieldset className="profile-form-privacy">
+          <legend>Mood tag (optional)</legend>
+          <div className="checkin-mood-options">
+            <button
+              type="button"
+              className="mood-option mood-option--energy"
+              aria-pressed={mood === null}
+              onClick={() => setMood(null)}
+            >
+              None
+            </button>
+            {MOODS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="mood-option"
+                aria-pressed={mood === option.id}
+                onClick={() => setMood(option.id)}
+              >
+                <span className="home-card-icon" aria-hidden="true">
+                  {option.emoji}
+                </span>
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="profile-form-field">
+          <label htmlFor="journal-tags">Tags (optional, up to 5)</label>
+          <input
+            id="journal-tags"
+            type="text"
+            value={tagsInput}
+            onChange={(event) => setTagsInput(event.target.value)}
+            placeholder="morning, grateful, chai"
+          />
+        </div>
+
+        <div className="profile-form-field">
+          <label htmlFor="journal-collection">Collection</label>
+          <select
+            id="journal-collection"
+            value={collection}
+            onChange={(event) =>
+              setCollection(event.target.value as JournalCollection)
+            }
+          >
+            {JOURNAL_COLLECTIONS.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <label className="checkbox-row" htmlFor="journal-favourite">
+          <input
+            id="journal-favourite"
+            type="checkbox"
+            checked={favourite}
+            onChange={(event) => setFavourite(event.target.checked)}
+          />
+          <span>Save as favourite ♥ (find it later with Favourites only)</span>
+        </label>
+
         {error ? (
           <p className="error-message" role="alert">
             {error}
@@ -323,9 +508,9 @@ export function JournalForm({
               ›
             </button>
           </div>
-          <div className="calendar-grid" aria-hidden="true">
+          <div className="calendar-grid">
             {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((label) => (
-              <span key={label} className="calendar-weekday">
+              <span key={label} className="calendar-weekday" aria-hidden="true">
                 {label}
               </span>
             ))}
@@ -333,18 +518,29 @@ export function JournalForm({
               .flat()
               .map((day, index) => {
                 if (day === null) {
-                  return <span key={`pad-${index}`} className="calendar-day calendar-empty" />;
+                  return <span key={`pad-${index}`} className="calendar-day calendar-empty" aria-hidden="true" />;
                 }
                 const key = `${monthKey(cursor.year, cursor.month)}-${String(day).padStart(2, "0")}`;
+                if (!entryDays.has(key)) {
+                  return (
+                    <span key={key} className="calendar-day" aria-hidden="true">
+                      {day}
+                    </span>
+                  );
+                }
                 return (
-                  <span
+                  <button
                     key={key}
-                    className={
-                      entryDays.has(key) ? "calendar-day calendar-day--has-entry" : "calendar-day"
+                    type="button"
+                    className="calendar-day calendar-day--has-entry"
+                    aria-pressed={selectedDate === key}
+                    aria-label={`Show entries on ${key}`}
+                    onClick={() =>
+                      setSelectedDate((current) => (current === key ? null : key))
                     }
                   >
                     {day}
-                  </span>
+                  </button>
                 );
               })}
           </div>
@@ -355,7 +551,9 @@ export function JournalForm({
               .filter((day) => day.startsWith(monthKey(cursor.year, cursor.month)))
               .join(", ") || "none"}
           </p>
-          <p className="motion-note">Highlighted days have entries on this device.</p>
+          <p className="motion-note">
+            Highlighted days have entries — tap one to filter to that day.
+          </p>
         </section>
       ) : null}
 
@@ -382,9 +580,84 @@ export function JournalForm({
                 placeholder="Search titles and words…"
               />
             </div>
+            <div className="journal-filters">
+              <div className="profile-form-field">
+                <label htmlFor="journal-filter-mood">Mood</label>
+                <select
+                  id="journal-filter-mood"
+                  value={moodFilter ?? ""}
+                  onChange={(event) =>
+                    setMoodFilter(
+                      event.target.value === ""
+                        ? null
+                        : (event.target.value as MoodId),
+                    )
+                  }
+                >
+                  <option value="">All moods</option>
+                  {MOODS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.emoji} {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="profile-form-field">
+                <label htmlFor="journal-filter-collection">Collection</label>
+                <select
+                  id="journal-filter-collection"
+                  value={collectionFilter}
+                  onChange={(event) => setCollectionFilter(event.target.value)}
+                >
+                  <option value="">All collections</option>
+                  {JOURNAL_COLLECTIONS.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="profile-form-field">
+                <label htmlFor="journal-filter-tag">Tag contains</label>
+                <input
+                  id="journal-filter-tag"
+                  type="text"
+                  value={tagFilter}
+                  onChange={(event) => setTagFilter(event.target.value)}
+                  placeholder="e.g. chai"
+                />
+              </div>
+              <button
+                type="button"
+                aria-pressed={favouriteOnly}
+                className="mood-option mood-option--energy"
+                onClick={() => setFavouriteOnly((value) => !value)}
+              >
+                ♥ Favourites only
+              </button>
+              {hasActiveFilters ? (
+                <button type="button" className="text-button" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+            {selectedDate ? (
+              <p className="motion-note" role="status">
+                Showing entries on {selectedDate}.{" "}
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setSelectedDate(null)}
+                >
+                  Show all days
+                </button>
+              </p>
+            ) : null}
             {visibleEntries.length === 0 ? (
               <p className="motion-note" role="status">
-                No entries match “{query}” on this device.
+                {hasActiveFilters
+                  ? "No entries match your search/filters on this device."
+                  : `No entries match “${query}” on this device.`}
               </p>
             ) : (
               <div className="stack-list">
@@ -392,6 +665,19 @@ export function JournalForm({
                   <article className="empty-state" key={entry.id}>
                     <h3>{entry.title}</h3>
                     <p className="motion-note">{formatEntryDate(entry.updatedAt)}</p>
+                    <p className="tag-row">
+                      {entry.mood ? (
+                        <span className="status-chip">
+                          {moodEmoji(entry.mood)} {moodLabel(entry.mood)}
+                        </span>
+                      ) : null}
+                      <span className="status-chip">{entry.collection}</span>
+                      {entry.tags.map((tag) => (
+                        <span key={tag} className="status-chip">
+                          #{tag}
+                        </span>
+                      ))}
+                    </p>
                     <p className="journal-body">{entry.body}</p>
                     {confirmDeleteId === entry.id ? (
                       <>
@@ -407,6 +693,14 @@ export function JournalForm({
                       </>
                     ) : (
                       <div className="inline-actions">
+                        <button
+                          type="button"
+                          aria-pressed={entry.favourite}
+                          aria-label={`${entry.favourite ? "Remove favourite" : "Favourite"}: ${entry.title}`}
+                          onClick={() => void handleToggleFavourite(entry)}
+                        >
+                          {entry.favourite ? "★ Favourited" : "☆ Favourite"}
+                        </button>
                         <button type="button" onClick={() => handleEdit(entry)}>
                           Edit
                         </button>

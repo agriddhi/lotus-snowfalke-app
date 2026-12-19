@@ -8,6 +8,10 @@ const HABIT_ROW = {
   id: "habit-1",
   user_id: "user-a",
   name: "Read 20m",
+  category: "learning",
+  frequency: "daily",
+  scheduled_days: [],
+  reminder_time: null,
   created_at: "2026-12-16T10:00:00.000Z",
   updated_at: "2026-12-16T11:00:00.000Z",
 };
@@ -63,10 +67,21 @@ describe("Supabase habit repository (fake client, no network)", () => {
   it("create inserts user_id + name and returns empty completions", async () => {
     const { client, habitBuilder } = fakeClient({});
     const repo = createSupabaseHabitRepository(client);
-    const saved = await repo.createOwn({ userId: "user-a", name: "Read 20m" });
+    const saved = await repo.createOwn({
+      userId: "user-a",
+      name: "Read 20m",
+      category: "learning",
+      frequency: "daily",
+      scheduledDays: [],
+      reminderTime: null,
+    });
     expect(habitBuilder.insert).toHaveBeenCalledWith({
       user_id: "user-a",
       name: "Read 20m",
+      category: "learning",
+      frequency: "daily",
+      scheduled_days: [],
+      reminder_time: null,
     });
     expect(saved).toMatchObject({ id: "habit-1", userId: "user-a", completions: [] });
   });
@@ -127,6 +142,10 @@ describe("Supabase habit repository (fake client, no network)", () => {
       createSupabaseHabitRepository(failing.client).createOwn({
         userId: "user-a",
         name: "Read",
+        category: "learning",
+        frequency: "daily",
+        scheduledDays: [],
+        reminderTime: null,
       }),
     ).rejects.toThrow("Habit database operation failed.");
     await expect(

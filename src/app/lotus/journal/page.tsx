@@ -24,6 +24,10 @@ function toLocalEntry(saved: SavedJournalEntry): JournalEntry {
     id: saved.id,
     title: saved.title,
     body: saved.body,
+    mood: saved.mood,
+    tags: saved.tags,
+    favourite: saved.favourite,
+    collection: saved.collection,
     createdAt: saved.createdAt,
     updatedAt: saved.updatedAt,
   };
@@ -34,8 +38,17 @@ async function journalRepositoryForUser() {
   return supabase ? createSupabaseJournalRepository(supabase) : null;
 }
 
+type JournalSyncDraft = {
+  title: string;
+  body: string;
+  mood?: unknown;
+  tags?: unknown;
+  favourite?: unknown;
+  collection?: unknown;
+};
+
 async function createJournalInAccount(
-  draft: { title: string; body: string },
+  draft: JournalSyncDraft,
   referenceDate: string,
 ) {
   "use server";
@@ -67,7 +80,7 @@ async function createJournalInAccount(
 
 async function updateJournalInAccount(
   id: string,
-  draft: { title: string; body: string },
+  draft: JournalSyncDraft,
 ) {
   "use server";
   const user = await getVerifiedUser();

@@ -204,6 +204,12 @@ Record decisions here so future AI sessions do not silently reverse them.
 |---|---|---|---|---|
 | D-054 | Home sanctuary (M4) | Home becomes a modular widget dashboard (check-in, overview, pet, goals/milestones, progress chart, inspiration) fed only by real local stores merged with signed-in cloud copies; feature-page handlers remain the source of truth (home check-in/pet actions reuse the same server-action patterns + points awards). Personalization (order/hide/restore) persists device-only via versioned safe layout storage; desktop positional grid follows user order. No tasks row (no tasks feature), no invented stats or points — Goals widget honestly derives from habits + computed local milestones and links to the reserved Phase 6 Goals page | Confirmed scope (product-owner Milestone 4 instruction); verified `[266 tests + build + live home]`; visual approval pending owner review | Preserves D-009/D-040s data patterns; M5 feature-page polish folds in owner M1–M4 tweaks |
 
+## Milestone 5 journal/habits/goals checkpoint `[2026-12-18; verified build + live, cloud fields pending owner migration]`
+
+| ID | Area | Decision | Status | Notes |
+|---|---|---|---|---|
+| D-055 | Journal/habits extension + goals slice | Journal gains mood/tags/collection/favourite/prompts/filters locally + cloud columns (migration 06, service-validated); habits gain category/frequency/scheduled-days/reminder with scheduled-aware dots, consistency stats, heatmap and monthly calendar locally + cloud columns (migration 07, full-update service). Goals & Tasks ship as a real local-first feature (milestones, one-off + recurring tasks, target/priority/calendar) with cloud persistence deferred to its own increment — labeled device-only in UI. No punishment/streak language anywhere; reminderTime on habits is a saved preference (firing rides the check-in reminder) and copy says so | Confirmed scope (product-owner Milestone 5 instruction); verified `[281 tests + build + live pages]`; signed-in field sync pending owner migrations 06+07 + live tests | Preserves D-009/D-040s patterns; legacy local/cloud rows default new fields safely |
+
 ## Phase 1 session — product-owner approval + verified app-shell checkpoint `[2026-12-08]`
 
 | ID | Area | Decision | Status | Notes |

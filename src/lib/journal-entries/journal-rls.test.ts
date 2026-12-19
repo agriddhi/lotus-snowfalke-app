@@ -11,6 +11,14 @@ const migration = readFileSync(
   "utf8",
 );
 
+const fieldsMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase/migrations/20261216000006_phase3_journal_fields.sql",
+  ),
+  "utf8",
+);
+
 const userA = "00000000-0000-4000-8000-000000000001";
 const userB = "00000000-0000-4000-8000-000000000002";
 
@@ -63,6 +71,7 @@ describe.sequential("Supabase-compatible journal schema + actual PostgreSQL RLS"
     `);
 
     await db.exec(migration);
+    await db.exec(fieldsMigration);
     // PGlite WASM initialization can exceed Vitest's default 10s hook limit.
   }, 120_000);
 
@@ -193,5 +202,63 @@ describe.sequential("Supabase-compatible journal schema + actual PostgreSQL RLS"
     );
     expect(updated.rows[0].created_at).toBe(inserted.rows[0].created_at);
     expect(updated.rows[0].updated_at.startsWith("2000-")).toBe(false);
+  });
+
+  it("M5 fields: mood/tags/favourite/collection round-trip and validate in PostgreSQL", async () => {
+    await asUser(userA);
+    const inserted = await db.query<{
+      mood: string | null;
+      tags: string[];
+      favourite: boolean;
+      collection: string;
+    }>(
+      `insert into public.journal_entries (user_id, title, body, mood, tags, favourite, collection)
+       values ($1, 'T', 'B', 'calm', array['slow','chai'], true, 'Gratitude')
+       returning mood, tags, favourite, collection`,
+      [userA],
+    );
+    expect(inserted.rows[0]).toEqual({
+      mood: "calm",
+      tags: ["slow", "chai"],
+      favourite: true,
+      collection: "Gratitude",
+    });
+
+    // Defaults for rows inserted without the new fields.
+    const defaulted = await insertEntry(userA, "Plain", "No fields.");
+    const plain = await db.query<{
+      mood: string | null;
+      tags: string[];
+      favourite: boolean;
+      collection: string;
+    }>(
+      "select mood, tags, favourite, collection from public.journal_entries where id = $1",
+      [defaulted.rows[0].id],
+    );
+    expect(plain.rows[0]).toEqual({
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
+    });
+
+    await expect(
+      db.query(
+        "insert into public.journal_entries (user_id, title, body, mood) values ($1, 'T', 'B', 'angry')",
+        [userA],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into public.journal_entries (user_id, title, body, collection) values ($1, 'T', 'B', 'Nope')",
+        [userA],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into public.journal_entries (user_id, title, body, tags) values ($1, 'T', 'B', array['a','b','c','d','e','f'])",
+        [userA],
+      ),
+    ).rejects.toThrow();
   });
 });

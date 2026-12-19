@@ -28,6 +28,10 @@ class FakeJournalRepository implements JournalRepository {
       userId: record.userId,
       title: record.title,
       body: record.body,
+      mood: record.mood,
+      tags: record.tags,
+      favourite: record.favourite,
+      collection: record.collection,
       createdAt: T1,
       updatedAt: T1,
     };
@@ -132,6 +136,10 @@ describe("get/list/update/delete ownership", () => {
       userId: OTHER,
       title: "Theirs",
       body: "private",
+      mood: null,
+      tags: [],
+      favourite: false,
+      collection: "Personal",
       createdAt: T1,
       updatedAt: T1,
     };

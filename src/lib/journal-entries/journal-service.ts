@@ -1,5 +1,12 @@
+import { isMoodId, type MoodId } from "@/lib/check-in";
 import {
+  DEFAULT_JOURNAL_COLLECTION,
+  JOURNAL_TAG_MAX_LENGTH,
+  JOURNAL_TAGS_MAX,
+  isJournalCollection,
+  normalizeTags,
   validateJournalEntry,
+  type JournalCollection,
 } from "@/lib/journal";
 
 /**
@@ -16,6 +23,10 @@ export type SavedJournalEntry = {
   userId: string;
   title: string;
   body: string;
+  mood: MoodId | null;
+  tags: string[];
+  favourite: boolean;
+  collection: JournalCollection;
   createdAt: string;
   updatedAt: string;
 };
@@ -24,11 +35,19 @@ export type JournalCreateRecord = {
   userId: string;
   title: string;
   body: string;
+  mood: MoodId | null;
+  tags: string[];
+  favourite: boolean;
+  collection: JournalCollection;
 };
 
 export type JournalUpdateChanges = {
   title: string;
   body: string;
+  mood: MoodId | null;
+  tags: string[];
+  favourite: boolean;
+  collection: JournalCollection;
 };
 
 export type JournalRepository = {
@@ -79,6 +98,10 @@ export class JournalNotFoundError extends Error {
 export type SaveJournalInput = {
   title?: unknown;
   body?: unknown;
+  mood?: unknown;
+  tags?: unknown;
+  favourite?: unknown;
+  collection?: unknown;
 };
 
 function requireAuthenticatedUserId(
@@ -116,10 +139,56 @@ function validateSaveInput(input: SaveJournalInput): JournalUpdateChanges {
   if (problem) {
     throw new JournalValidationError("entry", problem);
   }
+
+  let mood: MoodId | null = null;
+  if (input.mood !== undefined && input.mood !== null) {
+    if (!isMoodId(input.mood)) {
+      throw new JournalValidationError("mood", "Choose a valid mood tag or none.");
+    }
+    mood = input.mood;
+  }
+
+  let tags: string[] = [];
+  if (input.tags !== undefined) {
+    if (
+      !Array.isArray(input.tags) ||
+      input.tags.length > JOURNAL_TAGS_MAX ||
+      input.tags.some(
+        (tag) =>
+          typeof tag !== "string" ||
+          tag.trim().length === 0 ||
+          tag.trim().length > JOURNAL_TAG_MAX_LENGTH,
+      )
+    ) {
+      throw new JournalValidationError("tags", "Tags must be short words (up to 5).");
+    }
+    tags = normalizeTags(input.tags as string[]);
+  }
+
+  let favourite = false;
+  if (input.favourite !== undefined) {
+    if (typeof input.favourite !== "boolean") {
+      throw new JournalValidationError("favourite", "Favourite must be true or false.");
+    }
+    favourite = input.favourite;
+  }
+
+  let collection: JournalCollection = DEFAULT_JOURNAL_COLLECTION;
+  if (input.collection !== undefined) {
+    if (!isJournalCollection(input.collection)) {
+      throw new JournalValidationError("collection", "Choose a valid collection.");
+    }
+    collection = input.collection;
+  }
+
   const trimmedTitle = title.trim();
   return {
     title: trimmedTitle.length > 0 ? trimmedTitle : "Untitled entry",
     body: body.trim(),
+    mood,
+    tags,
+    favourite,
+    collection,
   };
 }
 

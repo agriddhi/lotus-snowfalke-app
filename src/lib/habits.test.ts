@@ -3,12 +3,16 @@ import {
   buildHabit,
   completionsInLastNDays,
   datesLastNDays,
+  habitConsistency,
   isCompletedOn,
+  isScheduledOn,
+  normalizeScheduledDays,
   parseDateKey,
   parseHabits,
   serializeHabits,
   toggleHabitCompletion,
   validateHabitName,
+  validateHabitOptions,
 } from "./habits";
 
 const NOW = "2026-12-16T10:00:00.000Z";
@@ -20,13 +24,67 @@ describe("habit validation + build", () => {
     expect(validateHabitName(" Read 20m ")).toBeNull();
   });
 
-  it("builds trimmed with no completions", () => {
+  it("builds trimmed with defaults and no completions", () => {
     expect(buildHabit("h1", "  Drink water ", NOW)).toEqual({
       id: "h1",
       name: "Drink water",
+      category: "personal-care",
+      frequency: "daily",
+      scheduledDays: [],
+      reminderTime: null,
       createdAt: NOW,
       completions: [],
     });
+  });
+
+  it("builds with category/frequency/schedule/reminder options", () => {
+    const habit = buildHabit("h1", "Read", NOW, {
+      category: "learning",
+      frequency: "weekly",
+      scheduledDays: [3, 1, 1],
+      reminderTime: "07:30",
+    });
+    expect(habit).toMatchObject({
+      category: "learning",
+      frequency: "weekly",
+      scheduledDays: [1, 3],
+      reminderTime: "07:30",
+    });
+    expect(normalizeScheduledDays("weekdays", [])).toEqual([1, 2, 3, 4, 5]);
+    expect(normalizeScheduledDays("weekly", [])).toEqual([1]);
+    expect(validateHabitOptions({ category: "learning" })).toBeNull();
+    expect(validateHabitOptions({ reminderTime: "25:00" })).toMatch(/HH:MM/);
+  });
+
+  it("checks scheduled days by frequency (Wed 16 Dec 2026)", () => {
+    const daily = buildHabit("h1", "Daily", NOW);
+    const weekdays = buildHabit("h2", "Weekdays", NOW, { frequency: "weekdays" });
+    const wednesday = buildHabit("h3", "Wed only", NOW, {
+      frequency: "weekly",
+      scheduledDays: [3],
+    });
+    const saturday = buildHabit("h4", "Sat only", NOW, {
+      frequency: "weekly",
+      scheduledDays: [6],
+    });
+    expect(isScheduledOn(daily, "2026-12-16")).toBe(true);
+    expect(isScheduledOn(weekdays, "2026-12-16")).toBe(true); // Wed
+    expect(isScheduledOn(weekdays, "2026-12-19")).toBe(false); // Sat
+    expect(isScheduledOn(wednesday, "2026-12-16")).toBe(true);
+    expect(isScheduledOn(saturday, "2026-12-16")).toBe(false);
+  });
+
+  it("consistency counts only scheduled days in the window", () => {
+    const weekdays = {
+      ...buildHabit("h1", "Weekdays", NOW, { frequency: "weekdays" }),
+      // Mon 14 + Tue 15 Dec done; Wed 16 not; weekend completions ignored.
+      completions: ["2026-12-14", "2026-12-15", "2026-12-19"],
+    };
+    const stats = habitConsistency(weekdays, "2026-12-16", 7);
+    // Window Dec 10-16: weekdays are Thu11? (Dec 10 2026 = Thursday) count scheduled Thu,Fri,Mon,Tue,Wed = 5
+    expect(stats.scheduled).toBe(5);
+    expect(stats.done).toBe(2);
+    expect(stats.percent).toBe(40);
   });
 });
 
@@ -78,6 +136,24 @@ describe("habit storage", () => {
     expect(parseHabits(serializeHabits([habit]))).toEqual([
       { ...habit, completions: ["2026-12-10", "2026-12-16"] },
     ]);
+  });
+
+  it("legacy habits without M5 fields parse with safe defaults", () => {
+    const legacy = parseHabits(
+      JSON.stringify({
+        kind: "lotus-habits",
+        version: 1,
+        habits: [
+          { id: "old", name: "Legacy", createdAt: NOW, completions: ["2026-12-16"] },
+        ],
+      }),
+    );
+    expect(legacy[0]).toMatchObject({
+      category: "personal-care",
+      frequency: "daily",
+      scheduledDays: [],
+      reminderTime: null,
+    });
   });
 
   it("returns [] for corrupt/foreign data and drops invalid habits", () => {

@@ -2,7 +2,11 @@ import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HabitsForm } from "@/components/habits-form";
-import type { Habit } from "@/lib/habits";
+import type {
+  Habit,
+  HabitCategory,
+  HabitFrequency,
+} from "@/lib/habits";
 import {
   HabitAuthorizationError,
   HabitNotFoundError,
@@ -10,10 +14,17 @@ import {
   createOwnHabit,
   deleteOwnHabit,
   listOwnHabits,
-  renameOwnHabit,
   setOwnHabitCompletion,
+  updateOwnHabit,
   type SavedHabit,
 } from "@/lib/habits-cloud/habit-service";
+
+type HabitSyncOptions = {
+  category: HabitCategory;
+  frequency: HabitFrequency;
+  scheduledDays: number[];
+  reminderTime: string | null;
+};
 import { createSupabaseHabitRepository } from "@/lib/habits-cloud/supabase-habit-repository";
 import { tryAwardPoints } from "@/lib/points/award-for-user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -24,6 +35,10 @@ function toLocalHabit(saved: SavedHabit): Habit {
   return {
     id: saved.id,
     name: saved.name,
+    category: saved.category,
+    frequency: saved.frequency,
+    scheduledDays: saved.scheduledDays,
+    reminderTime: saved.reminderTime,
     createdAt: saved.createdAt,
     completions: saved.completions,
   };
@@ -39,14 +54,14 @@ function revalidateHabits() {
   revalidatePath("/lotus/progress");
 }
 
-async function createHabitInAccount(name: string) {
+async function createHabitInAccount(name: string, options: HabitSyncOptions) {
   "use server";
   const user = await getVerifiedUser();
   if (!user) throw new Error("Sign in required to sync this habit to your account.");
   const repository = await habitRepositoryForUser();
   if (!repository) throw new Error("Account sync is unavailable right now.");
   try {
-    const saved = await createOwnHabit(user.id, name, repository);
+    const saved = await createOwnHabit(user.id, name, repository, options);
     revalidateHabits();
     return toLocalHabit(saved);
   } catch (error) {
@@ -58,14 +73,17 @@ async function createHabitInAccount(name: string) {
   }
 }
 
-async function renameHabitInAccount(id: string, name: string) {
+async function updateHabitInAccount(
+  id: string,
+  input: { name: string } & HabitSyncOptions,
+) {
   "use server";
   const user = await getVerifiedUser();
   if (!user) throw new Error("Sign in required to sync this habit to your account.");
   const repository = await habitRepositoryForUser();
   if (!repository) throw new Error("Account sync is unavailable right now.");
   try {
-    const saved = await renameOwnHabit(user.id, id, name, repository);
+    const saved = await updateOwnHabit(user.id, id, input, repository);
     revalidateHabits();
     return toLocalHabit(saved);
   } catch (error) {
@@ -202,7 +220,7 @@ async function HabitsAccountSection() {
       <HabitsForm
         syncedHabits={syncedHabits}
         onSyncCreate={createHabitInAccount}
-        onSyncRename={renameHabitInAccount}
+        onSyncUpdate={updateHabitInAccount}
         onSyncSetCompletion={setHabitCompletionInAccount}
         onSyncDelete={deleteHabitFromAccount}
         syncLabel="Synced habits save privately to your account too."
